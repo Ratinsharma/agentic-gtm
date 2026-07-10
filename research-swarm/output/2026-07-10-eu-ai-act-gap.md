@@ -1,0 +1,143 @@
+# EU AI Act + Sales: Gap Analysis
+
+> **Research conducted:** July 10, 2026
+> **Purpose:** Identify the white space at the intersection of EU AI Act compliance, sales methodology, and agentic AI
+
+---
+
+## Executive Summary
+
+**The intersection of EU AI Act + sales + agentic AI is a complete white space.** No existing resource, repo, template, or content combines all three. This is Ratin's unique moat and the foundation of the flagship playbook.
+
+---
+
+## 1. EU AI Act Compliance Tools (Existing)
+
+### What Exists
+
+| Tool/Resource | Type | Focus | Sales Integration? |
+|--------------|------|-------|-------------------|
+| EU AI Act official text | Legal document | Regulation text | ❌ No |
+| EU AI Act Compliance Framework (various consultants) | Consulting services | Risk assessment, documentation | ❌ No — advisory only |
+| `eu-ai-act` (various GitHub repos) | Code/Docs | Parsing/summarizing the Act | ❌ No |
+| GDPR compliance tools (OneTrust, TrustArc, etc.) | SaaS platforms | Data privacy compliance | ❌ Not AI Act specific |
+| AI Act compliance checklists (consultancy blogs) | Blog posts | High-level checklists | ❌ No sales translation |
+| National AI regulator guidance (e.g., DSIT, BSI) | Government docs | Implementation guidance | ❌ No commercial translation |
+
+### What's Weak
+- All are either **purely legal** or **purely technical**
+- None translate compliance into **sales enablement**
+- None help an AE **handle compliance objections** in a live deal
+- None are **agent-powered** — they're static documents
+
+---
+
+## 2. Sales Playbooks (Existing, AI-Related)
+
+### What Exists
+
+| Resource | Type | Focus | EU AI Act? |
+|----------|------|-------|-----------|
+| Sandler, MEDDPICC, BANT playbooks | Sales methodology books/courses | Sales process | ❌ No |
+| Gong/Lavender AI sales coaching | SaaS | Call coaching, email optimization | ❌ No |
+| "AI for Sales" books and courses | Educational | How to use ChatGPT in sales | ❌ No compliance angle |
+| Salesforce Einstein docs | Product docs | CRM AI features | ❌ No |
+| Various LinkedIn "AI sales" content | Social content | Tips and tricks | ❌ Surface only |
+
+### What's Weak
+- No playbook addresses **selling AI products into EU markets** specifically
+- No playbook handles **EU AI Act objections** in the sales cycle
+- No playbook integrates **agent-based research** to keep responses current
+- No playbook is written by someone who has **both closed deals AND built compliance AI**
+
+---
+
+## 3. AI + Compliance Intersection (Existing)
+
+### What Exists
+
+| Resource | Type | EU AI Act? | Sales? | Agent-Powered? |
+|----------|------|-----------|--------|---------------|
+| EU AI Act Explorer (HuggingFace) | Tool | ✅ | ❌ | ❌ |
+| EU AI Act risk classifier (various) | Demos | ✅ | ❌ | Partial (single LLM) |
+| Compliance automation startups | SaaS | ✅ | ❌ | ❌ |
+| GDPR + AI Act comparison articles | Blog posts | ✅ | ❌ | ❌ |
+
+### What's Weak
+- No tool helps a **salesperson** use compliance as a **competitive advantage**
+- No tool is **multi-agent** — they're all single-LLM or manual
+- No resource is **openly available** (most compliance tools are paid SaaS)
+
+---
+
+## 4. The Gap Map
+
+```
+                    EU AI Act
+                   /          \
+                  /            \
+    Compliance Tools ———— GAP ———— Sales Playbooks
+                  \                            /
+                   \                          /
+                    \                        /
+                     \                      /
+                      GAP          AI Agent Tools
+                        \              /
+                         \            /
+                          \          /
+                           \        /
+                            \      /
+                             \    /
+                              \  /
+                               GAP
+                          (THE MOAT)
+```
+
+**THE GAP**: No one combines all three:
+1. ✅ EU AI Act compliance expertise
+2. ✅ Sales methodology (MEDDPICC, GTM execution)
+3. ✅ Multi-agent AI workflows
+
+Ratin's repo occupies this exact intersection.
+
+---
+
+## 5. Specific Gaps We Fill
+
+| Gap | How We Fill It | Asset |
+|-----|---------------|-------|
+| No EU AI Act sales objection playbook exists | 15+ objections with exact responses + regulatory citations + MEDDPICC hooks | `playbooks/eu-ai-act-objection-playbook/` |
+| No multi-agent system maintains compliance content | Research swarm with EU AI Act monitor scout + objection collector + response updater | `research-swarm/` |
+| No one shows how compliance fits into MEDDPICC | Full MEDDPICC + EU AI Act integration matrix | `playbooks/eu-ai-act-objection-playbook/README.md` |
+| No GTM-native agent patterns exist | 6 workflow patterns with GTM-specific examples | `workflows/` |
+| No one has published compliance architectures as diagrams | 4 system designs with Mermaid diagrams | `architectures/` |
+| No one bridges AE credentials + AI architect + compliance | The README itself — this is the positioning play | `README.md` |
+
+---
+
+## 6. Why This Gap Exists (And Why It Won't Last)
+
+**Why nobody else fills this gap:**
+1. **Salespeople** don't build multi-agent systems
+2. **AI engineers** don't understand sales methodology or MEDDPICC
+3. **Compliance experts** don't sell or build AI
+4. **The combination is rare**: EY audit rigor + AE track record + Anthropic certification + GuardianAI building experience + MBA = Ratin's specific profile
+
+**Why the gap will close eventually:**
+- EU AI Act enforcement is approaching (August 2026 for high-risk systems)
+- AI startups selling into EU will NEED this
+- First-mover advantage matters — this repo should be established before competitors wake up
+
+**Action: Ship now, iterate publicly, own the intersection.**
+
+---
+
+## 7. Recommended Next Assets to Build
+
+Based on gap analysis, after the flagship playbook:
+
+1. **EU AI Act Risk Classification Agent** — an agent that classifies a buyer's AI use case under Annex III
+2. **Compliance-Aware Lead Qualification Swarm** — qualifies leads AND assesses their AI Act compliance posture
+3. **GDPR + AI Act Dual Compliance Sales Guide** — how to sell when both regimes apply
+4. **AI Governance Selling Framework** — selling to DPOs and compliance teams as buyers
+5. **Multi-Agent Compliance Monitoring Dashboard** — Notion template that tracks regulatory updates via agent
