@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)](https://github.com/Ratz0007/agentic-gtm/actions)
+[![tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)](https://github.com/Ratinsharma/agentic-gtm/actions)
 [![docs](https://img.shields.io/badge/docs-playbooks-blueviolet.svg)](./playbooks/)
 
 > Multi-agent workflows and sales playbooks for GTM teams building with LLMs — including the EU AI Act objection playbook.
@@ -29,7 +29,7 @@
 Requires Python 3.10+.
 
 ```bash
-git clone https://github.com/Ratz0007/agentic-gtm.git
+git clone https://github.com/Ratinsharma/agentic-gtm.git
 cd agentic-gtm
 
 python -m venv .venv

@@ -85,4 +85,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Placeholder text in playbooks, enablement assets, and module docstrings.
 - Typos, including "seperate" → "separate" and a log-level string typo.
 
-[Unreleased]: https://github.com/Ratz0007/agentic-gtm/commits/main
+[Unreleased]: https://github.com/Ratinsharma/agentic-gtm/commits/main
