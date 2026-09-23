@@ -1,0 +1,111 @@
+# Ireland AE 30-Day Outbound Sequence — machine-readable step list (A32).
+# Source of truth: playbooks/ireland-ae-outbound-sequence.md — its compliance rules
+# (suppression-list check before every send, Art 14 notice on first contact,
+# one-click opt-out) apply to every step below.
+# Call steps are placeholders: the playbook's Call Block is a stub (TBC).
+
+sequence:
+  name: Ireland AE Outbound Sequence
+  duration_days: 30
+  market: Ireland AI market
+  lawful_basis: "GDPR Art 6(1)(f) legitimate interests; Art 14 notice on first contact"
+  channel_mix:
+    linkedin: 50%
+    email: 30%
+    video: 10%
+    warm_intro: 10%
+  prerequisites:
+    - "Create the suppression list (do_not_contact = true, with channel + date) before Day 1"
+    - "Check the suppression list before every send; add opt-outs within 24 hours"
+
+steps:
+  - day: 1
+    channel: research
+    action: "Account mapping: identify 50 AI/SaaS companies with Ireland presence across Tiers 1-3 (skip hyperscalers/frontier labs)"
+  - day: 2
+    channel: research
+    action: "Identify VP Sales / Head of Sales / Sales Director per account; find LinkedIn + email (Apollo/Hunter); record data source for Art 14 notice; check suppression list"
+  - day: 3
+    channel: email
+    action: "Message development: draft cold email template (150 words) with Art 14 notice link and one-click unsubscribe"
+  - day: 4
+    channel: linkedin
+    action: "Message development: draft LinkedIn connection request (300 chars) + follow-up email (75 words) with opt-out lines"
+  - day: 5
+    channel: linkedin
+    action: "Outreach execution: 10 connection requests (each carries the do-not-contact-again line)"
+  - day: 6
+    channel: email
+    action: "Outreach execution: 5 cold emails + 3 follow-ups to previous week; suppression-list check before every send"
+  - day: 7
+    channel: video
+    action: "Outreach execution: 2 personalized Loom videos, each ending with the spoken/captioned opt-out line"
+  - day: 8
+    channel: linkedin
+    action: "Content amplification: post 1 of 3 ('I analyzed 50 AI sales job postings in Ireland')"
+  - day: 9
+    channel: linkedin
+    action: "Content amplification: post 2 of 3 + comment on 10 target accounts' posts (suppression check before tagging)"
+  - day: 10
+    channel: linkedin
+    action: "Content amplification: post 3 of 3 + share 3 relevant articles with commentary"
+  - day: 11
+    channel: referral
+    action: "Referral engine: identify 20 champions from positive replies; suppression check before any ask"
+  - day: 12
+    channel: referral
+    action: "Referral asks: request 2 introductions per champion using the referral ask template (with opt-out)"
+  - day: 13
+    channel: warm_intro
+    action: "Offer value first to champions: share a playbook, make an introduction, give feedback"
+  - day: 14
+    channel: internal
+    action: "Log referrals in CRM 'Referred By' field / tracking spreadsheet (manual — no automation script yet); review week 2 metrics"
+  - day: 15
+    channel: linkedin
+    action: "Multi-threading: identify 3+ stakeholders per active opportunity; each new contact gets Art 14 notice + opt-out on first touch"
+  - day: 16
+    channel: email
+    action: "Multi-threading: persona-tailored messages to economic buyer, champion, user, technical (MEDDPICC-mapped)"
+  - day: 17
+    channel: call
+    action: "TBC — AM power hour: 25 dials in a fixed morning block (Call Block stub; exact time window and opener script not yet written)"
+  - day: 18
+    channel: email
+    action: "Objection handling: respond to open replies ('not looking right now', 'send me more info'); add 'no thanks' replies to suppression list within 24h"
+  - day: 19
+    channel: email
+    action: "Objection handling: responses for 'we already have a solution', 'no budget', 'talk to my boss'"
+  - day: 20
+    channel: call
+    action: "TBC — live-call objection handling + voicemail variants (Call Block stub; short/trigger-based/referral-ask scripts not yet written)"
+  - day: 21
+    channel: linkedin
+    action: "Objection handling: follow-up touches on stalled threads; log all opt-out replies within 24 hours"
+  - day: 22
+    channel: email
+    action: "Pipeline push: follow up with all open opportunities + send personalized case studies (suppression check first)"
+  - day: 23
+    channel: email
+    action: "Pipeline push: offer pilot program (2-week free trial) with truthful urgency CTA — no fake scarcity"
+  - day: 24
+    channel: call
+    action: "TBC — AM power hour dials + call follow-ups on booked meetings (Call Block stub)"
+  - day: 25
+    channel: linkedin
+    action: "Pipeline push: follow up on LinkedIn threads opened this month"
+  - day: 26
+    channel: linkedin
+    action: "Social proof: request testimonials from happy connections (skip anyone on the suppression list)"
+  - day: 27
+    channel: linkedin
+    action: "Social proof: share wins publicly (with permission; never tag or name anyone who has opted out)"
+  - day: 28
+    channel: video
+    action: "Social proof: share customer success stories / Loom recaps with permission"
+  - day: 29
+    channel: internal
+    action: "Retrospective: track metrics (connections, acceptance rate, emails, replies, calls booked, opportunities, pipeline, suppression checks, opt-outs within 24h)"
+  - day: 30
+    channel: internal
+    action: "Next-month planning: double down on what worked, kill what didn't, expand accounts, refine messaging; re-review LIA + suppression list before next cycle"

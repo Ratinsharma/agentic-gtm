@@ -1,4 +1,20 @@
-"""Production-ready multi-agent swarm orchestrator with circuit breakers, retry logic, and agent contracts."""
+"""Production pipeline orchestrator for the swarm API (api_server.py) — circuit breakers, retry logic, and agent contracts.
+
+Canonical usage:
+- orchestrator/run_swarm.py is canonical for CLI research runs: parallel scout
+  waves, SwarmEvaluator quality gates, and per-wave JSON file outputs on disk.
+- ProductionOrchestrator (this module) is canonical for programmatic/API runs
+  (imported by orchestrator/api_server.py): sequential
+  scout→analyst→critic→synthesizer→GTM→evaluator phases over the same agent
+  roster, but with per-agent resilience (circuit breakers, retries, timeouts,
+  input/output contracts) and in-memory dict results.
+
+Duplication note: this module intentionally re-implements the six pipeline
+stages rather than reusing run_swarm internals, because the entry points
+differ in failure semantics — run_swarm fails fast, writes per-wave artifacts,
+and sys.exit()s on agent errors; this one degrades per-agent and returns
+structured error dicts for API responses.
+"""
 import asyncio
 import json
 import os
@@ -6,13 +22,11 @@ import sys
 import time
 from datetime import datetime
 from enum import Enum
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
 from orchestrator.agents import BaseAgent, AgentResult
-from orchestrator.models import ModelRouter, ModelProvider
+from orchestrator.config import load_config
+from orchestrator.models import ModelRouter
 
 
 class CircuitState(Enum):
@@ -74,7 +88,7 @@ class ProductionOrchestrator:
     """Production orchestrator with circuit breakers, retry logic, and agent contracts."""
     
     def __init__(self, config_path: Optional[str] = None):
-        self.router = ModelRouter()
+        self.router = ModelRouter(load_config(config_path))
         self.circuit_breakers: Dict[str, CircuitBreaker] = {}
         self.contracts: Dict[str, AgentContract] = {}
         self.metrics = {
@@ -87,39 +101,39 @@ class ProductionOrchestrator:
         self._setup_contracts()
     
     def _setup_contracts(self):
-        """Register agent contracts."""
-        self.contracts["scout"] = AgentContract(
-            name="scout",
+        """Register agent contracts keyed by the agent names used at construction."""
+        self.contracts["GitHub Scout"] = AgentContract(
+            name="GitHub Scout",
             input_schema={"required": ["query", "sources"]},
             output_schema={"required": ["findings", "confidence"]},
             timeout=45.0
         )
-        self.contracts["analyst"] = AgentContract(
-            name="analyst",
+        self.contracts["Pattern Analyst"] = AgentContract(
+            name="Pattern Analyst",
             input_schema={"required": ["data", "framework"]},
             output_schema={"required": ["insights", "recommendations"]},
             timeout=60.0
         )
-        self.contracts["critic"] = AgentContract(
-            name="critic",
+        self.contracts["Quality Critic"] = AgentContract(
+            name="Quality Critic",
             input_schema={"required": ["analysis", "criteria"]},
             output_schema={"required": ["score", "feedback"]},
             timeout=30.0
         )
-        self.contracts["synthesizer"] = AgentContract(
-            name="synthesizer",
+        self.contracts["Synthesizer"] = AgentContract(
+            name="Synthesizer",
             input_schema={"required": ["analyses", "target_audience"]},
             output_schema={"required": ["summary", "key_points"]},
             timeout=45.0
         )
-        self.contracts["gtm"] = AgentContract(
-            name="gtm",
+        self.contracts["GTM Translator"] = AgentContract(
+            name="GTM Translator",
             input_schema={"required": ["synthesis", "market"]},
             output_schema={"required": ["strategy", "tactics"]},
             timeout=60.0
         )
-        self.contracts["evaluator"] = AgentContract(
-            name="evaluator",
+        self.contracts["Evaluator"] = AgentContract(
+            name="Evaluator",
             input_schema={"required": ["output", "rubric"]},
             output_schema={"required": ["grade", "justification"]},
             timeout=30.0
@@ -130,26 +144,73 @@ class ProductionOrchestrator:
             self.circuit_breakers[agent_name] = CircuitBreaker()
         return self.circuit_breakers[agent_name]
     
+    def _invoke(self, agent: BaseAgent, input_data: Dict) -> Any:
+        """Adapt contract input dicts to each agent's run() signature."""
+        role = agent.role
+        if role == "scout":
+            return agent.run(json.dumps(input_data))
+        if role == "analyst":
+            return agent.run(
+                input_data.get("data"),
+                input_data.get("framework", ""),
+            )
+        if role == "critic":
+            return agent.run(
+                input_data.get("scouts", []),
+                input_data.get("analysis"),
+                json.dumps(input_data.get("criteria", [])),
+            )
+        if role == "synthesizer":
+            return agent.run(
+                input_data.get("scouts", []),
+                input_data.get("analyses", []),
+                input_data.get("critics", []),
+                json.dumps(input_data.get("target_audience", "")),
+            )
+        if role == "translator":
+            return agent.run(
+                input_data.get("synthesis"),
+                input_data.get("market", ""),
+            )
+        if role == "evaluator":
+            return agent.run(
+                input_data.get("output"),
+                json.dumps(input_data.get("rubric", [])),
+            )
+        return agent.run(input_data)
+
     async def execute_agent(self, agent: BaseAgent, input_data: Dict) -> AgentResult:
         """Execute agent with circuit breaker and retry logic."""
         contract = self.contracts.get(agent.name)
         if contract and not contract.validate_input(input_data):
             return AgentResult(success=False, error=f"Invalid input for {agent.name}")
-        
+
         cb = self.get_circuit_breaker(agent.name)
         if not cb.can_execute():
             return AgentResult(success=False, error=f"Circuit breaker open for {agent.name}")
-        
+
         max_retries = 3
         for attempt in range(max_retries):
             try:
                 result = await asyncio.wait_for(
-                    agent.run(input_data),
+                    self._invoke(agent, input_data),
                     timeout=contract.timeout if contract else 60.0
                 )
+                if isinstance(result, dict) and result.get("error"):
+                    cb.record_failure()
+                    if attempt == max_retries - 1:
+                        self.metrics["failed_runs"] += 1
+                        return AgentResult(success=False, error=str(result["error"]))
+                    await asyncio.sleep(2 ** attempt)
+                    continue
                 cb.record_success()
                 self.metrics["successful_runs"] += 1
-                return result
+                return AgentResult(
+                    success=True,
+                    data=result,
+                    cost=float(result.get("cost", 0)) if isinstance(result, dict) else 0.0,
+                    tokens=int(result.get("tokens", 0)) if isinstance(result, dict) else 0,
+                )
             except asyncio.TimeoutError:
                 cb.record_failure()
                 if attempt == max_retries - 1:
@@ -161,7 +222,7 @@ class ProductionOrchestrator:
                     self.metrics["failed_runs"] += 1
                     return AgentResult(success=False, error=str(e))
                 await asyncio.sleep(2 ** attempt)  # Exponential backoff
-        
+
         return AgentResult(success=False, error="Max retries exceeded")
     
     async def run_swarm(self, query: str, market: str = "Ireland") -> Dict[str, Any]:
@@ -188,7 +249,11 @@ class ProductionOrchestrator:
             return {"error": f"Analyst failed: {analyst_result.error}"}
         
         # Phase 3: Critic
-        critic_input = {"analysis": analyst_result.data, "criteria": ["accuracy", "completeness", "actionability"]}
+        critic_input = {
+            "scouts": scout_result.data,
+            "analysis": analyst_result.data,
+            "criteria": ["accuracy", "completeness", "actionability"],
+        }
         critic_result = await self.execute_agent(
             self._create_agent("critic"), critic_input
         )
@@ -197,7 +262,12 @@ class ProductionOrchestrator:
             return {"error": f"Critic failed: {critic_result.error}"}
         
         # Phase 4: Synthesizer
-        synth_input = {"analyses": [analyst_result.data, critic_result.data], "target_audience": "GTM"}
+        synth_input = {
+            "scouts": scout_result.data,
+            "analyses": [analyst_result.data, critic_result.data],
+            "critics": critic_result.data,
+            "target_audience": "GTM",
+        }
         synth_result = await self.execute_agent(
             self._create_agent("synthesizer"), synth_input
         )
@@ -219,9 +289,12 @@ class ProductionOrchestrator:
         eval_result = await self.execute_agent(
             self._create_agent("evaluator"), eval_input
         )
-        
+
+        if not eval_result.success:
+            return {"error": f"Evaluator failed: {eval_result.error}"}
+
         elapsed = time.time() - start_time
-        
+
         return {
             "query": query,
             "market": market,
@@ -242,7 +315,7 @@ class ProductionOrchestrator:
             PatternAnalyst, GapAnalyst, QualityCritic, CommercialCritic,
             Synthesizer, GTMTranslator, Evaluator
         )
-        agents = {
+        agents: dict[str, type[Any]] = {
             "scout": GitHubScout,
             "analyst": PatternAnalyst,
             "critic": QualityCritic,
@@ -252,6 +325,13 @@ class ProductionOrchestrator:
         }
         agent_class = agents.get(name, GitHubScout)
         return agent_class(self.router)
+
+    async def close(self) -> None:
+        """Release resources held by the orchestrator (model router HTTP client)."""
+        router = getattr(self, "router", None)
+        close = getattr(router, "close", None)
+        if callable(close):
+            await close()
 
 
 async def main():

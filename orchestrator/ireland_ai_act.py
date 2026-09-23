@@ -16,7 +16,9 @@ class CompetentAuthority:
 class IrelandAIActTracker:
     """Track EU AI Act enforcement infrastructure in Ireland."""
     
-    # 15 designated Competent Authorities (as of July 2026)
+    # Indicative list of Irish competent authorities under the EU AI Act;
+    # designation per Art 70 is ongoing — this list is not exhaustive or
+    # officially confirmed as a fixed roster of 15.
     AUTHORITIES = [
         CompetentAuthority("Central Bank of Ireland", "Financial Services", "MSA"),
         CompetentAuthority("Coimisiún na Meán", "Media & Broadcasting", "MSA"),
@@ -36,10 +38,13 @@ class IrelandAIActTracker:
     ]
     
     KEY_DATES = {
-        "bill_published": "2026-06-17",
-        "bill_enacted": "2026-07-21",
+        "as_of": "2026-09-22",
+        "prohibited_practices": "2025-02-02",
+        "gpai": "2025-08-02",
         "transparency_obligations": "2026-08-02",
-        "full_enforcement": "2027-08-02",
+        "annex_iii_high_risk": "2027-12-02",
+        "annex_i": "2028-08-02",
+        "full_enforcement": "2028-08-02",
     }
     
     def __init__(self):
@@ -80,7 +85,7 @@ class IrelandAIActTracker:
             ],
             "ireland_specific": [
                 "Engage with relevant Competent Authority",
-                "Participate in AI Office regulatory sandbox",
+                "Participate in the national AI regulatory sandbox (Art 57)",
                 "Monitor sector-specific guidance",
             ],
         }

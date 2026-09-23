@@ -107,4 +107,11 @@ graph TD
 | AutoGen | Conversational agents | High | Any LLM | Yes |
 | n8n | Visual workflow automation | Low-Medium | No LLM cost (API calls) | Limited |
 
-Details and runnable examples coming as subagents report back.
+Runnable framework examples are on the roadmap (see [benchmarks/README.md](../benchmarks/README.md) for the planned comparison experiments). Runnable utility scripts already live in this directory — see below.
+
+## Runnable Scripts in This Directory
+
+| Script | Purpose | Notes |
+|--------|---------|-------|
+| [deal_stage_automation.py](deal_stage_automation.py) | Automated deal stage transitions based on signals | Signal/trigger rules map stages from identified → closed_won/closed_lost |
+| [crm_sync.py](crm_sync.py) | CRM integration — bi-directional sync patterns | Salesforce field and stage mappings; moved from playbooks/crm-integration |

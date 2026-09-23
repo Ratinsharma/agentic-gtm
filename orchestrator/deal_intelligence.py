@@ -1,7 +1,14 @@
-"""Deal intelligence for agentic-gtm — research and scoring for target accounts."""
+"""SIMULATED demo module — hand-fed signals, not live signal ingestion.
+
+DealIntelligence scores accounts only from AccountSignal objects added
+manually via add_signal(); it has no live data sources (no hiring/funding/
+intent ingestion). The __main__ block uses hardcoded demo signals (Intercom,
+Shopify). The scoring math (multi-signal + recency bonuses) is real; the
+inputs are fixtures.
+"""
 import json
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 
@@ -13,7 +20,7 @@ class AccountSignal:
     strength: float  # 0.0 to 1.0
     source: str
     details: str
-    timestamp: datetime = field(default_factory=datetime.utcnow)
+    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class DealIntelligence:
@@ -40,7 +47,7 @@ class DealIntelligence:
         type_bonus = min(len(signal_types) * 0.1, 0.3)
         
         # Recency bonus
-        recent_signals = [s for s in account_signals if (datetime.utcnow() - s.timestamp).days < 30]
+        recent_signals = [s for s in account_signals if (datetime.now(timezone.utc) - s.timestamp).days < 30]
         recency_bonus = min(len(recent_signals) * 0.05, 0.2)
         
         score = min(avg_strength + type_bonus + recency_bonus, 1.0)

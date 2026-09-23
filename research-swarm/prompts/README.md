@@ -1,30 +1,30 @@
 # Agent Prompts Index
 
-This directory contains production-ready system prompts for every agent role in the research swarm.
+This directory contains system prompts for every agent role in the research swarm. Some roles have prompts but are not yet wired into the Python orchestrator (`orchestrator/run_swarm.py`) — those are marked **planned** below.
 
 ## Scout Agents (Wave 1 — Parallel)
-Run 6+ scouts simultaneously. Each scans a different source.
+Run scouts simultaneously. Each scans a different source.
 - [`scout-agents.md`](./scout-agents.md) — 6 scout agent prompts:
-  - GitHub Scout
-  - arXiv Scout
-  - X/Twitter Scout
-  - Product Hunt Scout
-  - Company Blog Scout
-  - LinkedIn Scout
+  - GitHub Scout *(implemented)*
+  - arXiv Scout *(implemented)*
+  - X/Twitter Scout *(planned — prompt exists, not wired into the orchestrator)*
+  - Product Hunt Scout *(implemented)*
+  - Company Blog Scout *(implemented)*
+  - LinkedIn Scout *(planned — prompt exists, not wired into the orchestrator)*
 
 ## Analysts (Wave 2 — Parallel, after scouts)
-Run 3 analysts simultaneously on scout outputs.
+Run analysts simultaneously on scout outputs.
 - [`analyst-critic-prompts.md`](./analyst-critic-prompts.md) — includes:
-  - Pattern Analyst (what patterns are emerging)
-  - Adoption Analyst (what has real traction)
-  - Gap Analyst (where the white space is)
+  - Pattern Analyst (what patterns are emerging) *(implemented)*
+  - Adoption Analyst (what has real traction) *(planned)*
+  - Gap Analyst (where the white space is) *(implemented)*
 
 ## Critics (Wave 3 — Parallel, after analysts)
-Run 3 critics simultaneously on analyst outputs.
+Run critics simultaneously on analyst outputs.
 - [`analyst-critic-prompts.md`](./analyst-critic-prompts.md) — includes:
-  - Quality Critic (production-ready or toy?)
-  - Commercial Critic (does this drive revenue?)
-  - Compliance Critic (does this handle regulation?)
+  - Quality Critic (production-ready or toy?) *(implemented)*
+  - Commercial Critic (does this drive revenue?) *(implemented)*
+  - Compliance Critic (does this handle regulation?) *(planned)*
 
 ## Synthesizer (Wave 4 — After critics)
 Single agent that takes all prior outputs and designs superior solutions.
@@ -38,9 +38,24 @@ Single agent that converts technical solutions into sales playbooks.
 Single agent that quality-gates every output before publishing.
 - [`analyst-critic-prompts.md`](./analyst-critic-prompts.md) — Evaluator prompt
 
-## EU AI Act Playbook-Specific Prompts
-The objection playbook has dedicated scout and maintainer prompts:
-- [`../playbooks/eu-ai-act-objection-playbook/README.md`](../playbooks/eu-ai-act-objection-playbook/README.md) — see "Swarm Agent Prompts" section
+## EU AI Act Playbook Prompts
+The objection playbook applies these same swarm roles, tuned to EU AI Act monitoring — see its ["Swarm Agent Prompts" section](../../playbooks/eu-ai-act-objection-playbook/README.md), which links back here as the single source.
+
+---
+
+## Paste-anywhere (no Python required)
+
+Every prompt in this directory is plain text — you don't need the orchestrator to use it. Full walkthrough with per-wave inputs/outputs: [`../../enablement/PASTE-ANYWHERE.md`](../../enablement/PASTE-ANYWHERE.md).
+
+1. Open the prompt file (e.g. [`scout-agents.md`](./scout-agents.md)) and copy one prompt block.
+2. Paste it into ChatGPT, Claude, or any chat UI as your first message (it acts as the system/role prompt).
+3. Send your research topic as a second message, e.g. `Research: multi-agent frameworks for sales enablement`.
+4. Copy the output and paste it into the next wave's prompt (scout output → Pattern Analyst → Quality Critic → Synthesizer → GTM Translator → Evaluator), chaining waves by hand.
+
+Tips:
+- One role per conversation — don't mix scouts and critics in the same thread.
+- Ask for the exact output format named at the bottom of each prompt if the model drifts.
+- Planned roles (X/Twitter, LinkedIn, Adoption, Compliance) work fine this way even though the Python orchestrator doesn't run them yet.
 
 ---
 

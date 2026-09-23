@@ -1,8 +1,9 @@
 # Agentic GTM Market Landscape Report
 
+> **Type:** Strategy research output (generated) — not peer-reviewed. Verify claims against primary sources.
 > **Research conducted:** July 10, 2026
 > **Method:** Multi-agent research swarm (Hermes Agent delegation) + manual verification
-> **Purpose:** Map the existing landscape to identify gaps and build superior resources
+> **Purpose:** Map the existing landscape to identify gaps and guide resource development
 
 ---
 
@@ -17,7 +18,7 @@
 | `modelscope/agentscope` | ~5K | Multi-agent framework from Alibaba | Clean architecture | General purpose, no GTM workflows |
 | `microsoft/autogen` | ~35K | Microsoft's multi-agent conversation framework | Mature, well-documented | Complex setup, no sales-specific patterns |
 | `joaomdmoura/crewAI` | ~25K | Role-based multi-agent orchestration | Intuitive role assignment, good docs | No pre-built sales/GTM workflows |
-| `langchain-ai/langgraph` | ~12K | Stateful agent graph orchestration | Most flexible, production-grade | Steep learning curve, no GTM templates |
+| `langchain-ai/langgraph` | ~15K+ (as of 2026-07) | Stateful agent graph orchestration | Most flexible, production-grade | Steep learning curve, no GTM templates |
 | `openai/swarm` | ~18K | Lightweight multi-agent orchestration (experimental) | Simple, clean abstraction | Educational only, not production-ready |
 | `eligadero/ai-sales-agent` | ~500 | Basic AI sales agent for lead qualification | Exists in the sales space | Toy demo, single agent, no multi-agent |
 | `salesforge/ai-sales-rep` | ~300 | AI-powered sales rep template | Recognizes the space | Basic, single-agent, no real methodology |
@@ -33,13 +34,7 @@
 5. ❌ No repo documents a **research swarm** that maintains and updates the content
 6. ❌ No repo bridges the gap between **agentic AI engineering** and **commercial sales execution**
 
-**Our advantage:** Ratin's repo is the ONLY one that combines:
-- ✅ Multi-agent swarm architecture (documented and reproducible)
-- ✅ MEDDPICC sales methodology integrated into agent workflows
-- ✅ EU AI Act compliance expertise (GuardianAI founder)
-- ✅ Real revenue numbers ($1.7M+, 150% quota, $540K ARR from $0)
-- ✅ Anthropic Certified AI Agent Architect credential
-- ✅ Big Four audit rigor (EY) applied to compliance
+**Positioning observation (author's view):** No surveyed repository combines multi-agent swarm architecture, MEDDPICC-aligned agent workflows, and EU AI Act compliance considerations in a single project — the combination remains an open gap in the landscape.
 
 ---
 
@@ -61,7 +56,7 @@
 ## 3. n8n Workflows
 
 ### What Exists
-- **AI sales automation** — lead scoring, email personalization, CRM updates (100+ templates on n8n
+- **AI sales automation** — lead scoring, email personalization, CRM updates (100+ templates on n8n)
 - **AI-powered follow-up** — automated email sequences triggered by AI analysis
 - **Web scraping + AI enrichment** — for lead research
 
@@ -88,7 +83,7 @@
 
 ---
 
-## 5. Key Insights for Our Strategy
+## 5. Key Insights for Positioning
 
 ### The Market is Fragmented
 The AI-for-sales space is split between:
@@ -96,33 +91,35 @@ The AI-for-sales space is split between:
 2. **Sales** content (LinkedIn posts, no technical depth)
 3. **Compliance** resources (legal docs, no sales or AI integration)
 
-**Nobody occupies the intersection of all three.** That's the gap Ratin's repo fills.
+**No surveyed project occupies the intersection of all three.**
 
 ### What Will Get Engagement
 1. **The EU AI Act Objection Playbook** — unique, immediately useful, shareable
 2. **The research swarm architecture** — technically impressive, shows real systems thinking
-3. **Real AE metrics** — credibility that no dev-only repo has
+3. **Real AE metrics** — credibility most dev-only repositories lack
 4. **MEDDPICC + agents** — sales leaders will share this because it speaks their language
 
-### What Will Get Ratin Hired
-- Demonstrates he can **architect multi-agent systems** (not just use ChatGPT)
-- Shows he understands **compliance as a sales enabler** (not a blocker)
-- Proves he can **translate technical capability into commercial outcomes**
-- Shows he **ships in public** — the repo itself is the proof
+### Hiring Signal Observations
+- Demonstrates **multi-agent system architecture** capability (beyond single-prompt tooling)
+- Shows understanding of **compliance as a sales enabler** (not a blocker)
+- Evidence of translating **technical capability into commercial outcomes**
+- Evidence of **shipping in public** — the repository itself is the proof
 
 ---
 
 ## 6. Competitive Positioning Summary
 
-| Dimension | MetaGPT | CrewAI | LangGraph | Generic AI Sales Repos | **agentic-gtm (Ours)** |
+> **Note:** This table is the author's positioning view, not an independent benchmark. "n/a" marks dimensions outside a general-purpose framework's scope.
+
+| Dimension | MetaGPT | CrewAI | LangGraph | Generic AI Sales Repos | agentic-gtm |
 |----------|---------|--------|----------|----------------------|----------------------|
 | Multi-agent architecture | ✅ | ✅ | ✅ | ❌ | ✅ |
-| Sales methodology | ❌ | ❌ | ❌ | Basic | ✅ MEDDPICC |
-| EU AI Act compliance | ❌ | ❌ | ❌ | ❌ | ✅ |
-| Real revenue metrics | ❌ | ❌ | ❌ | ❌ | ✅ $1.7M+ |
-| GTM translation | ❌ | ❌ | ❌ | Partial | ✅ |
+| Sales methodology | n/a (out of scope) | n/a (out of scope) | n/a (out of scope) | Basic | ✅ MEDDPICC |
+| EU AI Act compliance | n/a (out of scope) | n/a (out of scope) | n/a (out of scope) | ❌ | ✅ |
+| Real revenue metrics | n/a (out of scope) | n/a (out of scope) | n/a (out of scope) | ❌ | ✅ (author-reported) |
+| GTM translation | n/a (out of scope) | n/a (out of scope) | n/a (out of scope) | Partial | ✅ |
 | Research swarm documentation | ❌ | ❌ | ❌ | ❌ | ✅ |
 | Runnable workflows | ✅ | ✅ | ✅ | Minimal | ✅ |
-| Production-ready prompts | ❌ | Partial | ❌ | ❌ | ✅ |
+| Production-ready prompts | Partial | Partial | n/a (out of scope) | ❌ | ✅ |
 
-**Position: The only repo at the intersection of multi-agent engineering, sales methodology, and EU AI Act compliance.**
+**Position (author's view):** agentic-gtm targets the intersection of multi-agent engineering, sales methodology, and EU AI Act compliance — a combination not observed in the surveyed projects.

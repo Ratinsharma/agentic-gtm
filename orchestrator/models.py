@@ -4,17 +4,27 @@ Supports Groq (cheap), Gemini (mid), Anthropic (strong), OpenRouter (fallback).
 """
 import asyncio
 import json
+import logging
 import os
 import time
 from typing import Any
 
 import httpx
+from dotenv import load_dotenv
+
+load_dotenv()
+
+logger = logging.getLogger(__name__)
+
+
+class MissingAPIKeyError(Exception):
+    """Raised when the API key for a provider is not set."""
 
 
 class ModelRouter:
     """Routes LLM calls across providers with retry and cost tracking."""
 
-    PROVIDERS = {
+    PROVIDERS: dict[str, dict[str, Any]] = {
         "groq": {
             "base_url": "https://api.groq.com/openai/v1",
             "api_key_env": "GROQ_API_KEY",
@@ -37,16 +47,23 @@ class ModelRouter:
         },
     }
 
+    MAX_RETRIES_CAP = 3
+
     def __init__(self, config: dict):
         self.config = config
         self.session = httpx.AsyncClient(timeout=120.0)
         self.total_cost = 0.0
         self.total_tokens = 0
-        self._retry_config = config.get("retry", {
-            "max_retries": 3,
-            "base_delay": 1.0,
-            "max_delay": 30.0,
-        })
+        raw_retry = config.get("retry", {}) or {}
+        base_delay = max(float(raw_retry.get("base_delay", 1.0)), 0.0)
+        max_delay = max(float(raw_retry.get("max_delay", 30.0)), base_delay)
+        self._retry_config: dict[str, Any] = {
+            "max_retries": max(
+                1, min(int(raw_retry.get("max_retries", 3)), self.MAX_RETRIES_CAP)
+            ),
+            "base_delay": base_delay,
+            "max_delay": max_delay,
+        }
 
     async def call(
         self,
@@ -67,30 +84,50 @@ class ModelRouter:
 
         api_key = os.environ.get(provider["api_key_env"])
         if not api_key:
-            # Fallback to any available key
-            for p in self.PROVIDERS.values():
-                api_key = os.environ.get(p["api_key_env"])
-                if api_key:
-                    break
-            if not api_key:
-                return {"text": "", "cost": 0, "tokens": 0, "error": "No API key"}
+            raise MissingAPIKeyError(
+                f"Missing API key for provider '{provider_name}': "
+                f"set the {provider['api_key_env']} environment variable"
+            )
 
-        # Retry loop
         for attempt in range(self._retry_config["max_retries"]):
             try:
-                result = await self._do_call(
+                return await self._do_call(
                     provider, api_key, model_id, system, user, max_tokens, temperature
                 )
-                return result
-            except Exception as e:
-                if attempt < self._retry_config["max_retries"] - 1:
-                    delay = min(
-                        self._retry_config["base_delay"] * (2 ** attempt),
-                        self._retry_config["max_delay"],
-                    )
-                    await asyncio.sleep(delay)
-                else:
+            except httpx.HTTPStatusError as e:
+                status = e.response.status_code
+                if status != 429 and status < 500:
                     raise
+                if attempt >= self._retry_config["max_retries"] - 1:
+                    raise
+                delay = min(
+                    self._retry_config["base_delay"] * (2 ** attempt),
+                    self._retry_config["max_delay"],
+                )
+                logger.warning(
+                    "Transient HTTP %s from provider '%s' "
+                    "(attempt %s/%s); retrying in %.2fs",
+                    status,
+                    provider_name,
+                    attempt + 2,
+                    self._retry_config["max_retries"],
+                    delay,
+                )
+                await asyncio.sleep(delay)
+        raise RuntimeError(
+            f"Model call to provider '{provider_name}' failed after "
+            f"{self._retry_config['max_retries']} attempts"
+        )
+
+    @staticmethod
+    def _parse_json(resp: httpx.Response) -> Any:
+        try:
+            return resp.json()
+        except ValueError as e:
+            body = resp.text[:200]
+            raise RuntimeError(
+                f"Invalid JSON from {resp.url} (HTTP {resp.status_code}): {body}"
+            ) from e
 
     async def _do_call(
         self, provider, api_key, model_id, system, user, max_tokens, temperature
@@ -122,7 +159,7 @@ class ModelRouter:
 
         resp = await self.session.post(url, headers=headers, json=payload)
         resp.raise_for_status()
-        data = resp.json()
+        data = self._parse_json(resp)
 
         text = data["choices"][0]["message"]["content"]
         tokens = data.get("usage", {}).get("total_tokens", 0)
@@ -151,7 +188,7 @@ class ModelRouter:
 
         resp = await self.session.post(url, headers=headers, json=payload)
         resp.raise_for_status()
-        data = resp.json()
+        data = self._parse_json(resp)
 
         text = data["content"][0]["text"]
         tokens = data.get("usage", {}).get("output_tokens", 0) + data.get("usage", {}).get("input_tokens", 0)
@@ -179,7 +216,7 @@ class ModelRouter:
 
         resp = await self.session.post(url, headers=headers, json=payload)
         resp.raise_for_status()
-        data = resp.json()
+        data = self._parse_json(resp)
 
         text = data["candidates"][0]["content"]["parts"][0]["text"]
         tokens = data.get("usageMetadata", {}).get("totalTokenCount", 0)
@@ -190,5 +227,13 @@ class ModelRouter:
 
         return {"text": text, "cost": cost, "tokens": tokens}
 
-    async def close(self):
-        await self.session.aclose()
+    async def close(self) -> None:
+        """Close the underlying HTTP client. Idempotent; safe to call repeatedly."""
+        if not self.session.is_closed:
+            await self.session.aclose()
+
+    async def __aenter__(self) -> "ModelRouter":
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb) -> None:
+        await self.close()

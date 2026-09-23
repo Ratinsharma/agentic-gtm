@@ -1,13 +1,24 @@
 """Agent implementations for the multi-agent research swarm."""
-import asyncio
 import json
-import os
-import time
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import Any
 
-from .config import get_api_key
-from .models import ModelRouter
+from pydantic import ValidationError
+
+from ..models import ModelRouter
+from ..schemas import ScoutFinding, ScoutOutput
+from ..tools import arxiv_search, blog_rss, github_search, producthunt_search
+
+
+@dataclass
+class AgentResult:
+    success: bool
+    data: Any = None
+    error: str | None = None
+    cost: float = 0.0
+    tokens: int = 0
+    run_id: str = ""
 
 
 class BaseAgent(ABC):
@@ -55,6 +66,97 @@ class BaseAgent(ABC):
 # ─── SCOUTS ────────────────────────────────────────────────────────────────
 
 
+def _strip_code_fences(text: str) -> str:
+    """Remove surrounding markdown code fences so JSON in LLM output is parseable."""
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        lines = stripped.splitlines()
+        if lines and lines[0].lstrip().startswith("```"):
+            lines = lines[1:]
+        while lines and lines[-1].lstrip().startswith("```"):
+            lines = lines[:-1]
+        stripped = "\n".join(lines).strip()
+    return stripped
+
+
+def _json_candidates(text: str) -> list[str]:
+    """Pull candidate JSON payloads out of LLM text (skips surrounding prose).
+
+    Returns the outermost {...} slice and the outermost [...] slice, in that
+    order; falls back to the stripped text when neither is present.
+    """
+    stripped = _strip_code_fences(text)
+    candidates = []
+    start, end = stripped.find("{"), stripped.rfind("}")
+    if start != -1 and end > start:
+        candidates.append(stripped[start : end + 1])
+    start, end = stripped.find("["), stripped.rfind("]")
+    if start != -1 and end > start:
+        candidates.append(stripped[start : end + 1])
+    return candidates or [stripped]
+
+
+def _parse_scout_json(text: str) -> list[ScoutFinding]:
+    """Parse a list of ScoutFinding from LLM text; raises ValueError on failure.
+
+    Accepts {"findings": [...]} objects and bare [...] lists.
+    model_validate_json is tried first; validation failures fall back to
+    manual parsing of the raw JSON.
+    """
+    for candidate in _json_candidates(text):
+        try:
+            validated = ScoutOutput.model_validate_json(candidate)
+        except ValidationError:
+            continue
+        if "findings" in json.loads(candidate):
+            return validated.findings
+    for candidate in _json_candidates(text):
+        try:
+            raw = json.loads(candidate)
+        except ValueError:
+            continue
+        if isinstance(raw, list):
+            return [ScoutFinding.model_validate(item) for item in raw]
+    raise ValueError("no valid ScoutOutput JSON found in model text")
+
+
+async def _run_scout(
+    agent: BaseAgent,
+    research_prompt: str,
+    system: str,
+    tool_call,
+) -> dict[str, Any]:
+    """Shared scout flow: real tool call first, LLM fallback, pydantic-validated output.
+
+    - Tool errors / empty results fall back to the LLM prompt path.
+    - LLM output is validated against ScoutOutput (bare lists accepted);
+      on validation failure the raw text is kept as findings.
+    """
+    try:
+        raw_items = await tool_call(research_prompt, 5)
+        tool_findings = [ScoutFinding.model_validate(item) for item in raw_items]
+    except Exception:
+        tool_findings = []
+
+    if tool_findings:
+        return {
+            **agent.to_dict(),
+            "findings": [f.model_dump() for f in tool_findings],
+            "source": "tool",
+        }
+
+    text = await agent.call_model(research_prompt, system, "cheap")
+    try:
+        findings = _parse_scout_json(text)
+        return {
+            **agent.to_dict(),
+            "findings": [f.model_dump() for f in findings],
+            "source": "llm",
+        }
+    except (ValidationError, ValueError):
+        return {**agent.to_dict(), "findings": text, "source": "llm_raw"}
+
+
 class GitHubScout(BaseAgent):
     def __init__(self, model_router: ModelRouter):
         super().__init__(model_router, "GitHub Scout", "scout")
@@ -62,9 +164,10 @@ class GitHubScout(BaseAgent):
     async def run(self, research_prompt: str) -> dict[str, Any]:
         system = """You are a GitHub Trend Scout specializing in AI agent and multi-agent systems.
 Find the most relevant GitHub repositories for the given research prompt.
-Output structured JSON with: name, url, stars, description, language, last_updated, relevance_score."""
-        text = await self.call_model(research_prompt, system, "cheap")
-        return {**self.to_dict(), "findings": text}
+Output ONLY valid JSON (no markdown), an object of the form:
+{"findings": [{"title": "owner/repo", "url": "https://github.com/...",
+"relevance_score": 0.0-1.0, "notes": "one-line description"}]}"""
+        return await _run_scout(self, research_prompt, system, github_search)
 
 
 class arXivScout(BaseAgent):
@@ -73,9 +176,10 @@ class arXivScout(BaseAgent):
 
     async def run(self, research_prompt: str) -> dict[str, Any]:
         system = """You are an arXiv Research Scout. Find recent papers relevant to the research prompt.
-Output structured JSON with: title, authors, arxiv_id, abstract, relevance_score, key_findings."""
-        text = await self.call_model(research_prompt, system, "cheap")
-        return {**self.to_dict(), "findings": text}
+Output ONLY valid JSON (no markdown), an object of the form:
+{"findings": [{"title": "...", "url": "https://arxiv.org/abs/...",
+"relevance_score": 0.0-1.0, "notes": "one-line summary"}]}"""
+        return await _run_scout(self, research_prompt, system, arxiv_search)
 
 
 class ProductHuntScout(BaseAgent):
@@ -84,9 +188,10 @@ class ProductHuntScout(BaseAgent):
 
     async def run(self, research_prompt: str) -> dict[str, Any]:
         system = """You are a Product Hunt Scout. Find recently launched AI products relevant to the research prompt.
-Output structured JSON with: name, tagline, upvotes, launch_date, url, description, relevance_score."""
-        text = await self.call_model(research_prompt, system, "cheap")
-        return {**self.to_dict(), "findings": text}
+Output ONLY valid JSON (no markdown), an object of the form:
+{"findings": [{"title": "product name", "url": "...",
+"relevance_score": 0.0-1.0, "notes": "tagline + description"}]}"""
+        return await _run_scout(self, research_prompt, system, producthunt_search)
 
 
 class BlogScout(BaseAgent):
@@ -95,9 +200,10 @@ class BlogScout(BaseAgent):
 
     async def run(self, research_prompt: str) -> dict[str, Any]:
         system = """You are a Company Blog Scout. Find authoritative blog posts from AI companies relevant to the research prompt.
-Output structured JSON with: title, company, url, date, key_takeaways, relevance_score."""
-        text = await self.call_model(research_prompt, system, "cheap")
-        return {**self.to_dict(), "findings": text}
+Output ONLY valid JSON (no markdown), an object of the form:
+{"findings": [{"title": "...", "url": "...",
+"relevance_score": 0.0-1.0, "notes": "company + key takeaways"}]}"""
+        return await _run_scout(self, research_prompt, system, blog_rss)
 
 
 # ─── ANALYSTS ───────────────────────────────────────────────────────────────

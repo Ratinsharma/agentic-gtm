@@ -1,13 +1,17 @@
-"""Ireland-specific GTM research agent for agentic-gtm."""
+"""SIMULATED demo agent — returns fixture data, not live research.
+
+IrelandGTMResearcher sleeps briefly (asyncio.sleep) and returns a hardcoded
+Ireland market fixture (e.g. "€2.1B AI market in Ireland (2026)") with a fixed
+confidence score. IrelandAEOutbound returns a canned outbound sequence.
+Neither performs live research or API calls; both exist as demo fixtures for
+the Ireland GTM scenario.
+"""
 import asyncio
 import json
 import os
 import sys
-from datetime import datetime
-from pathlib import Path
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from orchestrator.agents import BaseAgent
 from orchestrator.models import ModelRouter
@@ -17,7 +21,7 @@ class IrelandGTMResearcher(BaseAgent):
     """Specialized agent for Ireland GTM research."""
     
     def __init__(self, router: ModelRouter):
-        super().__init__("ireland_researcher", router)
+        super().__init__(router, "Ireland GTM Researcher", "researcher")
         self.ireland_market = {
             "country": "Ireland",
             "region": "EMEA",
@@ -33,7 +37,7 @@ class IrelandGTMResearcher(BaseAgent):
                 "Boxever", "Swrve", "Logentries", "Intercom"
             ],
             "competent_authorities": 15,
-            "ai_office": "AI Office of Ireland",
+            "ai_office": "European AI Office (EU-level GPAI oversight)",
             "regulatory_framework": "EU AI Act",
         }
     
@@ -54,7 +58,7 @@ class IrelandGTMResearcher(BaseAgent):
                 "compliance_demand": "High - EU AI Act Article 50 active since Aug 2026",
             },
             "confidence": 0.85,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 
@@ -62,7 +66,7 @@ class IrelandAEOutbound(BaseAgent):
     """Agent for Ireland Account Executive outbound."""
     
     def __init__(self, router: ModelRouter):
-        super().__init__("ireland_ae_outbound", router)
+        super().__init__(router, "Ireland AE Outbound", "outbound")
     
     async def run(self, input_data: Dict) -> Dict:
         """Generate outbound sequence for Ireland AE."""

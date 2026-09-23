@@ -1,63 +1,73 @@
 # Agentic GTM
 
-Production-grade multi-agent workflows for sales, GTM, and AI compliance — built by an AE who closes deals. Flagship: EU AI Act Sales Objection Playbook + multi-agent research swarm.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)](https://github.com/Ratz0007/agentic-gtm/actions)
+[![docs](https://img.shields.io/badge/docs-playbooks-blueviolet.svg)](./playbooks/)
 
-> Docs-and-playbook toolkit (Markdown). References Hermes, Claude, LangGraph, CrewAI, and n8n; not a runnable app package.
+> Multi-agent workflows and sales playbooks for GTM teams building with LLMs — including the EU AI Act objection playbook.
 
-## Features
+- **Who it's for:** Account executives, founders, and RevOps at AI companies selling into regulated markets.
+- **What's inside:** Playbooks, a runnable Python research-swarm orchestrator with tests and CI, workflow/architecture docs, and planned benchmark experiments.
+- **License:** Open source, MIT — fork it, adapt it, contribute back.
 
-- **EU AI Act Sales Objection Playbook** — compliance-aware AE objection handling
-- **Research swarm** — scout → analyze → critique → synthesize → GTM translate → evaluate → distribute
-- **Workflow patterns** — research, debate, pipeline, hierarchical, router, quality-gate swarms
-- **Architectures** — Mermaid/system designs for Hermes + Claude / n8n pipelines
-- **Benchmarks** — notes on swarm size vs quality/cost/latency
-- Sample research outputs under `research-swarm/output/`
+## Repository Map
 
-## Stack
+| Path | What's there |
+|------|--------------|
+| [`playbooks/`](./playbooks/) | Sales playbooks: the [EU AI Act objection playbook](./playbooks/eu-ai-act-objection-playbook/README.md) (fifteen objections across six categories, MEDDPICC hooks, swarm prompts) and the [Ireland AE outbound sequence](./playbooks/ireland-ae-outbound-sequence.md). |
+| [`orchestrator/`](./orchestrator/) | The Python package — scout → analyst → critic → synthesizer → GTM translator → evaluator pipeline, model router (Groq / Gemini / Anthropic / OpenRouter), config, cost monitoring, and API server. Run via `agentic-gtm-swarm` or `python -m orchestrator.run_swarm "your prompt"`. |
+| [`research-swarm/`](./research-swarm/README.md) | Architecture docs, agent prompts, and dated sample outputs from the research swarm. |
+| [`workflows/`](./workflows/) | Runnable workflow modules (`crm_sync.py`, `deal_stage_automation.py`) plus documented single-agent, multi-agent, and full-swarm patterns. |
+| [`architectures/`](./architectures/README.md) | System designs as Mermaid diagrams: sales pipeline orchestrator, compliance review, Hermes delegation, plus framework comparisons (LangGraph, CrewAI, AutoGen). |
+| [`benchmarks/`](./benchmarks/README.md) | Experiment designs (swarm size, framework comparison, model routing). Status: planned — first runs pending; no results yet. |
+| [`tests/`](./tests/) | Pytest suite (unit + smoke tests) with a coverage gate; CI runs Ruff, tests, and a markdown relative-link check. |
+| [`AUTHOR.md`](./AUTHOR.md) | Bio, background, self-reported career numbers, and contact. |
 
-- Markdown playbooks and prompts (primary artifact)
-- Referenced orchestration: Hermes Agent, Claude / Anthropic API, LangGraph, CrewAI, n8n
-- Diagrams: Mermaid
+## Quick Start
 
-## Quickstart
+Requires Python 3.10+.
 
 ```bash
-git clone https://github.com/Ratinsharma/agentic-gtm.git
+git clone https://github.com/Ratz0007/agentic-gtm.git
 cd agentic-gtm
+
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+
+pip install -e ".[dev]"
+
+cp .env.example .env
+# Add at least one provider key (GROQ_API_KEY, GEMINI_API_KEY,
+# ANTHROPIC_API_KEY, or OPENROUTER_API_KEY)
+
+python -m orchestrator.run_swarm "your research prompt"
+# or: agentic-gtm-swarm --help
+
+pytest
 ```
 
-1. Read the [EU AI Act Sales Objection Playbook](./playbooks/eu-ai-act-objection-playbook/README.md)
-2. Follow [research-swarm/README.md](./research-swarm/README.md) for swarm prompts and outputs
-3. Browse [workflows/README.md](./workflows/README.md) for reusable multi-agent patterns
+Start with the [EU AI Act objection playbook](./playbooks/eu-ai-act-objection-playbook/README.md), then read [`research-swarm/README.md`](./research-swarm/README.md) for how the swarm fits together.
 
-There is no root `package.json` — this repo is documentation and playbook content.
+## Tools & Frameworks
 
-## Structure
+**Used in code:**
 
-```
-playbooks/          # Sales playbooks (EU AI Act flagship)
-research-swarm/     # Swarm architecture, prompts, dated outputs
-workflows/          # Multi-agent pattern catalog
-architectures/      # System designs and diagrams
-benchmarks/         # Experiments and metrics notes
-CONTRIBUTING.md
-LICENSE
-```
+- **Groq / Gemini / Anthropic / OpenRouter** — model providers wired into `orchestrator/models.py`
+- **httpx, aiohttp, PyYAML, python-dotenv** — runtime dependencies (see `pyproject.toml`)
 
-## Notes
+**Referenced in docs / architecture comparisons only** (not runtime dependencies): LangGraph, CrewAI, AutoGen, n8n, Hermes Agent.
 
-- Repository is **private** while content is written in an open-source / shareable style.
-- Do not invent a code entrypoint; contribute docs, playbooks, and prompts.
+## Status & Limits
+
+This is a reference implementation, not a deployed product. Benchmarks are designed but not yet run; architecture docs are designs, not measured results. No deal-cycle impact claims are made here.
+
+## Built By
+
+Built by [Ratin Sharma](./AUTHOR.md) — background, career numbers, and contact live in [AUTHOR.md](./AUTHOR.md).
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+[MIT](./LICENSE) — use it, fork it, build on it. Please don't claim you wrote the playbooks.
 
-## Author
-
-**Ratin Sharma** (Dublin) — Senior AE / AI Agent Architect  
-LinkedIn: [linkedin.com/in/ratin-sharma-ae](https://linkedin.com/in/ratin-sharma-ae) · [GitHub](https://github.com/Ratinsharma)
-
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md).
+If any of this is useful to you, fork it and adapt it — PRs with corrections or new playbooks are welcome.

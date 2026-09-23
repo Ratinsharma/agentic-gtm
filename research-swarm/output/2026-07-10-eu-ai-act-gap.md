@@ -1,5 +1,6 @@
 # EU AI Act + Sales: Gap Analysis
 
+> **Type:** Strategy research output (generated) — not peer-reviewed; verify claims against EUR-Lex.
 > **Research conducted:** July 10, 2026
 > **Purpose:** Identify the white space at the intersection of EU AI Act compliance, sales methodology, and agentic AI
 
@@ -22,7 +23,7 @@
 | `eu-ai-act` (various GitHub repos) | Code/Docs | Parsing/summarizing the Act | ❌ No |
 | GDPR compliance tools (OneTrust, TrustArc, etc.) | SaaS platforms | Data privacy compliance | ❌ Not AI Act specific |
 | AI Act compliance checklists (consultancy blogs) | Blog posts | High-level checklists | ❌ No sales translation |
-| National AI regulator guidance (e.g., DSIT, BSI) | Government docs | Implementation guidance | ❌ No commercial translation |
+| AI regulator guidance (European AI Office, national MSAs under Art 70) | Government docs | Implementation guidance | ❌ No commercial translation |
 
 ### What's Weak
 - All are either **purely legal** or **purely technical**
@@ -66,7 +67,7 @@
 ### What's Weak
 - No tool helps a **salesperson** use compliance as a **competitive advantage**
 - No tool is **multi-agent** — they're all single-LLM or manual
-- No resource is **openly available** (most compliance tools are paid SaaS)
+- No **integrated** resource is openly available (free tools do exist for the raw text — the official regulation, open-source parsers, the HuggingFace explorer — but sales-integrated compliance tooling is paid SaaS)
 
 ---
 
@@ -125,6 +126,9 @@ Ratin's repo occupies this exact intersection.
 
 **Why the gap will close eventually:**
 - EU AI Act enforcement is approaching (August 2026 for high-risk systems)
+
+> **Correction (2026-09-22):** Superseded by Reg (EU) 2026/1744 — Annex III high-risk now 2 Dec 2027.
+
 - AI startups selling into EU will NEED this
 - First-mover advantage matters — this repo should be established before competitors wake up
 
