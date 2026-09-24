@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: agentic-gtm-objection-copilot
+    runtime: python
+    plan: starter
+    region: frankfurt
+    buildCommand: pip install -e .
+    startCommand: agentic-gtm-copilot
+    healthCheckPath: /healthz
+    autoDeploy: false
+    envVars:
+      - key: DATABASE_URL
+        fromService:
+          type: db
+          name: agentic-gtm-pilot-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PILOT_ACCESS_CODE
+        sync: false
+      - key: PILOT_EMAILS
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO
+      - key: HOST
+        value: 0.0.0.0
+      - key: PILOT_RETENTION_DAYS
+        value: "30"
+      - key: OBJECTION_COPILOT_ENABLED
+        value: "false"
+
+databases:
+  - name: agentic-gtm-pilot-db
+    plan: starter
+    region: frankfurt
+    databaseName: agentic_gtm_pilot
+    user: agentic_gtm_pilot

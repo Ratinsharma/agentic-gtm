@@ -8,7 +8,6 @@ import contextlib
 import inspect
 import json
 
-import pytest
 from aiohttp import web
 
 from orchestrator.api_server import SwarmAPIServer

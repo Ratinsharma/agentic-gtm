@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -20,6 +21,10 @@ from orchestrator.compliance_checker import AISystem, IrelandAIActCompliance, Ri
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLAYBOOK_PATH = REPO_ROOT / "playbooks" / "eu-ai-act-objection-playbook" / "README.md"
+OUTBOUND_PATH = REPO_ROOT / "playbooks" / "ireland-ae-outbound-sequence.md"
+SEQUENCE_PATH = REPO_ROOT / "sequences" / "ireland-ae-30day.yaml"
+TEMPLATE_PATH = REPO_ROOT / "playbooks" / "_TEMPLATE.md"
+CLAIM_REGISTER_PATH = REPO_ROOT / "playbooks" / "CLAIM-REGISTER.md"
 
 # --- Golden values -----------------------------------------------------------
 PROHIBITED_DEADLINE = "2025-02-02"   # Art. 5 prohibitions applied from 2 Feb 2025
@@ -83,7 +88,8 @@ def _iter_deadline_dicts() -> Iterator[tuple[str, dict]]:
         fn = getattr(checker, attr, None)
         if callable(fn):
             out = None
-            for attempt in (lambda: fn(system), lambda: fn()):
+            attempts = (partial(fn, system), partial(fn))
+            for attempt in attempts:
                 try:
                     out = attempt()
                     break
@@ -180,7 +186,8 @@ def _label_to_number() -> dict[str, int]:
             continue
         system = _golden_system()
         out = None
-        for attempt in (lambda: obj(), lambda: obj(system)):
+        attempts = (partial(obj), partial(obj, system))
+        for attempt in attempts:
             try:
                 out = attempt()
                 break
@@ -302,3 +309,41 @@ def test_playbook_has_no_continue_at_end_placeholder() -> None:
     assert "continue at end" not in _playbook_text().lower(), (
         "'Continue at end' placeholder must not appear in the playbook"
     )
+
+
+def test_meddpicc_taxonomy_uses_paper_process() -> None:
+    playbook = _playbook_text()
+    template = TEMPLATE_PATH.read_text(encoding="utf-8")
+    assert "Paper Process" in playbook
+    assert "Companion" not in playbook
+    assert "**Paper Process**" in template
+    assert "**Companion**" not in template
+
+
+def test_ireland_outbound_uses_irish_electronic_communications_gate() -> None:
+    text = OUTBOUND_PATH.read_text(encoding="utf-8")
+    lowered = text.lower()
+    assert "pecr" not in lowered
+    assert "reg. 22" not in lowered
+    assert "uk law" not in lowered
+    assert "united kingdom" not in lowered
+    assert "corporate (non-personal)" not in lowered
+    assert "s.i. 336/2011" in lowered
+    assert "scraped or purchased lists are not soft opt-in" in lowered
+    assert "counsel" in lowered
+
+
+def test_sequence_has_no_tbc_and_points_to_completed_call_block() -> None:
+    text = SEQUENCE_PATH.read_text(encoding="utf-8")
+    assert "tbc" not in text.lower()
+    assert text.count(
+        "use the corresponding approved track in playbooks/call-block.md"
+    ) == 3
+
+
+def test_claim_register_is_present() -> None:
+    assert CLAIM_REGISTER_PATH.is_file()
+    text = CLAIM_REGISTER_PATH.read_text(encoding="utf-8")
+    assert "| claim | status | source | as-of date | legal review needed |" in text
+    for status in ("source-backed", "author-reported example", "unverified", "removed"):
+        assert status in text

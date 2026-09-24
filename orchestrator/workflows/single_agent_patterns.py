@@ -1,7 +1,6 @@
 """Single agent patterns — quick win workflows."""
-import asyncio
-from orchestrator.models import ModelRouter
 from orchestrator.config import load_config
+from orchestrator.models import ModelRouter
 
 
 async def research_summarize(query: str) -> dict:

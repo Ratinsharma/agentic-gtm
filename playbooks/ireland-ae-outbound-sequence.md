@@ -15,31 +15,39 @@ status: Active
 
 ## Lawful Basis & Privacy
 
-All outbound in this sequence runs under EU/Irish privacy rules. Read before Day 1.
+All outbound in this sequence is subject to EU/Irish privacy and electronic-communications rules. This playbook is not a legal approval.
 
-### Lawful Basis: Legitimate Interests — Art 6(1)(f) GDPR
+> **NOT YET APPROVED FOR LIVE OUTREACH:** The controller identity, privacy notice, DPO designation, and electronic-communications channel rules below are assumptions and placeholders. Do not send until counsel has approved the controller, notice, channel, lawful basis, opt-out process, retention period, and suppression-list process.
 
-- **Purpose:** B2B prospecting of relevant sales leaders at AI/SaaS companies for a directly relevant offering.
-- **Necessity:** Email/LinkedIn is the least intrusive way to reach these roles; no special-category data is processed; only professional contact details are used.
-- **Balancing:** The contact is a business professional contacted at their work capacity about a relevant service; a clear opt-out and short retention period keep the impact on their rights low. Document this LIA before launch and re-run it if targeting changes.
+### Draft GDPR position: Legitimate Interests — Art 6(1)(f) GDPR
+
+- **Purpose:** B2B prospecting of relevant sales leaders at AI/SaaS companies for a directly relevant offering. This is a proposed purpose, not an approved lawful-basis determination.
+- **Necessity:** The controller must document why the selected channel is necessary and proportionate, including the data sources, audience, and alternatives considered.
+- **Balancing:** The controller must document the expected impact on the recipient and safeguards. Re-run the LIA before launch and whenever targeting, channels, or data sources change.
 
 ### Art 14 GDPR Privacy Notice (first contact)
 
-Every first-touch email/LinkedIn message must make these available (link to a full notice or include a short form):
+Every approved first-touch message must make the approved notice available (link to a full notice or include a short form):
 
-1. **Source of data:** LinkedIn (public profile) and/or the company website — not a purchased list of sensitive data.
-2. **Purposes:** B2B outreach about sales/AI workflow services under legitimate interests (Art 6(1)(f)).
-3. **Retention period:** Prospect records kept **6 months** from last contact, then deleted (suppression-list entries kept only to honor the opt-out).
+1. **Source of data:** LinkedIn (public profile) and/or the company website — not a purchased list of sensitive data. Record the source for each contact.
+2. **Purposes:** B2B outreach about sales/AI workflow services under the controller's approved lawful basis.
+3. **Retention period:** Prospect records kept **6 months** from last contact, then deleted (suppression-list entries kept only to honor the opt-out). This period is a proposed operating assumption and requires counsel approval.
 4. **Data-subject rights:** Right of access, rectification, erasure, restriction, objection, and complaint to the Data Protection Commission (Ireland's supervisory authority).
-5. **Contact / DPO:** ratinsharma99@gmail.com (also listed in the repo README) — route privacy requests here.
+5. **Controller legal name:** `[FOUNDER-CONTROLLER LEGAL NAME — PLACEHOLDER; NOT YET APPROVED]`.
+6. **Controller identity / address:** `[FOUNDER-CONTROLLER IDENTITY AND ADDRESS — PLACEHOLDER; NOT YET APPROVED]`.
+7. **Privacy contact:** `ratinsharma99@gmail.com` — privacy contact only; a Gmail address is not automatically a DPO designation.
+8. **DPO:** `[FOUNDER-CONTROLLER / APPOINTED DPO — PLACEHOLDER; NOT YET APPROVED]`. Do not describe the privacy contact as a DPO unless that appointment is confirmed in writing.
 
-Suggested first-touch line: *"You're receiving this because I found your work email on [LinkedIn / company site] and believe it's relevant to your role. Here's our privacy notice: [link]. Not interested? One click and I won't contact you again: [unsubscribe]."*
+Suggested first-touch line for a counsel-approved channel: *"You're receiving this because I found your professional contact information in [approved source] and believe it is relevant to your role. Here's our privacy notice: [approved link]. Not interested? One click and I won't contact you again: [unsubscribe]."*
 
-### ePrivacy / PECR Reg. 22 — Soft Opt-In (EU/IE email)
+### Irish electronic communications — S.I. 336/2011 Reg 13
 
-- You may email a **corporate (non-personal) address** or use soft opt-in only where the recipient's details were obtained **in the course of a sale or negotiations for a sale** of a similar product/service, and they were given a simple way to opt out at collection and in every message.
-- Cold first contact to a personal address at work needs a legitimate basis under GDPR **and** an opt-out mechanism; when in doubt, start on LinkedIn and request permission to email.
-- Every email carries a **one-click "do not contact again"** link — honor it immediately.
+Regulation 13 of S.I. No. 336/2011 is the citation used for this gate.
+
+- A named work email, a corporate address, or a public profile is **not automatically safe for cold email**. Scraped or purchased lists are not soft opt-in and must not be treated as consent.
+- Any prior-consent or other consent-based channel must be approved by counsel before use. Record the consent, its scope, the permitted purpose, the opt-out route, and the suppression handling.
+- Until counsel approves the channel and basis, do not use cold email. Use only the approved channel and the approved notice; do not rely on this playbook as a determination that a particular send is lawful.
+- Every approved email carries a **one-click "do not contact again"** link — honor it immediately.
 
 ### CAN-SPAM (if US contacts are included)
 
@@ -77,7 +85,7 @@ Suggested first-touch line: *"You're receiving this because I found your work em
 
 ### Day 3-4: Message Development
 
-**Core Value Prop:** "I help AI sales teams in EMEA close 40% more pipeline by building agentic workflows that automate MEDDPICC qualification and objection handling."
+**Core Value Prop:** "I help AI sales teams in EMEA build agentic workflows that automate MEDDPICC qualification and objection handling."
 
 **Message Templates:**
 
@@ -95,11 +103,11 @@ Suggested first-touch line: *"You're receiving this because I found your work em
 >
 > I noticed [company] is [specific trigger — hiring AEs, expanding EMEA, new product launch]. Congrats.
 >
-> I help AI sales teams in EMEA close 40% more pipeline by building agentic workflows that automate MEDDPICC qualification and objection handling. Companies like [similar] are using it to [specific result].
+> I help AI sales teams in EMEA build agentic workflows that automate MEDDPICC qualification and objection handling. I can share an author-reported example only where the underlying evidence is available; it is not a guarantee of results.
 >
 > Worth a 15-min call this week?
 >
-> You're receiving this because I found your work email on [LinkedIn / company site] and believe it's relevant to your role. Full privacy notice: [link]. Not interested? One click and I won't contact you again: [one-click unsubscribe]
+> You're receiving this because I found your professional contact information in [approved source] and believe it's relevant to your role. Full privacy notice: [approved link]. Not interested? One click and I won't contact you again: [one-click unsubscribe]
 >
 > Best,
 > {{sender_name}}
@@ -109,7 +117,7 @@ Suggested first-touch line: *"You're receiving this because I found your work em
 >
 > Hi [Name],
 >
-> Following up on my note about [company]'s [specific trigger — e.g. recent EMEA hiring push]: I put together how [similar company] used agentic MEDDPICC workflows to add [specific result] in one quarter — a concrete example, not a pitch deck.
+> Following up on my note about [company]'s [specific trigger — e.g. recent EMEA hiring push]: I put together an author-reported example of agentic MEDDPICC workflows. I can share the source material where available; it is not evidence of typical results.
 >
 > Here's the 2-min Loom: [link]
 >
@@ -135,13 +143,13 @@ Target account: [example: Irish fintech scaling to Series B]. Trigger: a Dublin 
 >
 > Hi [example: Aoife — VP Sales],
 >
-> I noticed [example: Irish fintech scaling to Series B] is hiring 12 AEs in Dublin ahead of a Series B raise — congrats. Teams that scale that fast usually see MEDDPICC discipline slip while reps ramp.
+> I noticed [example: Irish fintech scaling to Series B] is hiring 12 AEs in Dublin ahead of a Series B raise — congrats. A hiring push can make qualification consistency harder to maintain; that is a hypothesis to validate.
 >
-> I help AI sales teams in EMEA close 40% more pipeline by building agentic workflows that automate MEDDPICC qualification and objection handling. [example: Dublin B2B SaaS scale-up] used the same approach to add €380K in qualified pipeline in one quarter and cut rep ramp time from 90 to 45 days.
+> I help AI sales teams in EMEA build agentic workflows that automate MEDDPICC qualification and objection handling. I can share an author-reported example only where the underlying evidence is available; it is not evidence of typical results.
 >
 > Worth a 15-min call this week?
 >
-> You're receiving this because I found your work email on LinkedIn and believe it's relevant to your role. Full privacy notice: [link]. Not interested? One click and I won't contact you again: [one-click unsubscribe]
+> You're receiving this because I found your professional contact information in [approved source] and believe it's relevant to your role. Full privacy notice: [approved link]. Not interested? One click and I won't contact you again: [one-click unsubscribe]
 >
 > Best,
 > Ratin
@@ -184,7 +192,7 @@ Same account and trigger as the worked email, so the two touches tell one cohere
 **LinkedIn Posts (daily):**
 1. "I analyzed 50 AI sales job postings in Ireland. Here's what they all want:" (data-driven)
 2. "The #1 mistake AI sales teams make in EMEA:" (objection handling)
-3. "How I'd build a $1M pipeline in 90 days selling AI in Ireland:" (playbook)
+3. "How I'd map a $1M pipeline example selling AI in Ireland" (example target, not a measured result)
 
 **Engagement Actions:**
 - Comment on 10 target accounts' posts daily
@@ -225,7 +233,7 @@ Same account and trigger as the worked email, so the two touches tell one cohere
 **Top 5 Objections + Responses:**
 
 1. **"We're not looking right now"**
-   > "Totally understand. Most of my best clients said the same thing. The ones who ended up working with me said a 15-min call saved them 6 months of trial and error. Worth a quick chat? If you'd rather I not follow up at all, just say so and I won't contact you again."
+   > "Totally understand. A short discovery call can help clarify the current process and the next useful step. Worth a quick chat? If you'd rather I not follow up at all, just say so and I won't contact you again."
 
 2. **"Send me more info"**
    > "Happy to. What specifically are you most interested in? I have case studies on [X], [Y], [Z]. I'll send the most relevant one. And if you'd rather not hear from me again after that, one reply of 'no thanks' and I'll stop."
@@ -259,9 +267,9 @@ Same account and trigger as the worked email, so the two touches tell one cohere
 
 ### Day 29-30: Retrospective & Plan
 
-**Measurement — every metric with definition, baseline, target, and capture method (one canonical table; targets set before the cycle, never back-filled):**
+**Measurement — every metric with definition, baseline, example target, and capture method (one canonical table; targets set before the cycle, never back-filled). The targets below are examples to tune, not evidence or benchmarks:**
 
-| Metric | Definition | Baseline | Target | Capture |
+| Metric | Definition | Baseline | Example target | Capture |
 |--------|------------|----------|--------|---------|
 | Connection requests sent | LinkedIn connection requests dispatched in the 30-day cycle | 0 at day 0 (or prior-cycle actual) | 100 | CRM field `connection_requests_sent` or manual outreach log |
 | Connection acceptance rate | Accepted requests ÷ requests sent | 0% (new list) | 20% | Same log, rolled up weekly |
@@ -310,9 +318,9 @@ The 25-dial calling structure is now written — see [call-block.md](call-block.
 
 ---
 
-## Success Metrics (30-Day Targets)
+## Success Metrics (30-Day Example Targets)
 
-Definitions, baselines, and capture methods for every line below: see the Measurement table in [Day 29-30: Retrospective & Plan](#day-29-30-retrospective--plan).
+These are example targets to tune for the pilot, not measured results or benchmarks. Definitions, baselines, and capture methods for every line below: see the Measurement table in [Day 29-30: Retrospective & Plan](#day-29-30-retrospective--plan).
 
 | Metric | Target |
 |--------|--------|

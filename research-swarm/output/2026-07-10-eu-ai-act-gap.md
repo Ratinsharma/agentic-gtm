@@ -1,14 +1,14 @@
 # EU AI Act + Sales: Gap Analysis
 
 > **Type:** Strategy research output (generated) — not peer-reviewed; verify claims against EUR-Lex.
-> **Research conducted:** July 10, 2026
+> **Research limitation:** Landscape and gap statements below are unverified research observations from this generated scan, not evidence that a resource does not exist. No adoption, revenue, or outcome claim is established here.
 > **Purpose:** Identify the white space at the intersection of EU AI Act compliance, sales methodology, and agentic AI
 
 ---
 
 ## Executive Summary
 
-**The intersection of EU AI Act + sales + agentic AI is a complete white space.** No existing resource, repo, template, or content combines all three. This is Ratin's unique moat and the foundation of the flagship playbook.
+**This generated scan suggests an apparent intersection gap between EU AI Act compliance, sales methodology, and agentic AI. It is not an exhaustive search and is not evidence that no existing resource, repo, template, or content combines these themes.**
 
 ---
 
@@ -107,11 +107,11 @@ Ratin's repo occupies this exact intersection.
 
 | Gap | How We Fill It | Asset |
 |-----|---------------|-------|
-| No EU AI Act sales objection playbook exists | 15+ objections with exact responses + regulatory citations + MEDDPICC hooks | `playbooks/eu-ai-act-objection-playbook/` |
+| This scan did not identify an EU AI Act sales objection playbook | 15 objections across 10 categories with response prompts, source references, and MEDDPICC hooks | `playbooks/eu-ai-act-objection-playbook/` |
 | No multi-agent system maintains compliance content | Research swarm with EU AI Act monitor scout + objection collector + response updater | `research-swarm/` |
 | No one shows how compliance fits into MEDDPICC | Full MEDDPICC + EU AI Act integration matrix | `playbooks/eu-ai-act-objection-playbook/README.md` |
-| No GTM-native agent patterns exist | 6 workflow patterns with GTM-specific examples | `workflows/` |
-| No one has published compliance architectures as diagrams | 4 system designs with Mermaid diagrams | `architectures/` |
+| This scan did not identify a public GTM-native agent pattern set | 6 workflow patterns with GTM-specific examples | `workflows/` |
+| This scan did not identify a public set of compliance architecture diagrams | 4 system designs with Mermaid diagrams | `architectures/` |
 | No one bridges AE credentials + AI architect + compliance | The README itself — this is the positioning play | `README.md` |
 
 ---
@@ -122,7 +122,7 @@ Ratin's repo occupies this exact intersection.
 1. **Salespeople** don't build multi-agent systems
 2. **AI engineers** don't understand sales methodology or MEDDPICC
 3. **Compliance experts** don't sell or build AI
-4. **The combination is rare**: EY audit rigor + AE track record + Anthropic certification + GuardianAI building experience + MBA = Ratin's specific profile
+The author's profile and market-gap hypothesis are unverified and should be treated as author-reported examples, not evidence of a unique moat.
 
 **Why the gap will close eventually:**
 - EU AI Act enforcement is approaching (August 2026 for high-risk systems)

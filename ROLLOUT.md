@@ -1,108 +1,70 @@
-# Rollout Plan for Sales Teams
+# Rollout Plan: EU AI Act Objection Copilot Pilot
 
-> **What this is:** a template rollout plan for a sales team adopting the assets in this repo. It describes how *you* would roll these playbooks out — it is **not** a record of a rollout that happened, and it is not a claim of any adoption, certification, or revenue outcome. This repo is a reference implementation (see [Status & Limits](README.md#status--limits)); the numbers and targets below are suggested baselines to tune during your own pilot, not proven results.
+> **Status:** reference implementation; not production-ready. The live external pilot is counsel-gated. This plan is for a controlled pilot, not a claim of adoption, compliance, or revenue outcome.
 
-## Scope
+## Locked pilot scope
 
-What a rep actually uses from this repo:
+- **Cohort:** five AEs, locked for the pilot. Do not add a sixth AE or change the cohort without a documented go/no-go decision.
+- **Duration:** four consecutive calendar weeks of supervised use after the prerequisites pass, matching the descriptive plan in [enablement/certification/pilot-analysis-plan.md](enablement/certification/pilot-analysis-plan.md).
+- **First surface:** web app first. The pilot does not authorize the Ireland outbound sequence, cold email, LinkedIn automation, calls, or live personal-data processing.
+- **Staging:** private Render staging only. No public production deployment, production SLA, or production data.
+- **Controller:** founder-controller is the intended pilot controller, but the legal name, address, privacy contact, and DPO status remain `[FOUNDER-CONTROLLER ... PLACEHOLDER; NOT YET APPROVED]` until counsel confirms them.
+- **Decision owner:** the founder-controller, with counsel approval recorded before any external pilot activity.
 
-| Asset | Path | Used for |
-|-------|------|----------|
-| Ireland AE Outbound Sequence | [playbooks/ireland-ae-outbound-sequence.md](playbooks/ireland-ae-outbound-sequence.md) | 30-day multi-channel outreach into the Ireland AI market, with the GDPR/ePrivacy rules reps must follow before Day 1 |
-| Sequence step list (machine-readable) | [sequences/ireland-ae-30day.yaml](sequences/ireland-ae-30day.yaml) | Loading the same sequence into your sequencer/CRM tooling |
-| The 25-Dial Call Block | [playbooks/call-block.md](playbooks/call-block.md) | One fixed morning calling block: permission-based opener, gatekeeper script, voicemails, CRM logging cadence |
-| EU AI Act Objection Playbook | [playbooks/eu-ai-act-objection-playbook/README.md](playbooks/eu-ai-act-objection-playbook/README.md) | Responding to EU AI Act compliance objections using MEDDPICC hooks |
-| Playbook index | [playbooks/README.md](playbooks/README.md) | Canonical list of playbooks, types, and status |
-| Enablement package | [enablement/README.md](enablement/README.md) | Per-role views, the 30-60-90 ramp, and the certification layer built on top of the playbooks |
+## Phase 0 — Counsel and privacy gate
 
-## Phase 0 — Prerequisites (before any rep touches a prospect)
+Do not start the pilot until all items are recorded as passed:
 
-1. **Fork and adapt.** The playbooks are written for a specific offering and market (AI sales workflows, Ireland/EU). Fork the repo and rewrite triggers, tiers, and templates for your offering before rolling out.
-2. **Compliance sign-off.** The [Lawful Basis & Privacy](playbooks/ireland-ae-outbound-sequence.md#lawful-basis--privacy) section documents the GDPR Art 6(1)(f) position, Art 14 notice, and ePrivacy/PECR soft opt-in rules. Have your own counsel review them for your jurisdiction and offering before launch — the playbooks are sales enablement, not legal advice.
-3. **Suppression list infrastructure.** Every playbook assumes a suppression list checked before every send and dial, with opt-outs added within 24 hours. Set this up in your CRM (see the [suppression list section](playbooks/ireland-ae-outbound-sequence.md#suppression-list-mandatory)) — rolling out without it is a compliance failure, not a shortcut.
-4. **CRM logging fields.** The call block and sequence assume per-touch outcome codes and touch counts. Confirm your CRM or sequencer can capture them before the pilot starts.
+1. Counsel approves the EU AI Act objection content and the distinction between sales enablement and legal advice.
+2. Counsel approves the founder-controller identity, privacy notice, privacy contact, and whether a DPO is required and appointed.
+3. Counsel approves the Irish outbound channel position, including S.I. 336/2011 Reg 13, GDPR Art 6(1)(f), Art 14 notice, consent records, opt-outs, retention, and suppression handling.
+4. Counsel approves the data-flow and vendor-risk review for the web app and any model providers used.
+5. The private staging environment has access controls, approved test data, logging, retention, incident handling, and a documented deletion path.
+6. The five AEs have read the source playbooks, completed the role training, and passed a counsel-approved objection drill.
 
-## Phase 1 — Pilot
+A failed gate is a no-go. Do not substitute public staging, scraped contacts, or an outbound sequence for the blocked web-app pilot.
 
-**Cohort:** 3 reps, 2 weeks. One rep acts as pilot lead (typically the most senior) and reports findings back to whoever owns the rollout decision.
+## Phase 1 — Five-AE pilot
 
-**What the pilot reps use:**
+| Stage | Activity | Evidence |
+|-------|----------|----------|
+| Setup | Assign the five AEs; create private staging accounts; load only approved test data | Access list, data inventory, and counsel approval record |
+| Week 1, days 1–2 | Review the 15 objections across 10 categories using stable IDs 1.1 through 10.1; practice provider/deployer handoffs | Completed drill and facilitator notes |
+| Week 1, days 3–5 | Use the web app first for objection drafting, source inspection, and counsel-review routing | Per-AE activity log with no live external data |
+| Weeks 2–3 | Run supervised objection sessions; capture objections, corrections, and unresolved legal questions | Session records and issue log |
+| Week 4 / close | Compare usability, source quality, and handoff quality against the gates below; record a go/no-go decision | Pilot report with evidence, limitations, and counsel sign-off |
 
-- [Ireland AE Outbound Sequence](playbooks/ireland-ae-outbound-sequence.md) (plus [sequences/ireland-ae-30day.yaml](sequences/ireland-ae-30day.yaml) if they run it through a sequencer) — the core motion for the whole pilot
-- [The 25-Dial Call Block](playbooks/call-block.md) — 3 mornings per week (Tuesday–Thursday preferred, per the playbook's window guidance)
-- [EU AI Act Objection Playbook](playbooks/eu-ai-act-objection-playbook/README.md) — used in objection drills and whenever a compliance objection lands in a live call or thread
+## Go/no-go gates
 
-**Week 1 — setup and first touches:**
+| Gate | Go requires | No-go trigger |
+|------|-------------|--------------|
+| Counsel | Written approval for the pilot scope, claims, controller, and counsel-review workflow | Any legal or privacy question remains unanswered |
+| Data and channels | Approved test data only; no external contacts or outbound sends | Any real personal data, public URL, or unscoped integration |
+| Staging | Private Render staging passes access, logging, retention, and deletion review | Staging is public, shared without access controls, or cannot delete test data |
+| Product boundary | Web app is the first surface; outputs are marked for counsel review | Pilot depends on unapproved automated legal conclusions or customer representations |
+| Pilot evidence | Five AEs complete the agreed drill and provide source-backed issue logs | Missing activity records, repeated unsupported claims, or inability to route a legal question |
+| Expansion | Counsel and founder-controller sign the decision to expand, change the cohort, or add a channel | Any no-go trigger, unresolved security issue, or unsupported outcome claim |
 
-| Days | Activity |
-|------|----------|
-| 0–1 | Compliance orientation, suppression list created, CRM fields configured |
-| 2–3 | Account mapping per the sequence's Day 1–2 steps (50 accounts, Tiers 1–3) |
-| 4–5 | Template adaptation finished; first connection requests and emails sent under the sequence's rules |
+## Example pilot measures
 
-**Week 2 — full execution:**
+These are example targets for the five-AE pilot, not benchmarks, production forecasts, or evidence of impact:
 
-| Days | Activity |
-|------|----------|
-| 6–8 | Full sequence execution + call block on 3 mornings; 30-second log after every dial |
-| 9–10 | Objection drills against the EU AI Act playbook's top 5 objections; pilot debrief |
+| Measure | Example target | Capture |
+|---------|----------------|---------|
+| Counsel-routed questions logged | 100% of legal questions | Issue log with timestamp and disposition |
+| First-contact personal data in staging | 0 records | Data inventory and access log |
+| Unsupported product or outcome claims in pilot outputs | 0 | Reviewer checklist linked to each output |
+| Suppression or opt-out failures | 0 | Not applicable until counsel approves an external channel |
+| AEs completing the drill | 5 of 5 | Facilitator sign-off |
 
-**Pilot exit criteria (go/no-go):** decide in advance and measure with the metrics in Phase 3. Suggested bar: all 3 reps complete the sequence's Week 1 steps, CRM capture completeness ≥ 90%, and the debrief produces a concrete list of playbook edits. A failed pilot is a valid outcome — the finding is "these assets need adaptation for our market," not "the reps failed."
+## Ownership and review
 
-## Phase 2 — Training plan
+- **Founder-controller:** owns the pilot decision, approved controller record, and go/no-go sign-off; the fields are not yet approved.
+- **Counsel:** approves legal assumptions, privacy/channel rules, compliance representations, and any external contact.
+- **Engineering/RevOps:** maintains private staging, access controls, logs, deletion, and issue triage.
+- **AE pilot lead:** coordinates the five AEs and ensures the source playbooks, not improvised claims, drive the sessions.
+- **Quarterly review:** refresh the [EU AI Act objection playbook](playbooks/eu-ai-act-objection-playbook/README.md), [Ireland outbound sequence](playbooks/ireland-ae-outbound-sequence.md), and [claim register](playbooks/CLAIM-REGISTER.md). A regulatory or channel change triggers an out-of-cycle counsel review.
 
-Five sessions, each mapped to repo assets. Total ramp investment: roughly 6 hours of training across 2 weeks, then the 30-60-90 ramp below.
+## Exit conditions
 
-| Session | Length | Repo asset used | Outcome |
-|---------|--------|-----------------|---------|
-| 1. Repo & compliance orientation | 60 min | [Ireland AE Outbound Sequence](playbooks/ireland-ae-outbound-sequence.md) — Lawful Basis & Privacy section; [README](README.md) | Rep can state the lawful basis, the Art 14 notice requirements, and the suppression-list rule from memory |
-| 2. Outbound sequence mechanics | 60 min | [Ireland AE Outbound Sequence](playbooks/ireland-ae-outbound-sequence.md) + [sequences/ireland-ae-30day.yaml](sequences/ireland-ae-30day.yaml) | Rep has adapted the account tiers and templates to their territory |
-| 3. Call block live drill | 60 min | [The 25-Dial Call Block](playbooks/call-block.md) | Rep has run the opener, gatekeeper script, and voicemails in a role-play, and logged outcomes in the CRM |
-| 4. Objection handling with MEDDPICC | 90 min | [EU AI Act Objection Playbook](playbooks/eu-ai-act-objection-playbook/README.md) | Rep can deliver the top 5 objection responses and identify the MEDDPICC moment each one creates |
-| 5. CRM capture & import | 45 min | [The 25-Dial Call Block](playbooks/call-block.md) logging cadence; [Outbound Import Guide](playbooks/outbound-import.md) | Rep knows the outcome codes, the 30-second log cap, and how imports map to your sequencer/CRM |
-
-**Enablement assets.** The training wrappers live in [enablement/](enablement/README.md) — an index, role views, the 30-60-90 ramp, and the certification layer built on top of the playbooks:
-
-| Enablement asset | Path | What it is |
-|------------------|------|------------|
-| Enablement index | [enablement/README.md](enablement/README.md) | Role-based navigation and asset index |
-| Role views | [roles/ae.md](enablement/roles/ae.md), [roles/sdr.md](enablement/roles/sdr.md), [roles/csm.md](enablement/roles/csm.md) | Per-role view of which playbook sections matter and when to use each |
-| 30-60-90 ramp | [ramp/30-60-90.md](enablement/ramp/30-60-90.md) | Per-stage competencies mapped to repo assets |
-| Certification quiz | [certification/quiz.md](enablement/certification/quiz.md) | 5-question comprehension quiz per role, with answer key |
-| Manager sign-off | [certification/sign-off.md](enablement/certification/sign-off.md) | Manager-driven certification checklist |
-
-Run each session against your role's view in `enablement/roles/` — the role views map which playbook sections matter per stage — and track progress against the [ramp plan](enablement/ramp/30-60-90.md). Adapt the role views to your offering during Phase 2 before using them with your team.
-
-**30-60-90 ramp (suggested):** per-stage competencies are mapped to repo assets in [enablement/ramp/30-60-90.md](enablement/ramp/30-60-90.md); the summary:
-
-| Stage | Expectation |
-|-------|-------------|
-| Day 30 | Certified (quiz passed); running the sequence and the call block unsupervised; CRM capture completeness ≥ 90% |
-| Day 60 | Full territory coverage under the sequence; objection handling without escalating to the pilot lead; completeness ≥ 95% |
-| Day 90 | Feeding playbook edits back (via the [contribution process](CONTRIBUTING.md)); mentoring the next rep through Sessions 1–5 |
-
-**Certification.** Two steps: pass the role's section of the [certification quiz](enablement/certification/quiz.md) (5 questions per role, answer key included), then complete the manager sign-off checklist in [certification/sign-off.md](enablement/certification/sign-off.md). Suggested additions for your team: pass mark 80%, one retake after a coaching session, and a third attempt only after re-running Sessions 1–3 with the pilot lead. Certification is a rollout-administration process for your team — nothing in the enablement package is auto-enforced, and this repo makes no claim about who is or isn't certified.
-
-## Phase 3 — Adoption metrics
-
-Three metrics, with measurement instructions. Track them weekly during the pilot, monthly after. All three are measurable from CRM/sequencer logs — none require a new tooling investment.
-
-| Metric | Definition | Suggested target | How to measure |
-|--------|------------|------------------|----------------|
-| % reps certified | Reps who passed their role's section of the certification quiz and completed the manager sign-off | 100% within 30 days of joining | `(certified reps ÷ total reps in scope) × 100`; a rep counts as certified once they pass their role's section of [certification/quiz.md](enablement/certification/quiz.md) and the manager sign-off in [certification/sign-off.md](enablement/certification/sign-off.md) is complete |
-| Weekly active playbook use | % of reps who executed at least one playbook step in a given week — a sequence send, a call-block dial, or a logged objection | ≥ 80% once the team is ramped | From CRM/sequencer activity logs: `(reps with ≥ 1 logged playbook activity in the week ÷ total reps in scope) × 100`. Exclude reps on approved leave; a rep reading a playbook without executing does not count |
-| CRM capture completeness | % of outbound touches with a logged outcome code | ≥ 95% | Per rep, per week: `(touches with an outcome code ÷ (emails/LinkedIn sends + dials) ) × 100`. The call block's 30-second log rule exists to make this achievable; if completeness drops below target, the logging cadence — not the metric — is what needs fixing |
-
-Caveats, stated plainly: these are measurement instructions, not benchmarks. Nothing in this repo establishes that a team hit these targets. If your pilot produces different numbers, tune the targets to your pilot's actuals and say so in your own rollout notes.
-
-## Content review cadence
-
-**Quarterly.** Every playbook gets a quarterly review by a named owner. The [playbooks/README.md](playbooks/README.md) index is the canonical list — record owners there (add an Owner column or a review-log row per playbook). Suggested ownership split for the current set:
-
-| Playbook | Suggested owner | Quarterly review focus |
-|----------|-----------------|------------------------|
-| Ireland AE Outbound Sequence | Outbound/RevOps lead | GDPR/ePrivacy rules still match your targeting; [sequences/ireland-ae-30day.yaml](sequences/ireland-ae-30day.yaml) still in sync (the playbook is its source of truth) |
-| The 25-Dial Call Block | Outbound/RevOps lead (companion to the Ireland sequence) | Connect-rate expectations, gatekeeper and voicemail scripts, CRM logging cadence |
-| EU AI Act Objection Playbook | AE owner + a legal/compliance reviewer | Regulation as-of dates (EUR-Lex 32024/1689 as amended by 32026R1744) and phased deadlines; refresh responses via the multi-agent swarm in `orchestrator/` if the regulation moves |
-
-Reviews of playbook changes follow the two-reviewer model in [CONTRIBUTING.md](CONTRIBUTING.md) (content reviewer + domain reviewer). A regulation change is a trigger for an out-of-cycle review of the EU AI Act playbook, not a reason to wait for the quarter.
+The pilot ends without expansion if any gate is unresolved. A successful result means the five-AE process, evidence capture, and counsel handoff worked within the locked scope; it does not establish legal compliance, production readiness, or a deal-cycle outcome.

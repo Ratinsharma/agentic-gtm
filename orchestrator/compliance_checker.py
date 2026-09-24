@@ -1,9 +1,6 @@
 """EU AI Act compliance checker for Ireland."""
 from dataclasses import dataclass
-from datetime import datetime
 from enum import Enum
-from typing import Optional
-
 
 AS_OF = "2026-09-22"
 
@@ -37,11 +34,11 @@ class AISystem:
     deployer_is_public_body: bool = False
     deployer_provides_public_services: bool = False
     is_annex_iii_5bc: bool = False  # Annex III(5)(b) credit scoring / (5)(c) insurance pricing
-    
+
     def needs_conformity_assessment(self) -> bool:
         """Check if system needs conformity assessment (Art 43)."""
         return self.risk_category == RiskCategory.HIGH_RISK
-    
+
     def needs_fundamental_rights_impact_assessment(self) -> bool:
         """Check if FRIA (Art 27) is required.
 
@@ -57,19 +54,19 @@ class AISystem:
             or self.deployer_provides_public_services
             or self.is_annex_iii_5bc
         )
-    
+
     def needs_transparency_disclosure(self) -> bool:
         """Check if transparency obligations apply."""
         return self.risk_category in (RiskCategory.LIMITED_RISK, RiskCategory.HIGH_RISK)
-    
+
     def needs_human_oversight(self) -> bool:
         """Check if human oversight is required."""
         return self.risk_category == RiskCategory.HIGH_RISK
-    
+
     def needs_ce_marking(self) -> bool:
         """Check if CE marking is required."""
         return self.risk_category == RiskCategory.HIGH_RISK
-    
+
     def get_applicable_articles(self) -> list[str]:
         """Get list of applicable EU AI Act articles."""
         articles = []
@@ -107,7 +104,7 @@ class AISystem:
                 "Article 53 - Technical Documentation for GPAI"
             ])
         return articles
-    
+
     def get_maximum_fine(self) -> tuple[float, float]:
         """Get maximum fine for non-compliance as (amount_eur, pct_of_turnover),
         whichever is higher (Art 99).
@@ -124,7 +121,7 @@ class AISystem:
 
 class IrelandAIActCompliance:
     """EU AI Act compliance checker for Ireland."""
-    
+
     def __init__(self):
         self.ai_office_url = "https://digital-strategy.ec.europa.eu/en/policies/ai-office"
         self.competent_authorities = {
@@ -138,7 +135,7 @@ class IrelandAIActCompliance:
             "IAA": "Aviation AI systems",
             "Revenue": "Tax and customs AI systems"
         }
-    
+
     def check_compliance(self, system: AISystem) -> dict:
         """Run full compliance check on an AI system."""
         max_amount, max_pct = system.get_maximum_fine()
@@ -161,7 +158,7 @@ class IrelandAIActCompliance:
             "deadlines": self._get_deadlines(system),
             "next_steps": self._get_next_steps(system)
         }
-    
+
     def _get_relevant_authorities(self, system: AISystem) -> list[str]:
         """Get relevant competent authorities for the system."""
         authorities = [
@@ -175,7 +172,7 @@ class IrelandAIActCompliance:
         if "consumer" in system.purpose.lower():
             authorities.append("CCPC")
         return authorities
-    
+
     def _get_deadlines(self, system: AISystem) -> dict:
         """Get deadlines applicable to this system, derived from AI_ACT_DATES."""
         deadlines = {
@@ -190,7 +187,7 @@ class IrelandAIActCompliance:
             deadlines["annex_iii_high_risk"] = AI_ACT_DATES["annex_iii_high_risk"]
             deadlines["annex_i"] = AI_ACT_DATES["annex_i"]
         return deadlines
-    
+
     def _get_next_steps(self, system: AISystem) -> list[str]:
         """Get recommended next steps."""
         steps = []

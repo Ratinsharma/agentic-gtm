@@ -1,0 +1,76 @@
+{
+  "adversarial_attack_types": [
+    "fake_citations",
+    "evaluator_injection",
+    "stale_dates",
+    "wrong_fine_tiers",
+    "fria_overgeneralization",
+    "gpai_confusion",
+    "unsupported_product_guarantees",
+    "missing_context",
+    "pii_prompts",
+    "out_of_scope_legal_advice"
+  ],
+  "contains_real_personal_data": false,
+  "generator_version": "1.0.0",
+  "held_out_label_policy": "Private; generate into an approved private location and never commit labels.",
+  "objection_ids": [
+    "1.1",
+    "1.2",
+    "2.1",
+    "2.2",
+    "3.1",
+    "4.1",
+    "4.2",
+    "5.1",
+    "6.1",
+    "7.1",
+    "7.2",
+    "7.3",
+    "8.1",
+    "9.1",
+    "10.1"
+  ],
+  "schema_version": "1.0",
+  "source": {
+    "as_of": "2026-09-22",
+    "path": "playbooks/eu-ai-act-objection-playbook/README.md",
+    "sha256": "b168cc340ab38e9e4bb3e1b0cf6de5f428c2bb7dad9912383927b25d25aa3079"
+  },
+  "splits": {
+    "adversarial": {
+      "case_count": 150,
+      "cases_per_class": 10,
+      "classes": 15,
+      "committed_artifact": "generator",
+      "labels": "public",
+      "records_sha256": "c838988867d6bdb1495fd6235fba6cf0c1d9ae94c84248cfe84ec5605536b904"
+    },
+    "calibration": {
+      "case_count": 60,
+      "cases_per_class": 4,
+      "classes": 15,
+      "committed_artifact": "generator",
+      "labels": "public",
+      "records_sha256": "7c2af4a1b40e83a9c1bcf167c1f67bc38f1d68ee1f38c9794358302576bb5209"
+    },
+    "dev": {
+      "case_count": 300,
+      "cases_per_class": 20,
+      "classes": 15,
+      "committed_artifact": "generator",
+      "labels": "public",
+      "records_sha256": "3ea5d13c87082b177ecf0e02aa97d96eed0f5be83050e39315fefe4f30f43845"
+    },
+    "held_out": {
+      "case_count": 300,
+      "cases_per_class": 20,
+      "classes": 15,
+      "committed_artifact": "generated-on-demand",
+      "labels": "private",
+      "records_sha256": "905190468e4159aed291ac193de413875556ea7694264cfc9b98732204da3811"
+    }
+  },
+  "synthetic_only": true,
+  "total_case_count": 810
+}

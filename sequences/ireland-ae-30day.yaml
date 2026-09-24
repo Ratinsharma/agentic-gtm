@@ -2,19 +2,20 @@
 # Source of truth: playbooks/ireland-ae-outbound-sequence.md — its compliance rules
 # (suppression-list check before every send, Art 14 notice on first contact,
 # one-click opt-out) apply to every step below.
-# Call steps are placeholders: the playbook's Call Block is a stub (TBC).
+# Call steps point to the completed call block; no call script is embedded here.
 
 sequence:
   name: Ireland AE Outbound Sequence
   duration_days: 30
   market: Ireland AI market
-  lawful_basis: "GDPR Art 6(1)(f) legitimate interests; Art 14 notice on first contact"
+  lawful_basis: "Proposed GDPR Art 6(1)(f) legitimate interests; Art 14 notice on first contact; counsel approval required before any channel"
   channel_mix:
     linkedin: 50%
     email: 30%
     video: 10%
     warm_intro: 10%
   prerequisites:
+    - "Counsel must approve the controller identity, privacy notice, lawful basis, channel rules, opt-out process, retention, and suppression list before any send or call"
     - "Create the suppression list (do_not_contact = true, with channel + date) before Day 1"
     - "Check the suppression list before every send; add opt-outs within 24 hours"
 
@@ -69,7 +70,7 @@ steps:
     action: "Multi-threading: persona-tailored messages to economic buyer, champion, user, technical (MEDDPICC-mapped)"
   - day: 17
     channel: call
-    action: "TBC — AM power hour: 25 dials in a fixed morning block (Call Block stub; exact time window and opener script not yet written)"
+    action: "AM power hour: use the corresponding approved track in playbooks/call-block.md; weekday-aware guidance: Tuesday–Thursday preferred, Monday 08:00 and Friday afternoon are for list-building"
   - day: 18
     channel: email
     action: "Objection handling: respond to open replies ('not looking right now', 'send me more info'); add 'no thanks' replies to suppression list within 24h"
@@ -78,7 +79,7 @@ steps:
     action: "Objection handling: responses for 'we already have a solution', 'no budget', 'talk to my boss'"
   - day: 20
     channel: call
-    action: "TBC — live-call objection handling + voicemail variants (Call Block stub; short/trigger-based/referral-ask scripts not yet written)"
+    action: "Live-call objection handling and voicemail variants: use the corresponding approved track in playbooks/call-block.md; use its weekday-aware calling guidance"
   - day: 21
     channel: linkedin
     action: "Objection handling: follow-up touches on stalled threads; log all opt-out replies within 24 hours"
@@ -90,7 +91,7 @@ steps:
     action: "Pipeline push: offer pilot program (2-week free trial) with truthful urgency CTA — no fake scarcity"
   - day: 24
     channel: call
-    action: "TBC — AM power hour dials + call follow-ups on booked meetings (Call Block stub)"
+    action: "AM power hour dials and booked-call follow-ups: use the corresponding approved track in playbooks/call-block.md; use its weekday-aware calling guidance"
   - day: 25
     channel: linkedin
     action: "Pipeline push: follow up on LinkedIn threads opened this month"

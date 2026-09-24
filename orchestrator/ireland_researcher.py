@@ -7,11 +7,8 @@ Neither performs live research or API calls; both exist as demo fixtures for
 the Ireland GTM scenario.
 """
 import asyncio
-import json
-import os
-import sys
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Dict
 
 from orchestrator.agents import BaseAgent
 from orchestrator.models import ModelRouter
@@ -19,7 +16,7 @@ from orchestrator.models import ModelRouter
 
 class IrelandGTMResearcher(BaseAgent):
     """Specialized agent for Ireland GTM research."""
-    
+
     def __init__(self, router: ModelRouter):
         super().__init__(router, "Ireland GTM Researcher", "researcher")
         self.ireland_market = {
@@ -40,14 +37,14 @@ class IrelandGTMResearcher(BaseAgent):
             "ai_office": "European AI Office (EU-level GPAI oversight)",
             "regulatory_framework": "EU AI Act",
         }
-    
+
     async def run(self, input_data: Dict) -> Dict:
         """Run Ireland GTM research."""
         query = input_data.get("query", "AI compliance tools market")
-        
+
         # Simulate research
         await asyncio.sleep(0.1)
-        
+
         return {
             "query": query,
             "market": self.ireland_market,
@@ -64,17 +61,17 @@ class IrelandGTMResearcher(BaseAgent):
 
 class IrelandAEOutbound(BaseAgent):
     """Agent for Ireland Account Executive outbound."""
-    
+
     def __init__(self, router: ModelRouter):
         super().__init__(router, "Ireland AE Outbound", "outbound")
-    
+
     async def run(self, input_data: Dict) -> Dict:
         """Generate outbound sequence for Ireland AE."""
         account = input_data.get("account", {})
         persona = input_data.get("persona", "CTO")
-        
+
         await asyncio.sleep(0.1)
-        
+
         return {
             "account": account,
             "persona": persona,

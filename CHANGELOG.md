@@ -56,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Legal/content Phase 0: corrected the Ireland outbound framing to Irish S.I. 336/2011 Reg 13, added controller/DPO approval placeholders, replaced the invented non-MEDDPICC element with `Paper Process`, aligned the 15-objection/10-category taxonomy, removed unmeasured outcome claims, and added `playbooks/CLAIM-REGISTER.md`.
+- Updated the README and rollout plan to position the repo as an EU AI Act Objection Copilot for AEs and a counsel-gated five-AE private-staging pilot.
 - `requirements.txt` trimmed to runtime-only dependencies with bounded version
   pins; dev tooling moved to `requirements-dev.txt` and canonical metadata to
   `pyproject.toml`.

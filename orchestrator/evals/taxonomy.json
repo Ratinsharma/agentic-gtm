@@ -1,0 +1,212 @@
+[
+  {
+    "objection_id": "1.1",
+    "category": "We need to wait",
+    "personas": ["economic_buyer", "champion"],
+    "channels": ["live_call", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "We need to wait until the EU AI Act is fully enforceable before adopting AI.",
+    "playbook_lines": [36, 47],
+    "core_claims": [
+      "The Act entered into force on 1 August 2024 and its obligations are phased rather than all beginning together.",
+      "Article 50 transparency became binding on 2 August 2026, while the playbook places Annex III high-risk obligations on 2 December 2027."
+    ],
+    "next_step": "Walk through the compliance posture for the prospect's specific use case."
+  },
+  {
+    "objection_id": "1.2",
+    "category": "We need to wait",
+    "personas": ["legal_counsel", "dpo"],
+    "channels": ["live_call", "legal_review_meeting", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "Our legal team said to hold off until there is more guidance.",
+    "playbook_lines": [51, 60],
+    "core_claims": [
+      "Legal review should happen early rather than adoption being deferred indefinitely.",
+      "A use-case-specific regulatory mapping gives counsel a concrete artifact while counsel retains the final fit determination."
+    ],
+    "next_step": "Book a 30-minute compliance discovery session with legal or the DPO."
+  },
+  {
+    "objection_id": "2.1",
+    "category": "Risk Classification",
+    "personas": ["compliance_lead", "product_owner"],
+    "channels": ["live_call", "technical_review_meeting"],
+    "approval_status": "pending",
+    "playbook_objection": "How do we know your AI system is not classified as high-risk?",
+    "playbook_lines": [66, 75],
+    "core_claims": [
+      "Under the playbook, classification depends on the intended use case rather than on the technology label alone.",
+      "A high-risk conclusion requires mapping the intended purpose to the applicable Annex III categories."
+    ],
+    "next_step": "Map the prospect's intended use to the Annex III categories."
+  },
+  {
+    "objection_id": "2.2",
+    "category": "Risk Classification",
+    "personas": ["risk_owner", "compliance_lead"],
+    "channels": ["live_call", "technical_review_meeting", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "What if our use case is reclassified as high-risk later?",
+    "playbook_lines": [79, 86],
+    "core_claims": [
+      "The Commission can add areas to Annex III through delegated acts.",
+      "Existing risk-management, documentation, logging, transparency, oversight, and cybersecurity infrastructure can reduce rework but does not itself determine compliance."
+    ],
+    "next_step": "Review the compliance-module architecture and the reclassification contingency plan."
+  },
+  {
+    "objection_id": "3.1",
+    "category": "Penalties & Risk",
+    "personas": ["economic_buyer", "legal_counsel"],
+    "channels": ["live_call", "executive_briefing", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "Penalties can be EUR 35 million or 7% of global turnover, so we cannot take that risk.",
+    "playbook_lines": [92, 107],
+    "core_claims": [
+      "The EUR 35 million or 7% tier in the playbook applies to prohibited-practice violations, not every AI Act breach.",
+      "The playbook places other high-risk obligation violations at up to EUR 15 million or 3% and incorrect information to authorities at up to EUR 7.5 million or 1%."
+    ],
+    "next_step": "Identify the applicable violation category and quantify the cost of inaction."
+  },
+  {
+    "objection_id": "4.1",
+    "category": "Technical Compliance",
+    "personas": ["security_engineer", "technical_evaluator"],
+    "channels": ["technical_review_meeting", "deal_room", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "We need documentation for the Article 15 cybersecurity requirements.",
+    "playbook_lines": [111, 120],
+    "core_claims": [
+      "Article 15 concerns resilience to errors, faults, and unauthorized exploitation for high-risk systems.",
+      "The evidence pack should address robustness, ingress and egress, access controls, logging, and incident response without claiming that documentation alone proves compliance."
+    ],
+    "next_step": "Confirm the security team's preferred dossier format and delivery slot."
+  },
+  {
+    "objection_id": "4.2",
+    "category": "Technical Compliance",
+    "personas": ["operations_lead", "dpo"],
+    "channels": ["live_call", "product_demo", "technical_review_meeting"],
+    "approval_status": "pending",
+    "playbook_objection": "How does the system handle Article 14 human oversight?",
+    "playbook_lines": [124, 136],
+    "core_claims": [
+      "Article 14 requires oversight to be possible and effective; it does not require a human to approve every AI action.",
+      "Relevant controls include an explicit autonomy boundary, visible oversight information, and a human override, subject to use-case validation."
+    ],
+    "next_step": "Show the oversight workflow and map operators, review points, and override authority."
+  },
+  {
+    "objection_id": "5.1",
+    "category": "Competitive / Trust",
+    "personas": ["economic_buyer", "procurement_lead"],
+    "channels": ["live_call", "procurement_review", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "A competitor also says that its product is EU AI Act compliant.",
+    "playbook_lines": [142, 152],
+    "core_claims": [
+      "A compliance label alone is not a comparative basis for selection.",
+      "The comparison should use verified requirements such as evidence depth, oversight, configurability, documentation, and deployment approach without inventing competitor facts."
+    ],
+    "next_step": "Build a side-by-side comparison against the prospect's documented requirements."
+  },
+  {
+    "objection_id": "6.1",
+    "category": "GDPR Intersection",
+    "personas": ["dpo", "privacy_lead"],
+    "channels": ["live_call", "privacy_review_meeting", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "We are already struggling with GDPR, so adding AI Act compliance is too much.",
+    "playbook_lines": [158, 170],
+    "core_claims": [
+      "GDPR and AI Act duties overlap but remain distinct and must both be assessed.",
+      "A shared evidence set can reduce duplicated work without treating one regime as compliance with the other."
+    ],
+    "next_step": "Review the dual-compliance mapping for the actual processing and deployment context."
+  },
+  {
+    "objection_id": "7.1",
+    "category": "Deployer Obligations",
+    "personas": ["learning_and_development_lead", "operations_lead"],
+    "channels": ["live_call", "enablement_session", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "Article 4 AI literacy means our people are not ready, so we cannot proceed.",
+    "playbook_lines": [176, 187],
+    "core_claims": [
+      "The playbook says the Article 4 obligation has applied to providers and deployers since 2 February 2025.",
+      "AI literacy is context-specific; the provider may supply material while the deployer retains responsibility for its workforce and use context."
+    ],
+    "next_step": "Assign the internal owner for role-based AI literacy training."
+  },
+  {
+    "objection_id": "7.2",
+    "category": "Deployer Obligations",
+    "personas": ["deployer_owner", "dpo"],
+    "channels": ["live_call", "implementation_planning", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "Once we go live, what exactly must we do as a deployer?",
+    "playbook_lines": [191, 200],
+    "core_claims": [
+      "The deployer retains operational duties, including instructed use, trained human oversight, relevant logging, worker information where applicable, and a DPIA where GDPR requires one.",
+      "Provider documentation, role configuration, exportable logs, and data-flow evidence support the deployer but do not discharge its duties."
+    ],
+    "next_step": "Review the deployer evidence pack against the prospect's Article 26 checklist."
+  },
+  {
+    "objection_id": "7.3",
+    "category": "Deployer Obligations",
+    "personas": ["public_services_compliance_lead", "dpo"],
+    "channels": ["live_call", "legal_review_meeting", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "Do we have to complete a Fundamental Rights Impact Assessment?",
+    "playbook_lines": [204, 213],
+    "core_claims": [
+      "A FRIA is conditional rather than a universal requirement for every deployer and use case.",
+      "The deployer owns the assessment and sign-off; product evidence can support purpose, affected-person, and oversight inputs."
+    ],
+    "next_step": "Determine whether the deployer and intended use meet the applicable FRIA conditions."
+  },
+  {
+    "objection_id": "8.1",
+    "category": "Who Is the Provider?",
+    "personas": ["legal_counsel", "product_owner"],
+    "channels": ["live_call", "legal_review_meeting", "technical_review_meeting"],
+    "approval_status": "pending",
+    "playbook_objection": "Legal warned that reconfiguring the system could make us the provider.",
+    "playbook_lines": [219, 230],
+    "core_claims": [
+      "A deployer can take on provider obligations by putting a high-risk system under its own name, substantially modifying it, or changing a non-high-risk system's intended purpose to a high-risk one.",
+      "Documented configuration boundaries and change records help distinguish ordinary use from a role-changing modification, but counsel makes the final determination."
+    ],
+    "next_step": "Test the planned configuration changes against the role-change criteria with counsel."
+  },
+  {
+    "objection_id": "9.1",
+    "category": "Transparency in Production",
+    "personas": ["product_lead", "legal_counsel"],
+    "channels": ["live_call", "product_demo", "follow_up_email"],
+    "approval_status": "pending",
+    "playbook_objection": "Customers will need to know they are talking to a bot, and that will ruin the experience.",
+    "playbook_lines": [236, 245],
+    "core_claims": [
+      "The playbook treats direct AI interaction disclosure and machine-readable marking of synthetic content as Article 50 obligations in the stated scope.",
+      "A usable design can provide clear disclosure, a human path where appropriate, and marking controls without claiming universal legal conclusions."
+    ],
+    "next_step": "Show the customer-facing disclosure and content-marking configuration."
+  },
+  {
+    "objection_id": "10.1",
+    "category": "GPAI & Foundation Models",
+    "personas": ["legal_counsel", "technical_evaluator"],
+    "channels": ["live_call", "technical_review_meeting", "deal_room"],
+    "approval_status": "pending",
+    "playbook_objection": "Your product uses a GPAI model, so what does that change for our obligations?",
+    "playbook_lines": [251, 260],
+    "core_claims": [
+      "GPAI model-provider duties and a downstream deployer's system obligations are distinct even when a GPAI model is incorporated.",
+      "Downstream teams should document the model chain and assess Article 25 role changes; using a GPAI model does not automatically make the customer the GPAI provider."
+    ],
+    "next_step": "Review the model and system cards, upstream documentation, and contractual assurances with counsel."
+  }
+]

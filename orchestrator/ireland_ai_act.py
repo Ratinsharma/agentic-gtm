@@ -1,7 +1,5 @@
 """Ireland EU AI Act enforcement tracker."""
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Optional
 
 
 @dataclass
@@ -15,7 +13,7 @@ class CompetentAuthority:
 
 class IrelandAIActTracker:
     """Track EU AI Act enforcement infrastructure in Ireland."""
-    
+
     # Indicative list of Irish competent authorities under the EU AI Act;
     # designation per Art 70 is ongoing — this list is not exhaustive or
     # officially confirmed as a fixed roster of 15.
@@ -36,7 +34,7 @@ class IrelandAIActTracker:
         CompetentAuthority("Tourism Regulatory Authority", "Tourism", "MSA"),
         CompetentAuthority("Minister for Enterprise, Tourism and Employment", "Enterprise", "MSA"),
     ]
-    
+
     KEY_DATES = {
         "as_of": "2026-09-22",
         "prohibited_practices": "2025-02-02",
@@ -46,22 +44,22 @@ class IrelandAIActTracker:
         "annex_i": "2028-08-02",
         "full_enforcement": "2028-08-02",
     }
-    
+
     def __init__(self):
         self.authorities = {ca.name: ca for ca in self.AUTHORITIES}
-    
+
     def get_by_sector(self, sector: str) -> list[CompetentAuthority]:
         """Get authorities by sector."""
         return [ca for ca in self.authorities.values() if sector.lower() in ca.sector.lower()]
-    
+
     def get_market_surveillance_authorities(self) -> list[CompetentAuthority]:
         """Get all MSAs."""
         return [ca for ca in self.authorities.values() if ca.role == "MSA"]
-    
+
     def get_fundamental_rights_authorities(self) -> list[CompetentAuthority]:
         """Get all FRAs."""
         return [ca for ca in self.authorities.values() if ca.role == "FRA"]
-    
+
     def get_compliance_checklist(self) -> dict:
         """Get compliance checklist for AI companies in Ireland."""
         return {

@@ -19,6 +19,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+from orchestrator.security.csv_safe import sanitize_csv_row
+
 OUTREACH_COLUMNS = [
     "Sequence Name",
     "Assigned To",
@@ -164,14 +166,14 @@ class SequencerExporter:
             writer = csv.DictWriter(f, fieldnames=OUTREACH_COLUMNS)
             writer.writeheader()
             for row in mapped:
-                writer.writerow({
+                writer.writerow(sanitize_csv_row({
                     "Sequence Name": row["sequence_name"],
                     "Assigned To": row["assigned_to"],
                     "Title": row["title"],
                     "Company": row["company"],
                     "Email": row["email"],
                     "Phone": row["phone"],
-                })
+                }))
         return str(output_path)
 
     def _write_salesloft_csv(self, mapped: list, filename: str) -> str:
@@ -180,7 +182,7 @@ class SequencerExporter:
             writer = csv.DictWriter(f, fieldnames=SALESLOFT_COLUMNS)
             writer.writeheader()
             for row in mapped:
-                writer.writerow({
+                writer.writerow(sanitize_csv_row({
                     "First Name": row["first_name"],
                     "Last Name": row["last_name"],
                     "Email": row["email"],
@@ -188,7 +190,7 @@ class SequencerExporter:
                     "Company": row["company"],
                     "Phone": row["phone"],
                     "Cadence ID": row["cadence_id"],
-                })
+                }))
         return str(output_path)
 
     def _write_json_manifest(self, mapped: list, fmt: str, timestamp: str) -> str:

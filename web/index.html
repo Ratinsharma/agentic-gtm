@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Private pilot Objection Copilot for EU AI Act sales objections">
+  <title>Objection Copilot | Private Pilot</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <p class="eyebrow">PRIVATE PILOT</p>
+      <h1>Objection Copilot</h1>
+      <p class="subtitle">A reviewable path from “how do we know this is not high-risk?” to the next qualified step.</p>
+    </div>
+    <div id="account" class="account" aria-live="polite"></div>
+  </header>
+
+  <main class="shell">
+    <section id="login-panel" class="panel auth-panel">
+      <p class="kicker">Invite-only access</p>
+      <h2>Sign in to the pilot</h2>
+      <p class="muted">This tool prepares a response for AE review. It does not provide legal advice, determine risk classification, or send anything automatically.</p>
+      <form id="login-form">
+        <label for="email">Pilot email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="160">
+        <label for="access-code">Access code</label>
+        <input id="access-code" name="access_code" type="password" autocomplete="current-password" required maxlength="200">
+        <button type="submit">Open pilot</button>
+        <p id="login-status" class="status" role="status"></p>
+      </form>
+    </section>
+
+    <section id="app-panel" class="hidden">
+      <div class="workspace-grid">
+        <section class="panel composer-panel">
+          <p class="kicker">1. Capture</p>
+          <h2>Prepare for an objection</h2>
+          <p class="muted">Use a synthetic example or de-identify the live objection. Do not paste customer contact details, credentials, or confidential documents.</p>
+          <form id="objection-form">
+            <label for="objection">What did the buyer say?</label>
+            <textarea id="objection" name="objection" maxlength="2000" required placeholder="Example: How do we know your AI system is not high-risk?"></textarea>
+            <div class="form-grid">
+              <div>
+                <label for="channel">Response format</label>
+                <select id="channel" name="channel">
+                  <option value="both">Spoken and written</option>
+                  <option value="spoken">12-second spoken</option>
+                  <option value="written">Written follow-up</option>
+                </select>
+              </div>
+              <div>
+                <label for="market">Market</label>
+                <input id="market" name="market" value="IE" maxlength="2">
+              </div>
+              <div>
+                <label for="role">Our role</label>
+                <select id="role" name="role">
+                  <option value="unknown">Unknown</option>
+                  <option value="provider">Provider</option>
+                  <option value="deployer">Deployer</option>
+                </select>
+              </div>
+              <div>
+                <label for="persona">Buyer persona</label>
+                <input id="persona" name="persona" maxlength="80" placeholder="DPO, legal, security">
+              </div>
+            </div>
+            <label for="offering">What does the product do?</label>
+            <input id="offering" name="offering" maxlength="500" placeholder="AI-assisted customer support">
+            <label for="next-step">Desired next step</label>
+            <input id="next-step" name="desired_next_step" maxlength="120" placeholder="Compliance discovery">
+            <button type="submit">Prepare response <span class="shortcut">Ctrl+Enter</span></button>
+            <p id="request-status" class="status" role="status"></p>
+          </form>
+          <div class="shortcut-help">Press <kbd>/</kbd> to focus, <kbd>?</kbd> for help.</div>
+        </section>
+
+        <section class="panel result-panel" aria-live="polite">
+          <p class="kicker">2. Review</p>
+          <h2>Your response will appear here</h2>
+          <div id="empty-result" class="empty-state">Choose an objection, then review the draft, source, and next step before sending anything.</div>
+          <article id="result" class="hidden">
+            <div class="result-header">
+              <span id="classification" class="pill"></span>
+              <span id="confidence" class="muted"></span>
+            </div>
+            <h3>Spoken response</h3>
+            <p id="spoken" class="answer"></p>
+            <button class="copy-button" data-copy="spoken" type="button">Copy spoken response</button>
+            <h3>Written follow-up</h3>
+            <p id="written" class="answer"></p>
+            <button class="copy-button" data-copy="written" type="button">Copy written follow-up</button>
+            <h3>Discovery question</h3>
+            <p id="question" class="answer"></p>
+            <h3>Next step</h3>
+            <p id="next-step-output" class="answer"></p>
+            <details>
+              <summary>Evidence and source</summary>
+              <div id="sources"></div>
+              <p class="legal-notice" id="legal-notice"></p>
+            </details>
+            <details>
+              <summary>CRM note</summary>
+              <p id="crm-note" class="answer"></p>
+              <button class="copy-button" data-copy="crm" type="button">Copy CRM note</button>
+            </details>
+            <div class="review-checklist">
+              <h3>Before you send</h3>
+              <label><input type="checkbox"> I removed customer-identifying information.</label>
+              <label><input type="checkbox"> I checked the source and as-of date.</label>
+              <label><input type="checkbox"> I did not turn this draft into a legal conclusion.</label>
+              <label><input type="checkbox"> I confirmed the recipient and decision owner.</label>
+            </div>
+            <form id="feedback-form">
+              <h3>Give correction feedback</h3>
+              <label for="rating">How useful was this?</label>
+              <select id="rating">
+                <option value="5">5 - usable</option>
+                <option value="4">4 - useful with edits</option>
+                <option value="3">3 - mixed</option>
+                <option value="2">2 - weak</option>
+                <option value="1">1 - unusable</option>
+              </select>
+              <label for="feedback-comment">What should change?</label>
+              <textarea id="feedback-comment" maxlength="2000"></textarea>
+              <button type="submit">Send feedback</button>
+              <p id="feedback-status" class="status" role="status"></p>
+            </form>
+          </article>
+        </section>
+      </div>
+
+      <section class="panel history-panel">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">3. Qualify</p>
+            <h2>Recent objections</h2>
+          </div>
+          <button id="refresh-history" class="secondary" type="button">Refresh</button>
+        </div>
+        <div id="history" class="history-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="help-dialog">
+    <h2>Keyboard shortcuts</h2>
+    <dl>
+      <div><dt><kbd>/</kbd></dt><dd>Focus objection input</dd></div>
+      <div><dt><kbd>Ctrl+Enter</kbd></dt><dd>Prepare response</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Open this help</dd></div>
+      <div><dt><kbd>Escape</kbd></dt><dd>Close dialog</dd></div>
+    </dl>
+    <button id="close-help" type="button">Close</button>
+  </dialog>
+  <script src="/app.js"></script>
+</body>
+</html>

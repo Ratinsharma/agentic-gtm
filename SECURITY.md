@@ -33,7 +33,7 @@ If you receive no acknowledgement within 5 business days, reply to the same thre
 
 - Vulnerabilities in this repository's own code (`orchestrator/`, `workflows/`, `tests/`, scripts, configs).
 - Committed secrets or credentials — report immediately.
-- Dependency vulnerabilities in `requirements.txt` / `requirements-dev.txt`. These are surfaced and patched via [Dependabot](.github/dependabot.yml), which checks **pip** and **github-actions** ecosystems **weekly**. Please disclose in private first if you believe an advisory is being missed.
+- Dependency vulnerabilities declared in `requirements.txt` or `pyproject.toml`. The Security workflow runs `pip-audit` against the runtime requirements and project dependencies. Please disclose in private first if you believe an advisory is being missed.
 
 **Out of scope**
 
@@ -42,6 +42,20 @@ If you receive no acknowledgement within 5 business days, reply to the same thre
 - Social engineering, physical attacks, and denial-of-service against infrastructure this project does not operate.
 - Scanner findings with no demonstrated impact in this codebase.
 
+## Production Secret Policy
+
+When deployed on Render, production credentials and tokens must be configured only in the service's encrypted environment secret fields. Do not place secrets in source control, `.env` files copied into an image, build arguments, non-secret environment fields, command-line arguments, generated CSV/JSON exports, or logs. `.env.example` contains names only and must never contain real values.
+
+Production operators must rotate every API token, password, private key, and connected-app credential at least every **90 days**, even when no incident is suspected. Suspected exposure, accidental logging, staff departure, provider compromise, or any other security incident requires **immediate revocation and rotation**, without waiting for the 90-day interval. Revoke the old credential, review access and provider logs, preserve sanitized incident evidence, and follow the reporting process above.
+
+## Logging and Export Privacy
+
+Operational logs may include record counts, stable non-secret identifiers, event names, and sanitized status/error types. They must not include request or response bodies, authorization headers, prompts, email addresses, deal/objection bodies, or provider error bodies. CSV exports must treat all cells as untrusted and apply the formula-injection control in `orchestrator/security/csv_safe.py` before writing.
+
+## Security Tooling Policy
+
+Security scanners are development and CI tooling, not runtime dependencies. Install the bounded tool versions with `python -m pip install -e ".[security]"`; Python 3.10+ remains the minimum runtime. The pre-commit configuration and `.github/workflows/security.yml` define dependency audit, Bandit, and secret-scan policy. A report may only state that a scan passed when that scan actually ran; if a tool is unavailable, report it as not run rather than passed.
+
 ## Honest Limitations
 
-This is unreleased, pre-1.0 open-source software. There is **no production deployment and no production SLA**: no uptime guarantee, no guaranteed patch window for a live service, because none is operated. The response targets above are a best-effort maintenance commitment for the repository itself, not a contractual support agreement.
+This is unreleased, pre-1.0 open-source software. If deployed on Render, deployment operators remain responsible for availability, incident response, access controls, and patch timing. The response targets above are a best-effort maintenance commitment for the repository itself, not a contractual support agreement.

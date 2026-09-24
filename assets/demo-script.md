@@ -1,61 +1,61 @@
-# Recording a Terminal Demo GIF
+# Recording an Objection Copilot Demo
 
-There is **no demo GIF committed to this repo**. This file is instructions only — if you want to show the research swarm in action, record it yourself using one of the two tools below.
+There is no demo GIF committed to this repo. The current product demo is the private web app, not the historical terminal swarm.
 
-## The command to reproduce
+## Product demo
 
-The demo run shown in any recording is the standard quick-start command:
+Start the app locally:
+
+```bash
+pip install -e ".[dev]"
+cp .env.example .env
+# Set PILOT_ACCESS_CODE, SESSION_SECRET, and PILOT_EMAILS first.
+agentic-gtm-copilot
+```
+
+Open `http://127.0.0.1:8080`, sign in, and use this synthetic objection:
+
+```text
+How do we know this AI system is not high-risk?
+```
+
+Record the following flow:
+
+1. Paste the objection.
+2. Show the `2.1` classification and the spoken response.
+3. Open **Evidence and source**.
+4. Show the discovery question and next step.
+5. Copy the written follow-up.
+6. Submit a short feedback rating.
+
+Do not use a real customer name, email address, phone number, contract term, or confidential opportunity in a recording.
+
+## Optional terminal recording
+
+The historical research swarm is still available for an internal technical demo:
 
 ```bash
 python -m orchestrator.run_swarm "your research prompt"
 ```
 
-or, equivalently:
+It requires a configured provider key and is not the product demo. Do not present terminal output as verified legal or commercial evidence.
+
+## Recording tools
+
+For a browser recording, use a local screen recorder or an approved browser-capture tool. Keep the recording under 90 seconds, use synthetic data, and show the web workflow rather than a terminal-only proof.
+
+For the optional terminal demo:
 
 ```bash
-agentic-gtm-swarm "your research prompt"
-```
-
-It requires a `.env` file with at least one provider key (`GROQ_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENROUTER_API_KEY`) and an installed package (`pip install -e .`). See the [README Quick Start](../README.md#quick-start) for setup.
-
-## Option 1: asciinema + agg
-
-Record the terminal session, then convert the cast to a GIF.
-
-```bash
-# 1. Record a terminal session to a cast file
 asciinema rec demo.cast
-
-# 2. Convert the cast to a GIF (limit to ~10 seconds of the interesting part)
 agg --cols 100 --rows 24 --speed 1 demo.cast demo.gif
 ```
 
-- `agg` is the official asciinema GIF renderer: https://github.com/asciinema/agg
-- Trim the recording so the GIF stays small — the scout → analyst → critic → synthesizer → GTM translator → evaluator pipeline prints stage-by-stage output, so a short slice is usually enough.
-
-## Option 2: vhs
-
-Write a `.tape` file describing the session, then render the GIF directly.
-
-```bash
-# demo.tape
-Output demo.gif
-Set FontSize 20
-Set Width 1000
-Set Height 500
-Type "python -m orchestrator.run_swarm \"summarize the EU AI Act objection playbook\""
-Enter
-Sleep 10s
-```
-
-```bash
-vhs demo.tape
-```
-
-- `vhs` is a scriptable terminal recorder by Charm: https://github.com/charmbracelet/vhs
-- Adjust `Sleep` to match how long the swarm takes with your provider and prompt; keep the final GIF under ~5 MB so it renders well on GitHub.
+Keep any committed GIF under approximately 5 MB.
 
 ## Honest limits
 
-- The GIF captures one run with one provider and one prompt — it is a demo, not a benchmark. Benchmarks in [`benchmarks/`](../benchmarks/README.md) are designed but not yet run.
-- Pipeline output includes model-generated text; do not present it as verified research.
+- A demo is not a benchmark or a customer outcome.
+- The current response comes from versioned provisional objection cards pending counsel review.
+- The app does not send messages, update a CRM, or make a legal determination.
+- Benchmarks in [`benchmarks/`](../benchmarks/README.md) remain separate from the live product.

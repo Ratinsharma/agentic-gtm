@@ -41,8 +41,8 @@ All of this is in [Lawful Basis & Privacy](../../playbooks/ireland-ae-outbound-s
 | Rule | What it means for you |
 |------|----------------------|
 | **Art 6(1)(f) legitimate interests** | B2B prospecting of relevant sales leaders is the lawful basis — a documented LIA must exist before launch, and it is re-run if targeting changes. You only use professional contact details; no special-category data. |
-| **Art 14 privacy notice** | Every first-touch email/LinkedIn message makes the notice available: data source (LinkedIn/company site), purposes, 6-month retention, data-subject rights, DPO contact. The suggested first-touch line is in the sequence. |
-| **ePrivacy / PECR Reg. 22 soft opt-in** | Cold first contact to a personal address needs a legitimate basis **and** an opt-out mechanism; when in doubt, start on LinkedIn and request permission to email. |
+| **Art 14 privacy notice** | Every approved first-touch email/LinkedIn message makes the notice available: data source (LinkedIn/company site), purposes, 6-month retention, data-subject rights, controller identity, privacy contact, and DPO designation if appointed. The suggested first-touch line is in the sequence. |
+| **Irish S.I. 336/2011 Reg 13 channel gate** | A named work email is not automatically safe for cold email. Scraped lists are not soft opt-in. Prior-consent or other consent-based channels require counsel approval before use; when in doubt, do not send cold email. |
 | **CAN-SPAM (US contacts)** | Valid physical postal address, working unsubscribe honored within 10 business days (this playbook targets 24 hours), no misleading headers. |
 | **Suppression list** | Check before every send, add opt-outs within 24 hours, suppress at person level across all channels. Referral asks and tags are sends — same check. |
 
@@ -54,7 +54,7 @@ Research actions from [Day 1-2: Account Mapping](../../playbooks/ireland-ae-outb
 
 1. Identify VP Sales / Head of Sales / Sales Director at each account.
 2. Find LinkedIn profile + email (Apollo.io, Hunter.io, or manual search).
-3. Map current pain points to MEDDPICC from job postings, press releases, earnings calls.
+3. Map current pain points to MEDDPICC from job postings, press releases, earnings calls. The stable playbook taxonomy is 15 objections across 10 categories.
 4. Score account fit (1–5): AI maturity, sales team size, current tooling, funding stage.
 5. **Record the data source per contact** (LinkedIn or company-site URL) for the Art 14 notice, and check the suppression list before adding anyone.
 

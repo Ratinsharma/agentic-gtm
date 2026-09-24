@@ -1,5 +1,6 @@
 """Production-ready API server for agentic-gtm swarm control."""
 import asyncio
+import hmac
 import json
 import logging
 import os
@@ -8,10 +9,10 @@ import signal
 import sys
 import time
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
-from orchestrator.production_orchestrator import ProductionOrchestrator
 from orchestrator.config import load_config
+from orchestrator.production_orchestrator import ProductionOrchestrator
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,8 @@ class SwarmAPIServer:
     RATE_LIMIT_MAX_REQUESTS = 120
 
     def __init__(self, host: str = "127.0.0.1", port: int = 8080):
+        if host not in {"127.0.0.1", "localhost", "::1"} and os.environ.get("ALLOW_PUBLIC_BIND") != "agentic-gtm-render":
+            raise ValueError("Public binding requires ALLOW_PUBLIC_BIND=agentic-gtm-render")
         self.host = host
         self.port = port
         self.orchestrator = ProductionOrchestrator()
@@ -48,7 +51,9 @@ class SwarmAPIServer:
     def _authorize(self, headers: Any) -> Optional[Dict]:
         expected = os.environ.get("AGENTIC_API_TOKEN")
         auth = headers.get("Authorization", "")
-        if not expected or not auth.startswith("Bearer ") or auth[len("Bearer "):] != expected:
+        if not expected or not auth.startswith("Bearer "):
+            return {"error": "Unauthorized"}
+        if not hmac.compare_digest(auth[len("Bearer "):], expected):
             return {"error": "Unauthorized"}
         return None
 
@@ -59,12 +64,12 @@ class SwarmAPIServer:
             self._rate_window_count = 0
         self._rate_window_count += 1
         return self._rate_window_count > self.RATE_LIMIT_MAX_REQUESTS
-    
+
     async def handle_request(self, request: Dict) -> Dict:
         """Handle an API request."""
         self.request_count += 1
         action = request.get("action", "status")
-        
+
         if action == "status":
             return self._status()
         elif action == "run_swarm":
@@ -77,7 +82,7 @@ class SwarmAPIServer:
             return self._health()
         else:
             return {"error": f"Unknown action: {action}"}
-    
+
     def _status(self) -> Dict:
         """Get server status."""
         return {
@@ -86,15 +91,19 @@ class SwarmAPIServer:
             "request_count": self.request_count,
             "config": _redact(self.config),
         }
-    
+
     async def _run_swarm(self, request: Dict) -> Dict:
         """Run a swarm pipeline."""
         query = request.get("query", "EU AI Act compliance tools")
         market = request.get("market", "Ireland")
-        
+        if not isinstance(query, str) or not 1 <= len(query) <= 2000:
+            return {"error": "query must be a string between 1 and 2000 characters"}
+        if not isinstance(market, str) or not 1 <= len(market) <= 80:
+            return {"error": "market must be a string between 1 and 80 characters"}
+
         result = await self.orchestrator.run_swarm(query, market)
         return result
-    
+
     def _get_metrics(self) -> Dict:
         """Get orchestrator metrics."""
         return {
@@ -103,14 +112,14 @@ class SwarmAPIServer:
                 name: cb.state.value for name, cb in self.orchestrator.circuit_breakers.items()
             },
         }
-    
+
     def _list_agents(self) -> Dict:
         """List available agents."""
         return {
             "agents": list(self.orchestrator.contracts.keys()),
             "count": len(self.orchestrator.contracts),
         }
-    
+
     def _health(self) -> Dict:
         """Health check."""
         return {

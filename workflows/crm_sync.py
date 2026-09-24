@@ -21,11 +21,15 @@ import csv
 import logging
 import os
 import time
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import quote
 
 import httpx
 from dotenv import load_dotenv
+
+from orchestrator.security.csv_safe import sanitize_csv_row
+from orchestrator.security.logging import log_safe_event, log_safe_exception
 
 load_dotenv()
 
@@ -46,10 +50,35 @@ def _parse_json(resp: httpx.Response) -> dict:
     try:
         return resp.json()
     except ValueError as e:
-        body = resp.text[:200]
         raise RuntimeError(
-            f"Invalid JSON from {resp.url} (HTTP {resp.status_code}): {body}"
+            f"Invalid CRM response body (HTTP {resp.status_code})"
         ) from e
+
+
+def _deal_amount(deal: dict) -> int | float:
+    value = deal["value"] if "value" in deal else deal.get("amount", 0)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    return value or 0
+
+
+def _deal_close_date(deal: dict) -> str:
+    value = deal.get("close_date")
+    if value is None:
+        return date.today().isoformat()
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    return date.fromisoformat(str(value)).isoformat()
+
+
+def _deal_external_id(deal: dict) -> tuple[str, str]:
+    for field in ("external_id", "id", "company"):
+        value = str(deal.get(field) or "").strip()
+        if value:
+            return value, field
+    return "", "missing"
 
 
 class SalesforceSync:
@@ -67,9 +96,9 @@ class SalesforceSync:
         "messaged": "Working - Contacted",
         "replied": "Qualified",
         "call_booked": "Qualified",
-        "call_completed": "Working - Contacted",
-        "opportunity": "Proposal",
-        "proposal": "Negotiation",
+        "call_completed": "Qualification",
+        "opportunity": "Needs Analysis",
+        "proposal": "Proposal/Price Quote",
         "negotiation": "Negotiation/Review",
         "closed_won": "Closed Won",
         "closed_lost": "Closed Lost",
@@ -129,6 +158,11 @@ class SalesforceSync:
                 + " environment variable(s) (see .env.example)"
             )
 
+    def _require_client(self) -> httpx.AsyncClient:
+        if self._client is None:
+            raise CRMConfigError("Salesforce HTTP client is not initialized")
+        return self._client
+
     async def authenticate(self) -> None:
         """Authenticate against Salesforce OAuth2 and cache the access token.
 
@@ -145,6 +179,7 @@ class SalesforceSync:
             await self._authenticate_password()
 
     async def _authenticate_password(self) -> None:
+        client = self._require_client()
         url = f"{self.instance_url}/services/oauth2/token"
         data = {
             "grant_type": "password",
@@ -154,23 +189,24 @@ class SalesforceSync:
             "password": f"{self.password}{self.security_token}",
         }
         try:
-            resp = await self._client.post(url, data=data)
+            resp = await client.post(url, data=data)
             resp.raise_for_status()
         except httpx.HTTPStatusError as e:
-            logger.error(
-                "Salesforce OAuth2 password grant failed: HTTP %s %s",
-                e.response.status_code, e.response.text[:200],
+            log_safe_exception(
+                logger, logging.ERROR, "salesforce.oauth_password_failed", e
             )
             raise CRMConfigError(
                 f"Salesforce authentication failed (HTTP {e.response.status_code}): "
                 "check the SALESFORCE_* environment variables"
             ) from e
         except httpx.HTTPError as e:
-            logger.error("Salesforce OAuth2 network error: %s", e)
+            log_safe_exception(logger, logging.ERROR, "salesforce.oauth_password_network", e)
             raise
         await self._consume_token_response(resp)
 
     async def _authenticate_jwt(self) -> None:
+        if not self.jwt_private_key:
+            raise CRMConfigError("Salesforce JWT private key is not configured")
         try:
             import jwt
         except ImportError as e:
@@ -178,6 +214,7 @@ class SalesforceSync:
                 "JWT bearer auth requires PyJWT (pip install 'pyjwt[crypto]'); "
                 "or unset SALESFORCE_JWT_PRIVATE_KEY to use the password grant"
             ) from e
+        client = self._require_client()
         url = f"{self.instance_url}/services/oauth2/token"
         assertion = jwt.encode(
             {
@@ -190,7 +227,7 @@ class SalesforceSync:
             algorithm="RS256",
         )
         try:
-            resp = await self._client.post(
+            resp = await client.post(
                 url,
                 data={
                     "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
@@ -199,17 +236,17 @@ class SalesforceSync:
             )
             resp.raise_for_status()
         except httpx.HTTPStatusError as e:
-            logger.error(
-                "Salesforce OAuth2 JWT bearer grant failed: HTTP %s %s",
-                e.response.status_code, e.response.text[:200],
+            log_safe_exception(
+                logger, logging.ERROR, "salesforce.oauth_jwt_failed", e
             )
             raise CRMConfigError(
-                f"Salesforce JWT authentication failed (HTTP {e.response.status_code}): "
+                f"Salesforce authentication failed (HTTP {e.response.status_code}): "
                 "check the SALESFORCE_* environment variables and cert config"
             ) from e
         except httpx.HTTPError as e:
-            logger.error("Salesforce OAuth2 network error: %s", e)
+            log_safe_exception(logger, logging.ERROR, "salesforce.oauth_jwt_network", e)
             raise
+
         await self._consume_token_response(resp)
 
     async def _consume_token_response(self, resp: httpx.Response) -> None:
@@ -222,7 +259,9 @@ class SalesforceSync:
         token_instance = token_data.get("instance_url")
         if token_instance:
             self.instance_url = token_instance.rstrip("/")
-        logger.info("Salesforce authenticated (instance %s)", self.instance_url)
+        log_safe_event(
+            logger, logging.INFO, "salesforce.authenticated", status_code=resp.status_code
+        )
 
     def _auth_headers(self) -> dict:
         return {
@@ -239,20 +278,18 @@ class SalesforceSync:
             raise CRMConfigError(
                 "Not authenticated: call `await authenticate()` first"
             )
+        client = self._require_client()
         url = f"{self.instance_url}/services/data/{self.api_version}/query"
         try:
-            resp = await self._client.get(
+            resp = await client.get(
                 url, params={"q": soql}, headers=self._auth_headers()
             )
             resp.raise_for_status()
         except httpx.HTTPStatusError as e:
-            logger.error(
-                "Salesforce SOQL query failed: HTTP %s %s",
-                e.response.status_code, e.response.text[:200],
-            )
+            log_safe_exception(logger, logging.ERROR, "salesforce.query_failed", e)
             raise
         except httpx.HTTPError as e:
-            logger.error("Salesforce SOQL query network error: %s", e)
+            log_safe_exception(logger, logging.ERROR, "salesforce.query_network", e)
             raise
         return _parse_json(resp).get("records", [])
 
@@ -271,30 +308,24 @@ class SalesforceSync:
             raise CRMConfigError(
                 "Not authenticated: call `await authenticate()` first"
             )
+        client = self._require_client()
         url = (
             f"{self.instance_url}/services/data/{self.api_version}"
-            f"/sobjects/{sobject}/{external_id_field}/{external_id}"
+            f"/sobjects/{sobject}/{external_id_field}/{quote(external_id, safe='')}"
         )
         try:
-            resp = await self._client.patch(
+            resp = await client.patch(
                 url, json=payload, headers=self._auth_headers()
             )
             resp.raise_for_status()
         except httpx.HTTPStatusError as e:
-            logger.error(
-                "Salesforce upsert failed for %s/%s: HTTP %s %s",
-                sobject, external_id, e.response.status_code, e.response.text[:200],
-            )
+            log_safe_exception(logger, logging.ERROR, "salesforce.upsert_failed", e)
             raise
         except httpx.HTTPError as e:
-            logger.error(
-                "Salesforce upsert network error for %s/%s: %s",
-                sobject, external_id, e,
-            )
+            log_safe_exception(logger, logging.ERROR, "salesforce.upsert_network", e)
             raise
-        logger.info(
-            "Salesforce upserted %s/%s (HTTP %s)",
-            sobject, external_id, resp.status_code,
+        log_safe_event(
+            logger, logging.INFO, "salesforce.upserted", status_code=resp.status_code
         )
         return {"success": True, "status_code": resp.status_code, **_parse_json(resp)}
 
@@ -311,8 +342,8 @@ class SalesforceSync:
             "StageName": self.STAGE_MAPPING.get(
                 deal.get("stage", "identified"), "Open - Not Contacted"
             ),
-            "Amount": deal.get("amount", 0) or 0,
-            "CloseDate": deal.get("close_date") or datetime.now().strftime("%Y-%m-%d"),
+            "Amount": _deal_amount(deal),
+            "CloseDate": _deal_close_date(deal),
             "LeadSource": "AI Swarm",
             "Description": deal.get("notes", ""),
         }
@@ -320,39 +351,71 @@ class SalesforceSync:
     async def push_accounts(
         self, deals: list, external_id_field: str = "External_Id__c"
     ) -> list:
-        """Upsert one Account per deal (keyed on external ID or company name)."""
+        """Upsert Accounts, preferring stable external IDs over legacy keys."""
         results = []
+        fallback_key_count = 0
+        skipped_count = 0
         for deal in deals:
-            external_id = str(deal.get("external_id") or deal.get("company") or "").strip()
+            external_id, key_source = _deal_external_id(deal)
             if not external_id:
-                logger.warning(
-                    "Skipping Account upsert — deal has no company/external_id: %r", deal
-                )
+                skipped_count += 1
                 continue
+            if key_source != "external_id":
+                fallback_key_count += 1
             results.append(
                 await self.upsert_record(
                     "Account", external_id_field, external_id, self._account_payload(deal)
                 )
+            )
+        if fallback_key_count:
+            log_safe_event(
+                logger,
+                logging.WARNING,
+                "salesforce.account_legacy_keys",
+                record_count=fallback_key_count,
+            )
+        if skipped_count:
+            log_safe_event(
+                logger,
+                logging.WARNING,
+                "salesforce.accounts_skipped",
+                record_count=skipped_count,
             )
         return results
 
     async def push_opportunities(
         self, deals: list, external_id_field: str = "External_Id__c"
     ) -> list:
-        """Upsert one Opportunity per deal (keyed on external ID or company name)."""
+        """Upsert Opportunities, preferring stable external IDs over legacy keys."""
         results = []
+        fallback_key_count = 0
+        skipped_count = 0
         for deal in deals:
-            external_id = str(deal.get("external_id") or deal.get("company") or "").strip()
+            external_id, key_source = _deal_external_id(deal)
             if not external_id:
-                logger.warning(
-                    "Skipping Opportunity upsert — deal has no company/external_id: %r", deal
-                )
+                skipped_count += 1
                 continue
+            if key_source != "external_id":
+                fallback_key_count += 1
             results.append(
                 await self.upsert_record(
                     "Opportunity", external_id_field, external_id,
                     self._opportunity_payload(deal),
                 )
+            )
+        if fallback_key_count:
+            log_safe_event(
+                logger,
+                logging.WARNING,
+                "salesforce.opportunity_legacy_keys",
+                record_count=fallback_key_count,
+            )
+        if skipped_count:
+            log_safe_event(
+                logger,
+                logging.WARNING,
+                "salesforce.opportunities_skipped",
+                record_count=skipped_count,
             )
         return results
 
@@ -366,22 +429,25 @@ class SalesforceSync:
         with open(output_path, "w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=[
                 "Company", "Contact", "Title", "Email", "Phone",
-                "Stage", "LeadSource", "Description", "Amount"
+                "Stage", "LeadSource", "Description", "Amount", "CloseDate"
             ])
             writer.writeheader()
 
             for deal in deals:
-                writer.writerow({
+                writer.writerow(sanitize_csv_row({
                     "Company": deal.get("company", ""),
                     "Contact": deal.get("contact", ""),
                     "Title": deal.get("title", ""),
                     "Email": deal.get("email", ""),
                     "Phone": deal.get("phone", ""),
-                    "Stage": self.STAGE_MAPPING.get(deal.get("stage", "identified"), "Open - Not Contacted"),
+                    "Stage": self.STAGE_MAPPING.get(
+                        deal.get("stage", "identified"), "Open - Not Contacted"
+                    ),
                     "LeadSource": "AI Swarm",
                     "Description": deal.get("notes", ""),
-                    "Amount": deal.get("amount", 0),
-                })
+                    "Amount": _deal_amount(deal),
+                    "CloseDate": _deal_close_date(deal),
+                }))
 
         return str(output_path)
 
@@ -415,8 +481,8 @@ class SalesforceSync:
                 records = await self.push_opportunities(deals)
                 return {"mode": "api", "records": records}
             except (CRMConfigError, httpx.HTTPError) as e:
-                logger.warning(
-                    "Salesforce API sync unavailable (%s); falling back to CSV export", e
+                log_safe_exception(
+                    logger, logging.WARNING, "salesforce.sync_fallback", e
                 )
             finally:
                 await self.close()
@@ -500,6 +566,11 @@ class HubSpotSync:
                 "environment variable (see .env.example)"
             )
 
+    def _require_client(self) -> httpx.AsyncClient:
+        if self._client is None:
+            raise CRMConfigError("HubSpot HTTP client is not initialized")
+        return self._client
+
     def _headers(self) -> dict:
         return {
             "Authorization": f"Bearer {self.api_key}",
@@ -511,22 +582,22 @@ class HubSpotSync:
     async def create_object(self, object_type: str, properties: dict) -> dict:
         """POST /crm/v3/objects/{object_type} with a properties payload."""
         self._require_token()
+        client = self._require_client()
         url = f"{self.API_BASE}/objects/{object_type}"
         try:
-            resp = await self._client.post(
+            resp = await client.post(
                 url, json={"properties": properties}, headers=self._headers()
             )
             resp.raise_for_status()
         except httpx.HTTPStatusError as e:
-            logger.error(
-                "HubSpot create %s failed: HTTP %s %s",
-                object_type, e.response.status_code, e.response.text[:200],
-            )
+            log_safe_exception(logger, logging.ERROR, "hubspot.create_failed", e)
             raise
         except httpx.HTTPError as e:
-            logger.error("HubSpot create %s network error: %s", object_type, e)
+            log_safe_exception(logger, logging.ERROR, "hubspot.create_network", e)
             raise
-        logger.info("HubSpot created %s (HTTP %s)", object_type, resp.status_code)
+        log_safe_event(
+            logger, logging.INFO, "hubspot.created", status_code=resp.status_code
+        )
         return _parse_json(resp)
 
     async def search_objects(
@@ -539,6 +610,7 @@ class HubSpotSync:
     ) -> list:
         """POST /crm/v3/objects/{object_type}/search with a single-property filter."""
         self._require_token()
+        client = self._require_client()
         url = f"{self.API_BASE}/objects/{object_type}/search"
         body = {
             "filterGroups": [
@@ -556,16 +628,13 @@ class HubSpotSync:
             "limit": 1,
         }
         try:
-            resp = await self._client.post(url, json=body, headers=self._headers())
+            resp = await client.post(url, json=body, headers=self._headers())
             resp.raise_for_status()
         except httpx.HTTPStatusError as e:
-            logger.error(
-                "HubSpot search %s by %s failed: HTTP %s %s",
-                object_type, filter_property, e.response.status_code, e.response.text[:200],
-            )
+            log_safe_exception(logger, logging.ERROR, "hubspot.search_failed", e)
             raise
         except httpx.HTTPError as e:
-            logger.error("HubSpot search network error: %s", e)
+            log_safe_exception(logger, logging.ERROR, "hubspot.search_network", e)
             raise
         return _parse_json(resp).get("results", [])
 
@@ -574,23 +643,21 @@ class HubSpotSync:
     ) -> dict:
         """PATCH /crm/v3/objects/{object_type}/{object_id}."""
         self._require_token()
+        client = self._require_client()
         url = f"{self.API_BASE}/objects/{object_type}/{object_id}"
         try:
-            resp = await self._client.patch(
+            resp = await client.patch(
                 url, json={"properties": properties}, headers=self._headers()
             )
             resp.raise_for_status()
         except httpx.HTTPStatusError as e:
-            logger.error(
-                "HubSpot update %s/%s failed: HTTP %s %s",
-                object_type, object_id, e.response.status_code, e.response.text[:200],
-            )
+            log_safe_exception(logger, logging.ERROR, "hubspot.update_failed", e)
             raise
         except httpx.HTTPError as e:
-            logger.error("HubSpot update %s/%s network error: %s", object_type, object_id, e)
+            log_safe_exception(logger, logging.ERROR, "hubspot.update_network", e)
             raise
-        logger.info(
-            "HubSpot updated %s/%s (HTTP %s)", object_type, object_id, resp.status_code
+        log_safe_event(
+            logger, logging.INFO, "hubspot.updated", status_code=resp.status_code
         )
         return _parse_json(resp)
 
@@ -669,16 +736,18 @@ class HubSpotSync:
                 first_name = name_parts[0] if name_parts else ""
                 last_name = " ".join(name_parts[1:]) if len(name_parts) > 1 else ""
 
-                writer.writerow({
+                writer.writerow(sanitize_csv_row({
                     "Email": contact.get("email", ""),
                     "First Name": first_name,
                     "Last Name": last_name,
                     "Company": contact.get("company", ""),
                     "Title": contact.get("title", ""),
                     "Phone": contact.get("phone", ""),
-                    "Lifecycle Stage": self.LIFECYCLE_MAPPING.get(contact.get("stage", "identified"), "Lead"),
+                    "Lifecycle Stage": self.LIFECYCLE_MAPPING.get(
+                        contact.get("stage", "identified"), "Lead"
+                    ),
                     "Lead Status": "New",
-                })
+                }))
 
         return str(output_path)
 
@@ -699,9 +768,7 @@ class HubSpotSync:
                 records = await self.push_contacts(contacts)
                 return {"mode": "api", "records": records}
             except (CRMConfigError, httpx.HTTPError) as e:
-                logger.warning(
-                    "HubSpot API sync unavailable (%s); falling back to CSV export", e
-                )
+                log_safe_exception(logger, logging.WARNING, "hubspot.sync_fallback", e)
             finally:
                 await self.close()
         path = self.export_contacts(contacts)

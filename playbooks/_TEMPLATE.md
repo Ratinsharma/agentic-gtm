@@ -49,7 +49,7 @@ The gate an account or opportunity must pass to keep moving. One row per MEDDPIC
 | **Identify Pain** | What breaks if nothing changes? | Cost of inaction quantified | Discovery notes |
 | **Champion** | Who sells when you're not in the room? | Tested with a real ask | CRM field |
 | **Competition** | Who else is being evaluated? | Named, with differentiation | CRM field |
-| **Companion** | Who sustains the evaluation after your champion is identified? | Engaged at each compliance checkpoint | CRM field |
+| **Paper Process** | What approvals, signatures, security/legal review, procurement steps, and dates are required to put the use case on paper? | Named approval path with dates | Mutual action plan / CRM |
 
 ---
 
@@ -114,9 +114,9 @@ Rules:
 ## 7. Compliance Notes (GDPR where relevant)
 
 - **Lawful basis:** Art 6(1)(f) legitimate interests with a documented LIA — re-run it when targeting changes
-- **Art 14 notice:** source of data, purposes, retention period, data-subject rights, DPO contact — on first contact
+- **Art 14 notice:** source of data, purposes, retention period, data-subject rights, controller identity, privacy contact, and DPO designation if appointed — on first contact
 - **Suppression list:** checked before every send; opt-outs added within 24 hours, person-level across all channels
-- **ePrivacy / PECR / CAN-SPAM:** where email channels or non-EU recipients are in scope
+- **Irish ePrivacy / S.I. 336/2011 Reg 13 / CAN-SPAM:** where email channels or non-EU recipients are in scope
 
 Adjust this section to the playbook's channels and jurisdictions; drop nothing that applies.
 

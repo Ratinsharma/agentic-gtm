@@ -1,19 +1,20 @@
 """Orchestrator package for multi-agent research swarm."""
 from .agents import (
-    GitHubScout,
-    arXivScout,
-    ProductHuntScout,
     BlogScout,
-    PatternAnalyst,
-    GapAnalyst,
-    QualityCritic,
     CommercialCritic,
-    Synthesizer,
-    GTMTranslator,
     Evaluator,
+    GapAnalyst,
+    GitHubScout,
+    GTMTranslator,
+    PatternAnalyst,
+    ProductHuntScout,
+    QualityCritic,
+    Synthesizer,
+    arXivScout,
 )
-from .models import ModelRouter
 from .config import load_config
+from .models import ModelRouter
+from .objection_copilot import ObjectionCopilot
 
 __all__ = [
     "GitHubScout",
@@ -28,5 +29,6 @@ __all__ = [
     "GTMTranslator",
     "Evaluator",
     "ModelRouter",
+    "ObjectionCopilot",
     "load_config",
 ]

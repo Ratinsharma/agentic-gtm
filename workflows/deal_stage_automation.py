@@ -1,6 +1,6 @@
 """Deal stage automation — automated stage transitions based on signals."""
 import json
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Optional
 
@@ -138,6 +138,7 @@ class DealStageAutomator:
             "stage": "identified",
             "source": source,
             "value": 0,
+            "close_date": None,
             "probability": 0,
             "created_at": datetime.now().isoformat(),
             "updated_at": datetime.now().isoformat(),
@@ -200,11 +201,27 @@ class DealStageAutomator:
         return deal
 
     def set_value(self, deal_id: str, value: float) -> Optional[dict]:
-        """Set the real deal value used by the forecast."""
+        """Set the canonical deal value used by forecasting and CRM sync."""
         deal = self.deals.get(deal_id)
         if not deal:
             return None
         deal["value"] = value
+        deal["updated_at"] = datetime.now().isoformat()
+        self._persist(deal)
+        return deal
+
+    def set_close_date(self, deal_id: str, close_date: str | date) -> Optional[dict]:
+        """Set the canonical ISO close date used by CRM sync."""
+        deal = self.deals.get(deal_id)
+        if not deal:
+            return None
+        if isinstance(close_date, datetime):
+            normalized_date = close_date.date().isoformat()
+        elif isinstance(close_date, date):
+            normalized_date = close_date.isoformat()
+        else:
+            normalized_date = date.fromisoformat(close_date).isoformat()
+        deal["close_date"] = normalized_date
         deal["updated_at"] = datetime.now().isoformat()
         self._persist(deal)
         return deal

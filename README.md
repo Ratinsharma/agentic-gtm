@@ -5,23 +5,25 @@
 [![tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)](https://github.com/Ratinsharma/agentic-gtm/actions)
 [![docs](https://img.shields.io/badge/docs-playbooks-blueviolet.svg)](./playbooks/)
 
-> Multi-agent workflows and sales playbooks for GTM teams building with LLMs — including the EU AI Act objection playbook.
+> An EU AI Act Objection Copilot for AEs: playbooks, research workflows, and qualification support for handling EU AI Act objections while counsel remains the decision-maker.
 
-- **Who it's for:** Account executives, founders, and RevOps at AI companies selling into regulated markets.
-- **What's inside:** Playbooks, a runnable Python research-swarm orchestrator with tests and CI, workflow/architecture docs, and planned benchmark experiments.
+- **Who it's for:** AEs selling AI-enabled B2B software into European organisations.
+- **What's inside:** A keyboard-first objection web app backed by 15 versioned objection cards, tests, evaluation datasets, workflow/architecture docs, and the offline research swarm.
 - **License:** Open source, MIT — fork it, adapt it, contribute back.
 
 ## Repository Map
 
 | Path | What's there |
 |------|--------------|
-| [`playbooks/`](./playbooks/) | Sales playbooks: the [EU AI Act objection playbook](./playbooks/eu-ai-act-objection-playbook/README.md) (fifteen objections across six categories, MEDDPICC hooks, swarm prompts) and the [Ireland AE outbound sequence](./playbooks/ireland-ae-outbound-sequence.md). |
-| [`orchestrator/`](./orchestrator/) | The Python package — scout → analyst → critic → synthesizer → GTM translator → evaluator pipeline, model router (Groq / Gemini / Anthropic / OpenRouter), config, cost monitoring, and API server. Run via `agentic-gtm-swarm` or `python -m orchestrator.run_swarm "your prompt"`. |
+| [`playbooks/`](./playbooks/) | Sales playbooks: the [EU AI Act objection playbook](./playbooks/eu-ai-act-objection-playbook/README.md) (15 objections across 10 categories using stable IDs 1.1 through 10.1, MEDDPICC hooks, swarm prompts) and the [Ireland AE outbound sequence](./playbooks/ireland-ae-outbound-sequence.md). |
+| [`orchestrator/`](./orchestrator/) | The private Objection Copilot runtime: approved-card routing, session auth, pilot persistence, and the Render entrypoint. The historical research swarm remains available offline. |
 | [`research-swarm/`](./research-swarm/README.md) | Architecture docs, agent prompts, and dated sample outputs from the research swarm. |
 | [`workflows/`](./workflows/) | Runnable workflow modules (`crm_sync.py`, `deal_stage_automation.py`) plus documented single-agent, multi-agent, and full-swarm patterns. |
 | [`architectures/`](./architectures/README.md) | System designs as Mermaid diagrams: sales pipeline orchestrator, compliance review, Hermes delegation, plus framework comparisons (LangGraph, CrewAI, AutoGen). |
 | [`benchmarks/`](./benchmarks/README.md) | Experiment designs (swarm size, framework comparison, model routing). Status: planned — first runs pending; no results yet. |
-| [`tests/`](./tests/) | Pytest suite (unit + smoke tests) with a coverage gate; CI runs Ruff, tests, and a markdown relative-link check. |
+| [`tests/`](./tests/) | Pytest suite covering approved cards, web auth/CSRF, privacy controls, CRM hardening, evaluation gates, and import smoke tests. |
+| [`web/`](./web/) | Keyboard-first private pilot UI: paste an objection, review the source-backed draft, copy the response, and record a next step. |
+| [`render.yaml`](./render.yaml) | Private Render web service and PostgreSQL deployment template. |
 | [`AUTHOR.md`](./AUTHOR.md) | Bio, background, self-reported career numbers, and contact. |
 
 ## Quick Start
@@ -36,18 +38,19 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 
 pip install -e ".[dev]"
-
-cp .env.example .env
-# Add at least one provider key (GROQ_API_KEY, GEMINI_API_KEY,
-# ANTHROPIC_API_KEY, or OPENROUTER_API_KEY)
-
-python -m orchestrator.run_swarm "your research prompt"
-# or: agentic-gtm-swarm --help
+cp .env.example .env  # macOS/Linux; Windows PowerShell: Copy-Item .env.example .env
 
 pytest
+agentic-gtm-copilot
 ```
 
-Start with the [EU AI Act objection playbook](./playbooks/eu-ai-act-objection-playbook/README.md), then read [`research-swarm/README.md`](./research-swarm/README.md) for how the swarm fits together.
+The private web app is available at `http://127.0.0.1:8080`. Set `PILOT_ACCESS_CODE`, `SESSION_SECRET`, and `PILOT_EMAILS` in `.env` before signing in. The product path uses approved objection cards and does not require an LLM key. The historical research swarm still requires provider keys:
+
+```bash
+python -m orchestrator.run_swarm "your research prompt"
+```
+
+Start with the [EU AI Act objection playbook](./playbooks/eu-ai-act-objection-playbook/README.md), then read [`research-swarm/README.md`](./research-swarm/README.md) for the offline research workflow.
 
 ## Tools & Frameworks
 
@@ -60,7 +63,9 @@ Start with the [EU AI Act objection playbook](./playbooks/eu-ai-act-objection-pl
 
 ## Status & Limits
 
-This is a reference implementation, not a deployed product. Benchmarks are designed but not yet run; architecture docs are designs, not measured results. No deal-cycle impact claims are made here.
+This is a reference implementation with a private pilot surface, not a deployed product. The live external pilot is counsel-gated: no external pilot, production use, or live personal-data processing starts until counsel approves the controller identity, privacy notice, channel rules, and compliance representations. It is not production-ready. Benchmarks are designed but not yet run; architecture docs are designs, not measured results. No deal-cycle impact claims are made here.
+
+The claim inventory is [`playbooks/CLAIM-REGISTER.md`](./playbooks/CLAIM-REGISTER.md). Pilot privacy and terms drafts are [`playbooks/PRIVACY-NOTICE-DRAFT.md`](./playbooks/PRIVACY-NOTICE-DRAFT.md) and [`playbooks/PILOT-TERMS-DRAFT.md`](./playbooks/PILOT-TERMS-DRAFT.md); both remain counsel-gated drafts.
 
 ## Built By
 

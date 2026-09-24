@@ -1,7 +1,7 @@
 # Multi-Agent Framework Landscape & Analysis
 
 > **Type:** Strategy research output (generated) — not peer-reviewed. Verify claims against primary sources.
-> **Research conducted:** July 10, 2026
+> **Research limitation:** Framework rankings, adoption labels, momentum descriptions, and differentiation statements below are unverified observations from this generated scan. They are not production, adoption, quality, or outcome evidence.
 > **Purpose:** Identify which frameworks and patterns to reference, build upon, and showcase for maximum credibility
 
 ---
@@ -194,7 +194,7 @@ From Anthropic's published material and Claude documentation:
 | **Multi-agent debate studies** | Google DeepMind / CMU | Debate pattern improves reasoning | Reference for a debate swarm pattern |
 | **MINT** | various | Multi-turn interaction evaluation | Reference for agent conversation quality |
 
-**Differentiation opportunity:** Running an original benchmark — "swarm size vs. quality/cost" — would contribute new data to the conversation. No GTM-space project has published such a benchmark.
+**Differentiation opportunity:** Running an original benchmark — "swarm size vs. quality/cost" — would contribute new data to the conversation. This scan did not identify a public GTM-space benchmark establishing this comparison. Treat it as an open research opportunity, not evidence of novelty.
 
 ---
 
@@ -210,7 +210,7 @@ From Anthropic's published material and Claude documentation:
 | Sales call analysis (Gong/Chorus) | SaaS platforms | Mature commercial product | Proprietary, not open, no agent architecture |
 | "ChatGPT for sales" courses | Educational | Beginner awareness | Not agentic, not multi-agent, not production |
 
-**No one has built:** Multi-agent GTM workflows, MEDDPICC-integrated agent systems, compliance-aware selling agents, or publicly documented sales agent swarms with real metrics.
+**This scan did not identify:** a public example of a multi-agent GTM workflow, MEDDPICC-integrated agent system, compliance-aware selling agent, or documented sales-agent swarm with real metrics. This is a research limitation, not proof of absence.
 
 This is the gap the agentic-gtm project targets.
 

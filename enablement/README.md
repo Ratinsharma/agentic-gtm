@@ -31,9 +31,9 @@ Start with the row for your role. Every path below assumes you are reading from 
 
 | Playbook | Status | As-of |
 |----------|--------|-------|
-| [EU AI Act Objection Playbook](../playbooks/eu-ai-act-objection-playbook/README.md) — 15+ objections × MEDDPICC | Flagship | EUR-Lex 32024/1689 as amended by 32026R1744 (2026-09-22) |
-| [Ireland AE Outbound Sequence](../playbooks/ireland-ae-outbound-sequence.md) — 30-day multi-channel outreach | Active | GDPR Art 6(1)(f), Art 14 notice, ePrivacy soft opt-in |
-| [The 25-Dial Call Block](../playbooks/call-block.md) | Active | Companion to the two above |
+| [EU AI Act Objection Playbook](../playbooks/eu-ai-act-objection-playbook/README.md) — 15 objections across 10 categories × MEDDPICC | Flagship | EUR-Lex 32024/1689 as amended by 32026R1744 (2026-09-22) |
+| [Ireland AE Outbound Sequence](../playbooks/ireland-ae-outbound-sequence.md) — 30-day multi-channel outreach | Active | Proposed GDPR Art 6(1)(f) LIA, Art 14 notice, Irish S.I. 336/2011 Reg 13 channel gate |
+| [The 25-Dial Call Block](../playbooks/call-block.md) | Active | Call block for the two above |
 | [Outbound Import Guide](../playbooks/outbound-import.md) | Active | CSV/JSON handoff only — no live API integration exists in this repo yet |
 
 ## Supporting Code (read-only context for enablement)

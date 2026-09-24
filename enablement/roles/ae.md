@@ -8,13 +8,13 @@ Read the playbook itself before this file. This is a usage map, not a replacemen
 
 ### The objection library — by deal stage
 
-The playbook organizes objections into 10 categories (see [The Objection Library](../../playbooks/eu-ai-act-objection-playbook/README.md#the-objection-library)). It does not group them by deal stage — the staging below is our enablement suggestion for when each category is most likely to surface, so you can pre-load the right material.
+The playbook organizes **15 objections across 10 categories** using stable IDs `1.1` through `10.1` (see [The Objection Library](../../playbooks/eu-ai-act-objection-playbook/README.md#the-objection-library)). It does not group them by deal stage — the staging below is our enablement suggestion for when each category is most likely to surface, so you can pre-load the right material.
 
 | Deal stage | Most likely categories | What to prepare |
 |-----------|------------------------|-----------------|
-| **Early / discovery** | Cat 1 ("we need to wait"), Cat 2 (risk classification) | Objections 1.1, 1.2, 2.1, 2.2 — plus the discovery questions from the MEDDPICC integration table below |
-| **Mid / evaluation** | Cat 4 (technical compliance), Cat 6 (GDPR intersection), Cat 8 (who is the provider), Cat 10 (GPAI) | Objections 4.1, 4.2, 6.1, 8.1, 10.1 — documentation packs and article mappings |
-| **Late / closing** | Cat 3 (penalties), Cat 5 (competitive), Cat 7 (deployer obligations), Cat 9 (transparency in production) | Objections 3.1, 5.1, 7.1–7.3, 9.1 — cost-of-inaction math and competitive positioning |
+| **Early / discovery** | Category 1 (1.1, 1.2), Category 2 (2.1, 2.2) | Objections 1.1, 1.2, 2.1, 2.2 — plus the discovery questions from the MEDDPICC integration table below |
+| **Mid / evaluation** | Category 4 (4.1, 4.2), Category 6 (6.1), Category 8 (8.1), Category 10 (10.1) | Objections 4.1, 4.2, 6.1, 8.1, 10.1 — documentation prompts and article mappings |
+| **Late / closing** | Category 3 (3.1), Category 5 (5.1), Category 7 (7.1–7.3), Category 9 (9.1) | Objections 3.1, 5.1, 7.1–7.3, 9.1 — cost-of-inaction questions and competitive positioning |
 
 Staging is a guide, not a script: a DPO objection can land on the first call. The playbook's per-objection responses are the source of truth.
 
@@ -30,9 +30,9 @@ Each objection in the playbook carries a MEDDPICC hook. The ones worth memorizin
 
 The full element-by-element mapping is in [MEDDPICC + EU AI Act Integration](../../playbooks/eu-ai-act-objection-playbook/README.md#meddpicc--eu-ai-act-integration).
 
-### The Companion — use it throughout the cycle, not just at objection time
+### The Paper Process — use it throughout the cycle, not just at objection time
 
-The playbook's Companion section (same integration page) lists five moments: **discovery**, **qualification**, **demo**, **proposal**, **closing**. Discovery and closing get specific lines in the playbook; use them verbatim before improvising your own.
+The playbook's Paper Process section (same integration page) lists five moments: **discovery**, **qualification**, **demo**, **proposal**, **closing**. Discovery and closing get specific lines in the playbook; use them as prompts before improvising your own.
 
 ### Phone objections
 

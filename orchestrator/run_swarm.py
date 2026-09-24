@@ -6,7 +6,6 @@ Runs the full scout → analyst → critic → synthesizer → GTM translator �
 import asyncio
 import json
 import logging
-import os
 import sys
 import uuid
 from datetime import datetime
@@ -14,14 +13,21 @@ from pathlib import Path
 from typing import Any
 
 from orchestrator.agents import (
-    GitHubScout, arXivScout, ProductHuntScout, BlogScout,
-    PatternAnalyst, GapAnalyst,
-    QualityCritic, CommercialCritic,
-    Synthesizer, GTMTranslator, Evaluator
+    BlogScout,
+    CommercialCritic,
+    Evaluator,
+    GapAnalyst,
+    GitHubScout,
+    GTMTranslator,
+    PatternAnalyst,
+    ProductHuntScout,
+    QualityCritic,
+    Synthesizer,
+    arXivScout,
 )
 from orchestrator.benchmarks.swarm_evaluator import SwarmEvaluator
-from orchestrator.models import ModelRouter
 from orchestrator.config import load_config
+from orchestrator.models import ModelRouter
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +69,7 @@ async def _run_pipeline(model_router: ModelRouter, research_prompt: str, output_
     scout_tasks = [scout.run(research_prompt) for scout in scouts]
     scout_results = await asyncio.gather(*scout_tasks, return_exceptions=True)
     scout_outputs: list[Any] = []
-    for scout, result in zip(scouts, scout_results):
+    for scout, result in zip(scouts, scout_results, strict=True):
         if isinstance(result, Exception):
             logger.error("  ❌ %s failed: %s", scout.name, result)
             scout_outputs.append({"agent": scout.name, "error": str(result)})
@@ -90,7 +96,7 @@ async def _run_pipeline(model_router: ModelRouter, research_prompt: str, output_
     ]
     analyst_results = await asyncio.gather(*analyst_tasks, return_exceptions=True)
     analyst_outputs: list[Any] = []
-    for analyst, result in zip(analysts, analyst_results):
+    for analyst, result in zip(analysts, analyst_results, strict=True):
         if isinstance(result, Exception):
             logger.error("  ❌ %s failed: %s", analyst.name, result)
             analyst_outputs.append({"agent": analyst.name, "error": str(result)})
@@ -118,7 +124,7 @@ async def _run_pipeline(model_router: ModelRouter, research_prompt: str, output_
     ]
     critic_results = await asyncio.gather(*critic_tasks, return_exceptions=True)
     critic_outputs: list[Any] = []
-    for critic, result in zip(critics, critic_results):
+    for critic, result in zip(critics, critic_results, strict=True):
         if isinstance(result, Exception):
             logger.error("  ❌ %s failed: %s", critic.name, result)
             critic_outputs.append({"agent": critic.name, "error": str(result)})

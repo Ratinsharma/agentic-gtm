@@ -7,9 +7,8 @@ Live tools:
 All tools are failure-tolerant: any network / parse / rate-limit error returns
 an empty list so scout agents fall back to their LLM prompt path.
 """
-import xml.etree.ElementTree as ET
-
 import httpx
+from defusedxml import ElementTree as ET
 
 GITHUB_SEARCH_URL = "https://api.github.com/search/repositories"
 ARXIV_API_URL = "https://export.arxiv.org/api/query"

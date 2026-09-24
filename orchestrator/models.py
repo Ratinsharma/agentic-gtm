@@ -3,10 +3,8 @@ Model Router — multi-provider LLM abstraction.
 Supports Groq (cheap), Gemini (mid), Anthropic (strong), OpenRouter (fallback).
 """
 import asyncio
-import json
 import logging
 import os
-import time
 from typing import Any
 
 import httpx

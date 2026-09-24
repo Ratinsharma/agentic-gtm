@@ -17,3 +17,24 @@ repos:
         entry: ruff check --fix
         language: system
         types: [python]
+      - id: pip-audit
+        name: pip-audit
+        entry: python -m pip_audit
+        language: python
+        additional_dependencies: ["pip-audit>=2.7,<3"]
+        files: ^(requirements\.txt|pyproject\.toml)$
+        pass_filenames: false
+        args: ["-r", "requirements.txt"]
+      - id: bandit
+        name: bandit
+        entry: python -m bandit
+        language: python
+        additional_dependencies: ["bandit>=1.7,<2"]
+        files: ^(orchestrator/security/|integrations/sequencer\.py$|workflows/(crm_sync|deal_stage_automation)\.py$)
+        args: ["-q", "-r", "orchestrator/security", "integrations/sequencer.py", "workflows/crm_sync.py", "workflows/deal_stage_automation.py"]
+      - id: detect-secrets
+        name: detect-secrets
+        entry: detect-secrets scan
+        language: python
+        additional_dependencies: ["detect-secrets>=1.5,<2"]
+        types: [text]

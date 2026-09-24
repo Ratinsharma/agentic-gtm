@@ -1,6 +1,6 @@
 # ☎️ The 25-Dial Call Block
 
-> Companion to the [Ireland AE Outbound Sequence](ireland-ae-outbound-sequence.md) and the [EU AI Act Objection Playbook](eu-ai-act-objection-playbook/README.md). Practitioner-grade: one fixed morning block, a permission-based opener, a gatekeeper script, three voicemails, phone talk-tracks for the five EU AI Act objections, and a CRM logging cadence.
+> Call block for the [Ireland AE Outbound Sequence](ireland-ae-outbound-sequence.md) and the [EU AI Act Objection Playbook](eu-ai-act-objection-playbook/README.md). Practitioner-grade: one fixed morning block, a permission-based opener, a gatekeeper script, three voicemails, phone talk-tracks for the five EU AI Act objections, and a CRM logging cadence.
 
 > **Compliance baseline:** every dial is outbound. Check the [suppression list](ireland-ae-outbound-sequence.md#suppression-list-mandatory) before dialing; a verbal "do not contact again" goes on the suppression list within 24 hours and suppresses the person across all channels. Offer the Art 14 privacy notice on first conversation. Talk-tracks below are sales enablement, not legal advice.
 
@@ -8,7 +8,7 @@
 
 ## AM Power Hour: 25 Dials
 
-**Window:** 08:30–09:45 local time, Tuesday–Thursday preferred. Decision-makers pick up before standups and before the inbox takes over; Monday 08:00 and Friday afternoon are the weakest windows — use them for list-building instead.
+**Window:** 08:30–09:45 local time, Tuesday–Thursday preferred. Treat the weekday guidance as a testable example target, not a benchmark; measure connect rate by day and time before changing the cadence. Monday 08:00 and Friday afternoon are list-building guidance, not a claim about universal response rates.
 
 | Time | Activity |
 |------|----------|
@@ -21,7 +21,7 @@
 1. **Tier 1 accounts first** — your highest-fit accounts get your sharpest energy (tier order defined in the [Ireland sequence's account tiers](ireland-ae-outbound-sequence.md#day-1-2-account-mapping)).
 2. **Phone-only block.** No email, no LinkedIn, no research mid-block. Anything that needs more than 30 seconds goes to the post-block wrap.
 3. **30-second log cap per dial.** Outcome code + touch count only; connect details are finished in the wrap.
-4. **Expected shape of 25 dials:** roughly 3–5 connects, 8–10 voicemails, 12–14 no-answers, 0–2 gatekeeper intercepts. If connects run far below that for a full week, the list or the timing is the problem — not the opener.
+4. **Example target shape of 25 dials:** roughly 3–5 connects, 8–10 voicemails, 12–14 no-answers, 0–2 gatekeeper intercepts. This is an example target, not a benchmark or evidence of expected results. If connects run far below it for a full week, the list or the timing is a hypothesis to test — not proof that the opener is the cause.
 5. **No fake urgency.** Book the next step because it's real ("I can hold 15 minutes Thursday at 2"), never because of invented scarcity.
 
 ---
@@ -34,7 +34,7 @@
 >
 > *(permission granted)* I saw [company] is [specific trigger — e.g. hiring AEs in Dublin]. I work with AI sales teams in EMEA building agentic workflows that automate MEDDPICC qualification and objection handling. Relevant, or bad timing?"
 
-**Why permission-based:** asking "can I take 30 seconds" hands control to the prospect in the first five seconds. Prospects who say yes actually listen for the full 30; prospects who say no were never going to listen anyway — you save both sides the pitch.
+**Why permission-based:** asking "can I take 30 seconds" gives the prospect control in the first five seconds. The cadence is a hypothesis to test with your own data, not a promised conversion improvement.
 
 **Branches:**
 
@@ -58,7 +58,7 @@
 
 1. **Never claim to know the person.** "I was speaking with [Name]" when you weren't burns the gatekeeper and the relationship — and it's dishonest.
 2. **Never dodge "what's this about."** A one-line honest answer gets routed; a vague one gets parked.
-3. **Don't leave the full pitch with the gatekeeper.** Ask for routing or timing, thank them by name, and log the gatekeeper's name plus the best time in CRM — it's the fastest route back tomorrow.
+3. **Don't leave the full pitch with the gatekeeper.** Ask for routing or timing, thank them by name, and log the gatekeeper's name plus the best time in CRM — measure whether it is an effective route back.
 4. **A gatekeeper's "we don't take cold calls" is routing information, not the prospect's opt-out.** Log it, switch to the email/LinkedIn channel from [Week 1 of the Ireland sequence](ireland-ae-outbound-sequence.md#week-1-foundation--research), and only suppress the person who actually opts out.
 
 ---
@@ -73,7 +73,7 @@
 
 **VM2 — Proof (warm-ish touch or callback nudge):**
 
-> "Hi [Name] — Ratin Sharma from [Your Company], number [phone]. No pitch, one proof point: a Dublin B2B SaaS team used agentic MEDDPICC workflows to add €380K in qualified pipeline in a quarter and cut rep ramp from 90 to 45 days. That maps to [company]'s [specific trigger]. Number again: [phone]. If you'd rather not hear from me, one line back and I'll stop."
+> "Hi [Name] — Ratin Sharma from [Your Company], number [phone]. No pitch, one example: I can share an author-reported example only where the underlying evidence is available; I won't present it as typical or guaranteed. That may map to [company]'s [specific trigger]. Number again: [phone]. If you'd rather not hear from me, one line back and I'll stop."
 
 **VM3 — Multi-thread (leave with a second stakeholder at an active account):**
 
@@ -85,7 +85,7 @@
 
 ## Phone Versions: The 5 EU AI Act Objections
 
-The five objection lines prospects actually say on the phone (from the [EU AI Act Objection Playbook](eu-ai-act-objection-playbook/README.md#the-objection-library)), numbered to match that playbook's categories so you can jump from the phone block to the full written response. Each has a 12-second spoken line for the live call, a long version, and pushback branches.
+The five phone trigger lines in the [EU AI Act Objection Playbook](eu-ai-act-objection-playbook/README.md#the-objection-library), numbered to match that playbook's categories so you can jump from the phone block to the full written response. Each has a 12-second spoken line for the live call, a long version, and pushback branches.
 
 | # | Phone trigger line | Full playbook reference |
 |---|--------------------|--------------------------|
@@ -105,28 +105,28 @@ The five objection lines prospects actually say on the phone (from the [EU AI Ac
 
 **Long version:**
 
-> "Here's where we actually are: the EU AI Act entered into force in August 2024. Prohibited practices have been enforceable since February 2025, GPAI obligations since August 2025, and Article 50 user-facing transparency became binding on 2 August 2026. Annex III high-risk obligations don't bite until 2 December 2027 — the Digital Omnibus moved that date, so you have a runway to prepare, not a reason to wait. The question isn't whether to adopt AI; it's whether you adopt it with compliance built in from day one or retrofit it later at roughly three times the cost. Our system is designed to support alignment with the Article 13, 14, and 50 transparency and oversight duties — built in, not bolted on — while your counsel confirms fit for your specific use case. Can I walk you through how that maps to your use case in 20 minutes?"
+> "Here's where we actually are: the EU AI Act entered into force in August 2024. Prohibited practices have been enforceable since February 2025, GPAI obligations since August 2025, and Article 50 user-facing transparency became binding on 2 August 2026. Annex III high-risk obligations don't bite until 2 December 2027 — the Digital Omnibus moved that date, so you have a runway to prepare, not a reason to wait. The question isn't whether to adopt AI; it's whether to adopt it with compliance built in from day one or retrofit it later. Any cost or timeline impact must be assessed for the specific use case. Our system is designed to support alignment with the Article 13, 14, and 50 transparency and oversight duties, while your counsel confirms fit for your specific use case. Can I walk you through how that maps to your use case?"
 
 **Pushback branches:**
 
-- **"December 2027 means we have plenty of time."** → "It does — and the teams who use that runway well start about 12 months out, because retrofitting compliance at go-live costs roughly three times building it in. What's your target go-live date?"
-- **"We're not adopting AI at all right now."** → "Understood — I'll stop there. One thing worth knowing before I go: Article 4 AI literacy has been a live duty since February 2025 for anyone operating AI, so if it ever lands on your desk, we supply the training material. Can I send one summary email, or leave it here?"
+- **"December 2027 means we have plenty of time."** → "It does — preparation timing and any retrofit cost depend on your use case, evidence, and approval path. What's your target go-live date?"
+- **"We're not adopting AI at all right now."** → "Understood — I'll stop there. One thing worth knowing before I go: Article 4 AI literacy has applied since February 2025 to providers and deployers, so the obligation stays with the relevant party. We can provide approved training material if available. Can I send one summary email, or leave it here?"
 - **"Send me something in writing."** → "Happy to — a one-pager with the enforcement timeline and the article mapping for your use case. If it's not relevant after that, one reply of 'no thanks' and I won't contact you again."
 
 ### 2. "Our legal team won't approve an AI tool until compliance is clear." — Objection 1.2
 
 **12-second spoken line:**
 
-> "That's smart — legal should be involved early. Rather than wait for open-ended guidance, I'll bring a regulatory mapping showing exactly which articles apply to your use case. Legal gets something concrete to review. Would next week work?"
+> "That's smart — legal should be involved early. Rather than wait for open-ended guidance, I'll bring a regulatory mapping showing which articles may apply to your use case. Legal gets something concrete to review. Would next week work?"
 
 **Long version:**
 
-> "That's smart — legal should be in early, and waiting for guidance alone can take months. Here's the alternative: a 30-minute compliance discovery session. I'll bring the regulatory mapping showing which articles of the AI Act apply to your intended use case, what obligations they trigger, and how our system addresses them. Your legal team gets a concrete document to review instead of hypothetical concerns — and if your use case turns out low-risk or minimal-risk under the Act, you've just unblocked adoption with a clear compliance rationale. I'll prepare the mapping beforehand based on your use case. Would a 30-minute session with your legal team or DPO next week work?"
+> "That's smart — legal should be in early. Here's the alternative: a 30-minute compliance discovery session. I'll bring the regulatory mapping showing which articles of the AI Act may apply to your intended use case, what obligations they trigger, and how our system is intended to address them. Your legal team gets a concrete document to review instead of hypothetical concerns. I'll prepare the mapping beforehand based on your use case. Would a 30-minute session with your legal team or DPO next week work?"
 
 **Pushback branches:**
 
 - **"Just send the documents to legal directly."** → "Happy to — what's the best route? I'll send the mapping with a one-line summary of your use case so it lands in the right inbox. If legal comes back with 'not relevant,' I'll close the file — one reply and I won't contact you again."
-- **"Legal has blocked all AI tools."** → "That's usually a proxy for 'no one's assessed risk yet.' Under the Act, classification depends on the use case, not the technology — a support-automation use case and a CV-screening use case sit in completely different categories. That's exactly what the mapping settles."
+- **"Legal has blocked all AI tools."** → "That may reflect an incomplete risk assessment rather than a settled conclusion. Under the Act, classification depends on the use case, not the technology; support automation and CV screening can raise different questions. The mapping can identify issues for counsel to assess."
 - **"We did this review with another vendor."** → "Then you're ahead. How did it go? If the format was useful, I can show you ours against the same checklist so you can compare depth, not just logos."
 
 ### 3. "How do we know your AI system isn't high-risk?" — Objection 2.1
@@ -137,13 +137,13 @@ The five objection lines prospects actually say on the phone (from the [EU AI Ac
 
 **Long version:**
 
-> "Great question, because the answer determines your obligations. Under Annex III of the EU AI Act, high-risk classification depends on the use case, not the technology itself. Our system is designed to be configurable, so classification depends on how you deploy it — there's no blanket designation. For example: customer-support automation likely falls outside the Annex III categories. CV screening or credit scoring is explicitly high-risk under Annex III. And if your use case is in a high-risk category, that's not a dead end — it means specific obligations, and the platform carries the compliance infrastructure for them: risk management, data governance, technical documentation, logging, and human oversight. Let's map your specific intended use to the Annex III categories together. I'll bring the classification framework, you bring the use-case details — in 20 minutes we'll know exactly where you stand."
+> "Great question, because the answer determines your obligations. Under Annex III of the EU AI Act, high-risk classification depends on the use case, not the technology itself. Our system is designed to be configurable, so classification depends on how you deploy it — there's no blanket designation. For example: customer-support automation may fall outside the Annex III categories; CV screening or credit scoring is expressly listed in Annex III. If your use case is high-risk, specific obligations may apply. Let's map your specific intended use to the Annex III categories together. I'll bring the classification framework, you bring the use-case details. We can use the discussion to identify questions for counsel, not a definitive classification."
 
 **Pushback branches:**
 
 - **"Our vendor says they're compliant, so we're covered."** → "Their posture is a good start — but classification follows your use case as deployer, so the question is whether your deployment stays inside what they've assessed. Want to test your intended use against the Annex III categories together?"
-- **"What if our use case gets reclassified later?"** → "The Commission can add to Annex III via delegated acts — fair concern. The high-risk infrastructure is built in, so a reclassification means extending your compliance program, not re-platforming. To be clear: your counsel owns the final determination — we make it cheaper to execute."
-- **"We'll just avoid AI in high-risk areas."** → "That's one way to de-risk. The mapping still tells you where the line is — most teams find some planned use cases sit outside it and can move now. Want to run it?"
+- **"What if our use case gets reclassified later?"** → "The Commission can add to Annex III via delegated acts — fair concern. The platform is designed to support compliance work, but reclassification may require changes to controls, documentation, or the compliance program. Your counsel owns the final determination; no reclassification outcome or cost is guaranteed."
+- **"We'll just avoid AI in high-risk areas."** → "That is one possible approach. The mapping can identify questions about where a planned use case sits; counsel makes the final classification. Want to run it?"
 
 ### 4. "We can't risk non-compliance penalties." — Objection 3.1
 
@@ -153,13 +153,13 @@ The five objection lines prospects actually say on the phone (from the [EU AI Ac
 
 **Long version:**
 
-> "Those numbers sound scary, and they're designed to — the EU wants compliance taken seriously. Context matters: the €35M or 7% tier is specifically for prohibited practices under Article 5 — social scoring, real-time biometric surveillance in public spaces. Non-compliance with high-risk obligations is up to €15M or 3%. Providing incorrect or misleading information to authorities is up to €7.5M or 1%. So if you're not deploying social scoring or real-time biometrics, you're not in the highest penalty tier. The real risk isn't the fine — it's being a late adopter in a market where competitors have already built compliant AI workflows. If you deploy with proper compliance infrastructure — documented controls, audit trails, oversight — you materially shrink your exposure. Nothing takes risk to zero, but this is how disciplined buyers reduce it. What's the cost of six months of inaction for your team?"
+> "Those numbers sound scary, and they are designed to — the EU wants compliance taken seriously. Context matters: the €35M or 7% tier is specifically for prohibited practices under Article 5 — social scoring, real-time biometric surveillance in public spaces. Non-compliance with high-risk obligations is up to €15M or 3%. Providing incorrect or misleading information to authorities is up to €7.5M or 1%. The relevant risk depends on the actual use case and facts. Appropriate controls, audit trails, and oversight can help document how you manage risk; no tool or script guarantees a particular enforcement outcome. What's the cost of inaction for your team?"
 
 **Pushback branches:**
 
-- **"Our legal team says any AI risk is unacceptable."** → "Zero risk isn't achievable for any technology — the realistic move is documented, reduced risk. That's what the infrastructure does: controls and audit trails that hold up in a regulator conversation. What would 'acceptable' need to look like on your side?"
-- **"We're not in scope anyway."** → "Possibly — worth confirming now rather than at audit time. The classification exercise takes 20 minutes and tells you definitively. Want to run it?"
-- **"We'd only be fined if something goes really wrong."** → "Right — and 'really wrong' usually means no documentation, no logs, no oversight when the regulator asks. Those are the three things the infrastructure gives you. Want to see the audit trail?"
+- **"Our legal team says any AI risk is unacceptable."** → "Zero risk isn't achievable for any technology — the realistic move is to document controls, residual risks, and oversight. The infrastructure can support that evidence, but it cannot guarantee a regulator outcome. What would 'acceptable' need to look like on your side?"
+- **"We're not in scope anyway."** → "Possibly — worth confirming now rather than at audit time. The classification exercise can structure the questions; counsel makes the final determination. Want to run it?"
+- **"We'd only be fined if something goes really wrong."** → "Right — a lack of documentation, logs, or accountable oversight can make a regulator inquiry harder. The infrastructure can support an audit trail where available; it does not remove the underlying obligation. Want to see the audit trail?"
 
 ### 5. "Our DPO needs to review this before we proceed." — Objection 1.2 (DPO angle)
 
@@ -169,11 +169,11 @@ The five objection lines prospects actually say on the phone (from the [EU AI Ac
 
 **Long version:**
 
-> "Your DPO should absolutely review it — that's the right process, and rushing it is how compliance risk gets created later. The question is what they receive. A blank page means a review that drags for weeks. A ready-made pack — the regulatory mapping showing which articles apply to your use case, the data-flow map your DPO can drop into a DPIA, and the human-oversight configuration showing how oversight stays possible and effective — shrinks the review to what's genuinely yours to decide. Nothing here replaces your DPO's judgment; it removes the blank-page work. Would a 30-minute session with your DPO next week work? I'll prepare the pack beforehand."
+> "Your DPO should absolutely review it — that's the right process. The question is what they receive. A structured pack — the regulatory mapping showing which articles may apply to your use case, the data-flow map your DPO can consider in a DPIA, and the human-oversight configuration — can reduce blank-page work. Review timing and final conclusions remain with your DPO and counsel. Would a 30-minute session with your DPO next week work? I'll prepare the pack beforehand."
 
 **Pushback branches:**
 
-- **"DPO review takes six to eight weeks, minimum."** → "That's typical when the reviewer starts from zero. With the mapping and data-flow pack ready, most reviews compress to two or three — the DPO evaluates instead of reconstructing. Want me to have the pack to them this week?"
+- **"DPO review takes six to eight weeks, minimum."** → "That timing is specific to their process. A mapping and data-flow pack may reduce reconstruction work, but no review duration is guaranteed. Want me to have the pack to them this week?"
 - **"The DPO will say no to any AI tool."** → "DPOs say no when they can't assess risk. Give them the use-case mapping and the oversight configuration, and the conversation changes from 'yes or no' to 'which configuration.' Worth finding out which one you're dealing with?"
 - **"We'll loop in the DPO after we shortlist."** → "Fair — but if AI Act posture is a decision criterion, learning their requirements now saves you a re-shortlist later. Two minutes: is there a DPO or compliance lead we should keep in the picture from the start?"
 
