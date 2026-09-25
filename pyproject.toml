@@ -26,6 +26,7 @@ dev = [
     "pytest-cov>=5.0,<7",
     "ruff>=0.4,<1",
     "mypy>=1.8,<2",
+    "types-PyYAML>=6.0,<7",
 ]
 security = [
     "bandit>=1.7,<2",

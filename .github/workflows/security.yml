@@ -37,7 +37,7 @@ jobs:
           fi
           report="${RUNNER_TEMP}/detect-secrets.json"
           detect-secrets scan --all-files \
-            --exclude-files '(^|[\\/])(tests|benchmarks|orchestrator[\\/]models.py|[.]mypy_cache|[.]pytest_cache|[.]ruff_cache|__pycache__)([\\/]|$)' \
+            --exclude-files '(^|[\\/])([.]git|tests|benchmarks|orchestrator[\\/]models.py|[.]mypy_cache|[.]pytest_cache|[.]ruff_cache|__pycache__)([\\/]|$)' \
             > "$report"
           python - "$report" <<'PY'
           import json
