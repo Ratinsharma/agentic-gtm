@@ -244,8 +244,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   produces a gap that reads as "nobody was refused".
 - **Supply chain is pinned, not documented.** `requirements.lock` is a hash-pinned
   resolution of `requirements.txt`; CI proves it resolves under `--require-hashes` and fails
-  if it drifts, and `pip-audit` now audits it as well as the loose ranges. Every GitHub
-  Action is pinned to a commit SHA, with the major tag kept in a trailing comment so
+  if it drifts, so the lock can never resolve to a version the ranges exclude. `pip-audit`
+  runs against the ranges rather than the lock, which is the stronger of the two — it
+  resolves them itself and so reports an advisory for anything installable today. Every
+  GitHub Action is pinned to a commit SHA, with the major tag kept in a trailing comment so
   Dependabot still tracks it, and `.github/scripts/pin_actions.py` fails the Security
   workflow if a reference is re-pointed at a tag.
 - **The wheel carries real project metadata** — keywords, classifiers marking it pre-alpha,

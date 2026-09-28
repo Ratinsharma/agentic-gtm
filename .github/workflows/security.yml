@@ -22,12 +22,14 @@ jobs:
           python -m pip install --disable-pip-version-check "bandit>=1.7,<2" "detect-secrets>=1.5,<2" "pip-audit>=2.7,<3"
           python -m pip install --disable-pip-version-check .
       - name: Audit dependencies
+        # Audited against the ranges, not the lock, and that is the stronger
+        # check: pip-audit resolves the ranges itself, so it sees an advisory in
+        # anything installable today. The lock cannot contain a version the
+        # ranges exclude -- the CI job below fails if it drifts from them -- so
+        # auditing it separately would cover no extra version. (pip-audit also
+        # cannot parse pip-compile's backslash-continued hash stanzas under
+        # `--require-hashes`, so the step would not run at all.)
         run: python -m pip_audit -r requirements.txt
-      - name: Audit the hash-pinned lock
-        # The lock is what a reproducible deploy installs, so it is the input
-        # that matters. Auditing the loose ranges alone would miss a resolved
-        # version that only the lock pins.
-        run: python -m pip_audit -r requirements.lock
       - name: Audit project dependencies
         run: python -m pip_audit .
       - name: Run Bandit

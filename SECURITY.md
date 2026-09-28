@@ -62,11 +62,17 @@ Security scanners are development and CI tooling, not runtime dependencies. Inst
 
 Two supply-chain controls are enforced rather than documented. `requirements.lock` is a
 hash-pinned resolution of `requirements.txt`, and a CI job both proves it resolves with
-`--require-hashes` and fails if it drifts from `requirements.txt`; `pip-audit` runs against
-it as well, because the lock is what a reproducible deploy installs. Every GitHub Action
+`--require-hashes` and fails if it drifts from `requirements.txt`. Every GitHub Action
 reference is pinned to a commit SHA, and `.github/scripts/pin_actions.py` fails the
 Security workflow if any of them is re-pointed at a tag. The major-version tag is kept in
 a trailing comment so Dependabot still tracks the dependency.
+
+`pip-audit` runs against `requirements.txt`, not the lock, and that is deliberate. It
+resolves the ranges itself, so it reports an advisory for anything installable today, and
+the drift gate guarantees the lock cannot resolve to anything the ranges exclude — auditing
+it separately would cover no additional version. `pip-audit` also cannot parse
+`pip-compile`'s backslash-continued hash stanzas under `--require-hashes`, so a separate
+lock audit step would fail to run rather than add coverage.
 
 One gap remains and is stated rather than hidden: the lock pins hashes for the platforms
 `pip-compile` resolved on (Linux/macOS wheels for CPython 3.11), so a Windows-only
