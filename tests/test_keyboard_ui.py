@@ -1208,6 +1208,39 @@ def test_the_secret_scan_allowlist_is_shape_scoped_not_file_scoped():
         shutil.rmtree(probe_dir, ignore_errors=True)
 
 
+def test_the_allowlist_script_holds_no_credential_shaped_literal():
+    """The script that defines the allowlist must not match the allowlist.
+
+    Its first version reproduced the env-var pattern verbatim in its own
+    docstring, and the scanner flagged the file that exists to explain the
+    scanner. A test now keeps that from recurring: the pattern is documented,
+    not demonstrated.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "secret_scan_postprocess",
+        REPO_ROOT / ".github" / "scripts" / "secret_scan_postprocess.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    # The behavioural guarantee: this file is not allowlisted, so a
+    # credential-shaped literal in it -- which is what the first version's
+    # docstring contained -- is reported rather than excused.
+    own = {
+        "results": {
+            ".github/scripts/secret_scan_postprocess.py": [
+                {"line_number": 10, "type": "Secret Keyword"}
+            ]
+        }
+    }
+    assert module.real_findings(own, REPO_ROOT) != []
+    assert not any(
+        name.endswith("secret_scan_postprocess.py")
+        for name in (module.ENV_NAME_FILE_SUFFIX, module.ACTION_PIN_FILE_SUFFIX)
+    ), "the allowlist script must not allowlist itself"
+
+
 def test_the_console_entry_point_is_declared():
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     scripts = pyproject.split("[project.scripts]", 1)[1].split("[tool.", 1)[0]

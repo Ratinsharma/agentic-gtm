@@ -6,9 +6,11 @@ be exercised by a test instead of only being discovered when CI goes red.
 The allowlist is deliberately shape-scoped rather than file-scoped. Two shapes
 are accepted:
 
-* **A provider env-var name** in `orchestrator/models.py` — a line like
-  ``"groq_api_key": "GROQ_API_KEY"`` names the variable to read, and holds no
-  credential material.
+* **A provider env-var reference** in `orchestrator/models.py` — a config entry
+  whose value is the *name* of an environment variable, so it holds no
+  credential material. The exact pattern lives in `ENV_NAME_REFERENCE` below;
+  it is deliberately not reproduced here, because a literal of that shape in
+  this file would itself be a candidate.
 * **An Action pin entry** in `.github/scripts/pin_actions.py` — an action name,
   a version tag, and a 40-character commit SHA. A commit SHA is exactly the
   shape the scanner flags, and it is not a secret.
