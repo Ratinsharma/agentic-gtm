@@ -54,45 +54,6 @@ jobs:
           detect-secrets scan --all-files \
             --exclude-files '(^|[\\/])([.]git|tests|benchmarks|[.]mypy_cache|[.]pytest_cache|[.]ruff_cache|__pycache__)([\\/]|$)' \
             > "$report"
-          python - "$report" <<'PY'
-          import json
-          import re
-          import sys
-
-          # orchestrator/models.py is scanned like every other source file. Its
-          # only hits are the *names* of provider environment variables
-          # (e.g. "api_key_env": "GROQ_API_KEY"), never credential material.
-          # Exactly that shape is allowlisted - a key-ish field whose value is an
-          # env-var name ending in _API_KEY - so a pasted credential on any other
-          # line still fails the gate. The suffix match also covers any setuptools
-          # build/ copy of the file.
-          ENV_NAME_REFERENCE = re.compile(
-              r'^\s*"[a-z_]*key[a-z_]*"\s*:\s*"[A-Z][A-Z0-9_]*_API_KEY",?\s*$'
-          )
-          ENV_NAME_FILE_SUFFIX = "orchestrator/models.py"
-
-          with open(sys.argv[1], encoding="utf-8-sig") as handle:
-              report = json.load(handle)
-          findings = report.get("results", {})
-
-          real = []
-          for filename, matches in findings.items():
-              normalized = filename.replace("\\", "/")
-              source = None
-              if normalized.endswith(ENV_NAME_FILE_SUFFIX):
-                  with open(filename, encoding="utf-8") as handle:
-                      source = handle.read().splitlines()
-              for match in matches:
-                  line_number = match.get("line_number")
-                  if source is not None and isinstance(line_number, int):
-                      line = source[line_number - 1]
-                      if ENV_NAME_REFERENCE.match(line):
-                          continue
-                  real.append((normalized, line_number, match.get("type")))
-
-          if real:
-              for filename, line_number, kind in real:
-                  print(f"secret candidate: {filename}:{line_number} ({kind})")
-              raise SystemExit(1)
-          print("detect-secrets completed with no candidates")
-          PY
+          # The filter lives in a script, not a heredoc, so a test can exercise it
+          # against a real report instead of the regression only appearing here.
+          python .github/scripts/secret_scan_postprocess.py "$report" .

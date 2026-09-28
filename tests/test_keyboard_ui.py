@@ -1144,7 +1144,71 @@ def test_the_hash_pinned_lock_covers_every_runtime_dependency():
     assert "pip-compile --generate-hashes" in lock
 
 
-def test_console_entry_point_is_declared():
+def test_the_secret_scan_allowlist_is_shape_scoped_not_file_scoped():
+    """A gate that accepts a whole file accepts a pasted key in that file.
+
+    Two shapes are sanctioned: a provider env-var *name* in models.py, and an
+    Action *commit SHA* in the pin table. Both are genuinely what they look
+    like, and both look exactly like credentials to a scanner. Everything else
+    in those files must still fail.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "secret_scan_postprocess",
+        REPO_ROOT / ".github" / "scripts" / "secret_scan_postprocess.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    pin_report = {
+        "results": {
+            ".github/scripts/pin_actions.py": [
+                {"line_number": 30, "type": "Hex High Entropy String"}
+            ]
+        }
+    }
+    assert module.real_findings(pin_report, REPO_ROOT) == [], (
+        "a real Action commit SHA in the pin table must be allowlisted"
+    )
+
+    # The env-var name shape is allowlisted; the same line with a real secret is not.
+    models = (REPO_ROOT / "orchestrator" / "models.py").read_text(encoding="utf-8").splitlines()
+    key_line = next(
+        index for index, line in enumerate(models) if "API_KEY" in line and "=" not in line
+    )
+    reference = {
+        "results": {
+            "orchestrator/models.py": [
+                {"line_number": key_line + 1, "type": "Secret Keyword"}
+            ]
+        }
+    }
+    assert module.real_findings(reference, REPO_ROOT) == []
+
+    probe_dir = REPO_ROOT / "orchestrator" / ".tmp_credential_probe"
+    probe_dir.mkdir(exist_ok=True)
+    try:
+        # Same file suffix, so the file-based lookup applies, but the line is a
+        # credential. The allowlist must not rescue it.
+        (probe_dir / "models.py").write_text(
+            '    "groq_api_key": "sk-live-NOTAREALKEY1234567890"\n', encoding="utf-8"
+        )
+        credential = {
+            "results": {
+                "orchestrator/.tmp_credential_probe/models.py": [
+                    {"line_number": 1, "type": "Secret Keyword"}
+                ]
+            }
+        }
+        assert module.real_findings(credential, REPO_ROOT), (
+            "a credential pasted into an allowlisted file must still fail the gate"
+        )
+    finally:
+        shutil.rmtree(probe_dir, ignore_errors=True)
+
+
+def test_the_console_entry_point_is_declared():
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     scripts = pyproject.split("[project.scripts]", 1)[1].split("[tool.", 1)[0]
     assert "agentic-gtm-copilot = \"orchestrator.web_app:main\"" in scripts
