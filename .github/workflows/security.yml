@@ -26,28 +26,64 @@ jobs:
       - name: Audit project dependencies
         run: python -m pip_audit .
       - name: Run Bandit
+        # Scope is every network- or money-facing path in the repo, not a hand-
+        # picked subset: a scanner that skips code is worse than no scanner,
+        # because it reads as coverage.
         run: >-
-          python -m bandit -q -r orchestrator/security integrations/sequencer.py
-          workflows/crm_sync.py workflows/deal_stage_automation.py
+          python -m bandit -q -r
+          orchestrator workflows integrations benchmarks
       - name: Run secret scan
         run: |
+          # A gate that reports success when its tool did not run is a false
+          # assurance. detect-secrets is pinned in pyproject, so an unavailable
+          # binary means a broken environment, which must fail loudly.
           if ! command -v detect-secrets >/dev/null 2>&1; then
-            echo "::warning::detect-secrets is unavailable; secret scan was not run"
-            exit 0
+            echo "::error::detect-secrets is required for this gate but is unavailable"
+            exit 1
           fi
           report="${RUNNER_TEMP}/detect-secrets.json"
           detect-secrets scan --all-files \
-            --exclude-files '(^|[\\/])([.]git|tests|benchmarks|orchestrator[\\/]models.py|[.]mypy_cache|[.]pytest_cache|[.]ruff_cache|__pycache__)([\\/]|$)' \
+            --exclude-files '(^|[\\/])([.]git|tests|benchmarks|[.]mypy_cache|[.]pytest_cache|[.]ruff_cache|__pycache__)([\\/]|$)' \
             > "$report"
           python - "$report" <<'PY'
           import json
+          import re
           import sys
 
-          with open(sys.argv[1], encoding="utf-8") as handle:
-              findings = json.load(handle).get("results", {})
-          if findings:
-              for filename, matches in findings.items():
-                  print(f"secret candidate: {filename} ({len(matches)} finding(s))")
+          # orchestrator/models.py is scanned like every other source file. Its
+          # only hits are the *names* of provider environment variables
+          # (e.g. "api_key_env": "GROQ_API_KEY"), never credential material.
+          # Exactly that shape is allowlisted - a key-ish field whose value is an
+          # env-var name ending in _API_KEY - so a pasted credential on any other
+          # line still fails the gate. The suffix match also covers any setuptools
+          # build/ copy of the file.
+          ENV_NAME_REFERENCE = re.compile(
+              r'^\s*"[a-z_]*key[a-z_]*"\s*:\s*"[A-Z][A-Z0-9_]*_API_KEY",?\s*$'
+          )
+          ENV_NAME_FILE_SUFFIX = "orchestrator/models.py"
+
+          with open(sys.argv[1], encoding="utf-8-sig") as handle:
+              report = json.load(handle)
+          findings = report.get("results", {})
+
+          real = []
+          for filename, matches in findings.items():
+              normalized = filename.replace("\\", "/")
+              source = None
+              if normalized.endswith(ENV_NAME_FILE_SUFFIX):
+                  with open(filename, encoding="utf-8") as handle:
+                      source = handle.read().splitlines()
+              for match in matches:
+                  line_number = match.get("line_number")
+                  if source is not None and isinstance(line_number, int):
+                      line = source[line_number - 1]
+                      if ENV_NAME_REFERENCE.match(line):
+                          continue
+                  real.append((normalized, line_number, match.get("type")))
+
+          if real:
+              for filename, line_number, kind in real:
+                  print(f"secret candidate: {filename}:{line_number} ({kind})")
               raise SystemExit(1)
           print("detect-secrets completed with no candidates")
           PY

@@ -1,3 +1,21 @@
+# Render blueprint for the private Objection Copilot.
+#
+# Every variable here has a documented counterpart in .env.example, and the two files
+# are expected to stay in sync: if the service reads a variable that is not declared in
+# both, that is a deployment bug. The reverse is fine -- .env.example also documents the
+# offline swarm and CRM variables, which this service does not use.
+#
+# This blueprint installs editable (`pip install -e .`), so the web/ assets and
+# orchestrator/evals/*.json are read from the checkout. A non-editable install also
+# works: both are declared as package data in pyproject.toml, and that is asserted by
+# tests/test_keyboard_ui.py.
+#
+# OBJECTION_COPILOT_ENABLED is pinned to "false" and must stay that way until the six
+# external evidence gates in docs/READINESS.md are closed. While it is false, /readyz
+# returns 503 and POST /v1/objections is refused with COPILOT_DISABLED. Do not enable it
+# to get past a health check.
+#
+# autoDeploy is false: this is a pilot surface, and deploying is a deliberate act.
 services:
   - type: web
     name: agentic-gtm-objection-copilot
@@ -6,16 +24,33 @@ services:
     region: frankfurt
     buildCommand: pip install -e .
     startCommand: agentic-gtm-copilot
+    # Liveness only, deliberately. /readyz is the real readiness gate, but it
+    # returns 503 while OBJECTION_COPILOT_ENABLED is false — which is the correct
+    # posture for this service — so using it as the platform probe would make
+    # every correctly-disabled deploy look failed and tempt someone into
+    # flipping the kill switch to satisfy a health check.
+    #
+    # OPERATOR STEP AFTER EVERY DEPLOY: Render's check cannot tell you whether
+    # auth is configured or the database is reachable. Run
+    #     curl -s https://<service>/readyz
+    # and read `checks`. `auth_configured`, `copilot_enabled` and
+    # `store_reachable` must all be true before anyone uses the service.
     healthCheckPath: /healthz
     autoDeploy: false
     envVars:
+      # Optional Postgres persistence for orchestrator/pilot_store.py. Remove this block
+      # to run in-memory; do not remove it and keep DATABASE_URL set, or startup fails
+      # with "DATABASE_URL requires asyncpg".
       - key: DATABASE_URL
         fromService:
           type: db
           name: agentic-gtm-pilot-db
           property: connectionString
+      # Generated once and kept in Render's secret store. Rotating it logs everyone out.
       - key: SESSION_SECRET
         generateValue: true
+      # sync: false means "set this yourself in the Render dashboard". Never put the
+      # access code or the allowlist in this file.
       - key: PILOT_ACCESS_CODE
         sync: false
       - key: PILOT_EMAILS
@@ -26,6 +61,26 @@ services:
         value: 0.0.0.0
       - key: PILOT_RETENTION_DAYS
         value: "30"
+      - key: PILOT_MAINTENANCE_INTERVAL_SECONDS
+        value: "21600"
+      - key: PILOT_LOGIN_CEILING_LIMIT
+        value: "50"
+      - key: PILOT_LOGIN_CEILING_WINDOW
+        value: "600"
+      - key: PILOT_WRITE_BUDGET_LIMIT
+        value: "120"
+      - key: PILOT_WRITE_BUDGET_WINDOW
+        value: "3600"
+      # Stated explicitly rather than inferred from RENDER, so the blueprint's
+      # HTTPS posture does not depend on undocumented platform behaviour.
+      - key: PILOT_SECURE_COOKIES
+        value: "true"
+      # Render terminates TLS at its own proxy, so every request arrives from the
+      # load balancer. Set this to Render's published proxy ranges, otherwise all
+      # pilot users share one login rate-limit bucket. sync: false because the
+      # correct CIDRs are a deployment fact, not a value this file can know.
+      - key: PILOT_TRUSTED_PROXY_CIDRS
+        sync: false
       - key: OBJECTION_COPILOT_ENABLED
         value: "false"
 

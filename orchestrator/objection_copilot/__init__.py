@@ -1,14 +1,53 @@
 """Objection Copilot product runtime."""
-from .cards import APPROVED_CARDS, ApprovedCard
-from .schemas import FeedbackRequest, ObjectionRequest, ObjectionResult
+from .cards import (
+    AI_ACT_TEXT_URL,
+    AI_ACT_URL,
+    APPROVED_CARDS,
+    AS_OF,
+    KNOWLEDGE_VERSION,
+    OMNIBUS_TEXT_URL,
+    OMNIBUS_URL,
+    ApprovedCard,
+    SourceLocator,
+)
+from .schemas import (
+    Channel,
+    ChannelOutput,
+    Clarification,
+    ClarificationCandidate,
+    Classification,
+    CopilotResponse,
+    FeedbackRequest,
+    ObjectionRequest,
+    ObjectionResult,
+    QualityCheck,
+    QualityResult,
+    SourceReference,
+)
 from .service import ObjectionCopilot, UnsupportedObjectionError
 
 __all__ = [
+    "AI_ACT_TEXT_URL",
+    "AI_ACT_URL",
     "APPROVED_CARDS",
+    "AS_OF",
     "ApprovedCard",
+    "Channel",
+    "ChannelOutput",
+    "Clarification",
+    "ClarificationCandidate",
+    "Classification",
+    "CopilotResponse",
     "FeedbackRequest",
+    "KNOWLEDGE_VERSION",
+    "OMNIBUS_TEXT_URL",
+    "OMNIBUS_URL",
     "ObjectionCopilot",
     "ObjectionRequest",
     "ObjectionResult",
+    "QualityCheck",
+    "QualityResult",
+    "SourceLocator",
+    "SourceReference",
     "UnsupportedObjectionError",
 ]

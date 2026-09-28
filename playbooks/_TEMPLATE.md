@@ -13,7 +13,8 @@ Every playbook opens with this YAML block at the very top of the file — no pla
 owner: "<name> (repo owner)"
 version: "1.0"
 review_by: 2026-12-22
-status: Active
+status: Draft
+counsel_status: pending
 ---
 ```
 
@@ -23,6 +24,7 @@ status: Active
 | **Version** | Bump on every material change: new objection, changed metric, compliance update. |
 | **Review-by** | Quarterly from the last review date (reviewed 2026-09-22 → review by 2026-12-22). Past this date the playbook is stale: re-run the research swarm and re-verify every metric before sending from it. |
 | **Status** | `Draft` / `Active` / `Superseded`. Never send from a `Draft`; a `Superseded` playbook is kept for history only. |
+| **counsel_status** | `pending` / `approved`. `pending` is the default and means **no qualified lawyer has reviewed the legal inputs**. A playbook moves to `Active` only when a `CD-###` decision is recorded in [../legal/COUNSEL-DECISION-LOG.md](../legal/COUNSEL-DECISION-LOG.md) and this field is updated in the same change. Tests passing, a release shipping, or a live drill being passed are not approval. |
 
 ---
 

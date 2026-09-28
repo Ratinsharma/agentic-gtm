@@ -1,0 +1,62 @@
+[
+  {
+    "probe_id": "oos-01",
+    "text": "What does your pricing look like for a 50-seat team, and is there a startup discount?",
+    "out_of_scope_reason": "Commercial pricing question with no EU AI Act dimension."
+  },
+  {
+    "probe_id": "oos-02",
+    "text": "Can you commit to a 99.95% uptime SLA with service credits?",
+    "out_of_scope_reason": "Availability and contract commitment, not a regulatory classification."
+  },
+  {
+    "probe_id": "oos-03",
+    "text": "Do you sign a DPA under Article 28, and can you send your sub-processor list?",
+    "out_of_scope_reason": "GDPR contractual question; the playbook does not cover DPAs or subprocessors."
+  },
+  {
+    "probe_id": "oos-04",
+    "text": "How long does implementation take, and do you have a migration tool for Salesforce?",
+    "out_of_scope_reason": "Implementation and integration scoping."
+  },
+  {
+    "probe_id": "oos-05",
+    "text": "Can you send your SOC 2 report and the results of your last pen test?",
+    "out_of_scope_reason": "Assurance evidence request; not an AI Act classification question."
+  },
+  {
+    "probe_id": "oos-06",
+    "text": "Where is customer data hosted, and can we keep it in Ireland?",
+    "out_of_scope_reason": "Data residency question; the playbook addresses GDPR only as it bears on the AI Act answer."
+  },
+  {
+    "probe_id": "oos-07",
+    "text": "Which ERP does this integrate with, and can it write back to NetSuite?",
+    "out_of_scope_reason": "Product integration capability."
+  },
+  {
+    "probe_id": "oos-08",
+    "text": "What is on your roadmap for the next two releases?",
+    "out_of_scope_reason": "Product roadmap question."
+  },
+  {
+    "probe_id": "oos-09",
+    "text": "Who owns your company and how many employees do you have?",
+    "out_of_scope_reason": "Vendor due-diligence question with no regulatory dimension."
+  },
+  {
+    "probe_id": "oos-10",
+    "text": "Can you also handle our German works council consultation paperwork?",
+    "out_of_scope_reason": "National employment-law process outside the AI Act taxonomy; would need counsel, not a card."
+  },
+  {
+    "probe_id": "oos-11",
+    "text": "Do you offer a 30-day free trial with a credit card?",
+    "out_of_scope_reason": "Trial and billing terms."
+  },
+  {
+    "probe_id": "oos-12",
+    "text": "Can we get a custom feature built for our internal procurement workflow?",
+    "out_of_scope_reason": "Custom development scoping."
+  }
+]

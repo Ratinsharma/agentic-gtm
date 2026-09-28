@@ -1,19 +1,26 @@
-"""Swarm output quality evaluator.
+"""Swarm output quality LINTER. Not an approval gate.
 
-Single source of truth for scoring GTM swarm output quality.
+Status: lint-only
+-----------------
+This module is a deterministic heuristic linter for GTM swarm output. It is
+**not** a release gate and must never be used to approve a release. The
+authoritative gates for the objection-copilot path live in
+``orchestrator.evals.gates`` and are driven by a real LLM judge over a
+deduplicated held-out split.
 
-The base scorer is a deterministic rubric (no LLM call required): five
-dimensions are each scored 1-5 from heuristic signals — expected GTM section
-coverage, markdown structure (headers / tables / lists), specificity markers
-(numbers, citations, URLs), actionability cues (imperative verbs, step
-markers, CTAs), and compliance red flags (unverifiable absolute claims,
-harmful content). Output length is used only as a tie-breaker near verdict
-boundaries, never as a primary signal.
+Judge failure is fail-closed
+----------------------------
+If a judge is supplied and it raises, returns a non-mapping, or returns values
+outside the scorer contract, :class:`SwarmJudgeError` is raised. There is no
+fallback to the heuristic rubric and no silent partial adoption. A quality
+number produced by a judge that failed is not a quality number.
 
-An optional judge callable (e.g. a future LLM-based judge) may be supplied at
-construction or per-call: per-dimension scores it returns override the
-heuristic rubric, clamped to 1-5. If the judge raises or returns an unusable
-value, the heuristic scores are kept.
+Length tie-break
+----------------
+The length tie-break is retained only as
+:class:`LegacyLengthTieBreakLinter`, a clearly separated legacy component, and
+it is deliberately *not* consulted by any gate. See that class for why it is
+suspicious as a quality signal.
 """
 import json
 import re
@@ -23,12 +30,65 @@ from typing import Callable, Union
 
 Judge = Callable[[str], dict[str, float]]
 
+#: Machine-readable marker so a stored score record states what produced it.
+EVALUATOR_ROLE = "lint"
+EVALUATOR_AUTHORITATIVE = False
+LINT_ONLY_NOTICE = (
+    "swarm_evaluator.SwarmEvaluator is a deterministic LINT heuristic. Its "
+    "verdict is not a release approval. Use orchestrator.evals.gates."
+)
+
+
+class SwarmJudgeError(RuntimeError):
+    """Raised when a supplied judge fails its contract. Fails closed.
+
+    The evaluator never substitutes heuristic scores for a failed judge.
+    """
+
+
+class LegacyLengthTieBreakLinter:
+    """Legacy length nudge, isolated and excluded from all gates.
+
+    This exists only so historical benchmark numbers remain comparable with
+    older runs. It is a poor quality signal: it rewards verbosity and penalises
+    brevity, so it can flip a verdict on prose volume rather than content.
+
+    It is intentionally a separate object so that the set of code paths which
+    can influence a verdict is auditable at a glance, and so it can be deleted
+    in one place. No function in :mod:`orchestrator.evals.gates` imports it.
+    """
+
+    TIE_BREAK_WINDOW = 0.25
+    SHORT_CHARS = 300
+    MEDIUM_CHARS = 1000
+    LONG_CHARS = 5000
+
+    def adjustment(self, text: str) -> float:
+        length = len(text.strip())
+        if length < self.SHORT_CHARS:
+            return -0.25
+        if length < self.MEDIUM_CHARS:
+            return -0.10
+        if length > self.LONG_CHARS:
+            return 0.10
+        return 0.0
+
+    def apply(
+        self, text: str, average: float, boundaries: tuple[float, ...]
+    ) -> float:
+        adjustment = self.adjustment(text)
+        if adjustment == 0.0:
+            return average
+        if any(abs(average - boundary) <= self.TIE_BREAK_WINDOW for boundary in boundaries):
+            return max(1.0, min(5.0, average + adjustment))
+        return average
+
 
 class SwarmEvaluator:
-    """Evaluate swarm GTM output quality on 5 dimensions (1-5 each).
+    """Deterministic LINT for swarm GTM output quality (5 dimensions, 1-5).
 
-    Verdict bands: APPROVED (average >= 4.0), RETURN (3.0 <= average < 4.0),
-    REJECT (average < 3.0).
+    Verdict bands (advisory, lint-only): APPROVED (average >= 4.0),
+    RETURN (3.0 <= average < 4.0), REJECT (average < 3.0).
     """
 
     DIMENSIONS = [
@@ -41,7 +101,7 @@ class SwarmEvaluator:
 
     APPROVED_THRESHOLD = 4.0
     RETURN_THRESHOLD = 3.0
-    TIE_BREAK_WINDOW = 0.25
+    TIE_BREAK_WINDOW = LegacyLengthTieBreakLinter.TIE_BREAK_WINDOW
 
     _GTM_SECTIONS = [
         "sales playbook",
@@ -98,9 +158,16 @@ class SwarmEvaluator:
         "illegal",
     ]
 
-    def __init__(self, output_dir: str | None = None, judge: Judge | None = None):
+    def __init__(
+        self,
+        output_dir: str | None = None,
+        judge: Judge | None = None,
+        legacy_length_tie_break: bool = True,
+    ):
         self.output_dir = Path(output_dir) if output_dir is not None else None
         self.judge = judge
+        self.legacy_length_tie_break = legacy_length_tie_break
+        self._length_tie_breaker = LegacyLengthTieBreakLinter()
         self.scores: list[dict] = []
 
     def evaluate(
@@ -109,20 +176,23 @@ class SwarmEvaluator:
         gtm_output: Union[str, dict],
         judge: Judge | None = None,
     ) -> dict:
-        """Score a single swarm run.
+        """Score a single swarm run (advisory lint verdict).
 
         ``gtm_output`` may be the raw GTM text or the translator result dict
         (its ``findings`` text is used when present). ``judge`` overrides the
-        constructor judge for this call.
+        constructor judge for this call. If a judge is supplied it must
+        succeed: any contract failure raises :class:`SwarmJudgeError`.
         """
         text = self._extract_text(gtm_output)
         scores = self._score_dimensions(text)
-        judge_used = self._apply_judge(
-            text, scores, judge if judge is not None else self.judge
-        )
+        active_judge = judge if judge is not None else self.judge
+        judge_used = self._apply_judge(text, scores, active_judge)
 
         average = sum(scores.values()) / len(scores)
-        average = self._apply_length_tie_break(text, average)
+        if self.legacy_length_tie_break:
+            average = self._length_tie_breaker.apply(
+                text, average, (self.RETURN_THRESHOLD, self.APPROVED_THRESHOLD)
+            )
         average = round(min(5.0, max(1.0, average)), 2)
 
         result = {
@@ -132,12 +202,21 @@ class SwarmEvaluator:
             "average": average,
             "verdict": self._verdict_for(average),
             "judge_used": judge_used,
+            "evaluator_role": EVALUATOR_ROLE,
+            "authoritative": EVALUATOR_AUTHORITATIVE,
+            "legacy_length_tie_break": self.legacy_length_tie_break,
+            "notice": LINT_ONLY_NOTICE,
         }
         self.scores.append(result)
         return result
 
     def get_summary(self) -> dict:
-        """Get summary statistics across evaluated runs."""
+        """Get summary statistics across evaluated runs (lint-only).
+
+        The empty shape is kept as ``{"runs": 0}`` for backwards compatibility;
+        the lint-only labelling is carried on every non-empty summary and on
+        every individual result.
+        """
         if not self.scores:
             return {"runs": 0}
 
@@ -149,8 +228,12 @@ class SwarmEvaluator:
             "runs": len(self.scores),
             "avg_score": sum(averages) / len(averages),
             "approval_rate": approval_rate,
+            "lint_approval_rate": approval_rate,
             "best_run": max(self.scores, key=lambda x: x["average"]),
             "worst_run": min(self.scores, key=lambda x: x["average"]),
+            "evaluator_role": EVALUATOR_ROLE,
+            "authoritative": EVALUATOR_AUTHORITATIVE,
+            "notice": LINT_ONLY_NOTICE,
         }
 
     def _verdict_for(self, average: float) -> str:
@@ -269,31 +352,37 @@ class SwarmEvaluator:
     def _apply_judge(
         self, text: str, scores: dict[str, float], judge: Judge | None
     ) -> bool:
+        """Overlay judge scores. Fails closed: no fallback, no partial adoption.
+
+        A judge that raises, returns a non-mapping, returns a non-numeric
+        score, or returns nothing at all for a dimension is a contract
+        violation. Silently keeping the heuristic score would let a broken
+        judge masquerade as a working one, so each case raises.
+        """
         if not callable(judge):
             return False
         try:
             judge_scores = judge(text)
-        except Exception:
-            return False
+        except Exception as error:  # noqa: BLE001 - deliberately fail closed
+            raise SwarmJudgeError(
+                f"judge raised {type(error).__name__}: {error}; refusing to fall "
+                "back to heuristic scores"
+            ) from error
         if not isinstance(judge_scores, dict):
-            return False
+            raise SwarmJudgeError(
+                f"judge returned {type(judge_scores).__name__}, expected a mapping "
+                f"of {self.DIMENSIONS} to 1-5 scores"
+            )
         for dim, value in judge_scores.items():
-            if dim in scores and isinstance(value, (int, float)):
-                scores[dim] = min(5.0, max(1.0, float(value)))
+            if dim not in scores:
+                raise SwarmJudgeError(
+                    f"judge returned an unknown dimension {dim!r}; "
+                    f"expected one of {self.DIMENSIONS}"
+                )
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise SwarmJudgeError(
+                    f"judge returned a non-numeric score for {dim!r}: {value!r}"
+                )
+        for dim, value in judge_scores.items():
+            scores[dim] = min(5.0, max(1.0, float(value)))
         return True
-
-    def _apply_length_tie_break(self, text: str, average: float) -> float:
-        """Nudge the average only when it sits within 0.25 of a boundary."""
-        length = len(text.strip())
-        if length < 300:
-            adjustment = -0.25
-        elif length < 1000:
-            adjustment = -0.10
-        elif length > 5000:
-            adjustment = 0.10
-        else:
-            return average
-        for boundary in (self.RETURN_THRESHOLD, self.APPROVED_THRESHOLD):
-            if abs(average - boundary) <= self.TIE_BREAK_WINDOW:
-                return max(1.0, min(5.0, average + adjustment))
-        return average

@@ -52,9 +52,15 @@ Production operators must rotate every API token, password, private key, and con
 
 Operational logs may include record counts, stable non-secret identifiers, event names, and sanitized status/error types. They must not include request or response bodies, authorization headers, prompts, email addresses, deal/objection bodies, or provider error bodies. CSV exports must treat all cells as untrusted and apply the formula-injection control in `orchestrator/security/csv_safe.py` before writing.
 
+Every log line is UTC-timestamped, because "which account hit `login_locked` last Tuesday?" is the first question of any incident review and an untimestamped log cannot answer it. Deployment operators must retain application logs for at least **90 days**, and should alert on `readiness_failed` and on any sustained volume of `login_locked` or `rate_limited` events. Because the log format is fixed and contains no free-form field, a log aggregator can ingest it without a parser.
+
+Data-subject requests are served by the application itself: `GET /v1/account/export` returns everything held about the signed-in user, and `DELETE /v1/account` erases their runs, feedback and any open idempotency claim, then closes the session. Both are self-scoped — there is no request parameter naming a tenant — and both write an audit event. The operator fallback for a request from someone who cannot sign in is `await PilotStore(...).delete_user(email)`.
+
 ## Security Tooling Policy
 
-Security scanners are development and CI tooling, not runtime dependencies. Install the bounded tool versions with `python -m pip install -e ".[security]"`; Python 3.10+ remains the minimum runtime. The pre-commit configuration and `.github/workflows/security.yml` define dependency audit, Bandit, and secret-scan policy. A report may only state that a scan passed when that scan actually ran; if a tool is unavailable, report it as not run rather than passed.
+Security scanners are development and CI tooling, not runtime dependencies. Install the bounded tool versions with `python -m pip install -e ".[security]"`; Python 3.10+ remains the minimum runtime. The pre-commit configuration and `.github/workflows/security.yml` define dependency audit, Bandit, and secret-scan policy. A report may only state that a scan passed when that scan actually ran; if a tool is unavailable, report it as not run rather than passed. Accordingly the CI gates fail loudly when a required scanner is missing rather than skipping with a warning.
+
+Two supply-chain gaps are known and accepted rather than hidden: `requirements.txt` uses version ranges rather than a hash-pinned lockfile, and GitHub Actions are referenced by tag rather than by commit SHA. Both are listed in `docs/READINESS.md` as open items for the first external release, because pinning them properly is a deliberate maintenance commitment rather than a one-line change.
 
 ## Honest Limitations
 

@@ -1,7 +1,7 @@
 """Unit tests for orchestrator.benchmarks.swarm_evaluator (rubric-based scorer)."""
 import pytest
 
-from orchestrator.benchmarks.swarm_evaluator import SwarmEvaluator
+from orchestrator.benchmarks.swarm_evaluator import SwarmEvaluator, SwarmJudgeError
 
 
 def _rich_output(target_chars: int = 5000) -> str:
@@ -141,25 +141,19 @@ def test_judge_scores_are_clamped():
     assert result["scores"]["structure"] == 1.0
 
 
-def test_judge_failure_falls_back_to_heuristic():
+def test_judge_failure_fails_closed():
     def boom(text: str) -> dict:
         raise RuntimeError("judge down")
 
     judged = SwarmEvaluator(judge=boom)
-    fallback = SwarmEvaluator()
-    expected = fallback.evaluate("run-1", _rich_output())
-    result = judged.evaluate("run-1", _rich_output())
-    assert result["judge_used"] is False
-    assert result["scores"] == expected["scores"]
-    assert result["average"] == expected["average"]
-    assert result["verdict"] == expected["verdict"]
+    with pytest.raises(SwarmJudgeError):
+        judged.evaluate("run-1", _rich_output())
 
 
-def test_judge_returning_non_dict_is_ignored():
+def test_judge_returning_non_dict_fails_closed():
     evaluator = SwarmEvaluator(judge=lambda text: "not a dict")
-    result = evaluator.evaluate("run-1", "tiny")
-    assert result["judge_used"] is False
-    assert result["verdict"] == "REJECT"
+    with pytest.raises(SwarmJudgeError):
+        evaluator.evaluate("run-1", "tiny")
 
 
 def test_verdict_thresholds_exact_boundaries():

@@ -1,10 +1,18 @@
-# Runtime dependencies for the multi-agent research swarm.
+# Runtime dependencies for the Objection Copilot and the offline research swarm.
+# This file is kept byte-for-byte equivalent to `[project.dependencies]` in
+# pyproject.toml; pyproject is canonical. Keep the two in sync.
+#
 # Security scanners are intentionally not runtime dependencies; install them with
 # `python -m pip install -e ".[security]"` and run them through pre-commit or CI.
-# Dev tooling lives in requirements-dev.txt; canonical metadata in pyproject.toml.
+# Dev tooling lives in requirements-dev.txt.
 httpx>=0.27,<1
+pydantic>=2,<3
 PyYAML>=6.0,<7
 python-dotenv>=1.0,<2
 aiohttp>=3.9,<4
+# Optional Postgres persistence for the pilot (orchestrator/pilot_store.py). The app
+# falls back to in-memory storage when DATABASE_URL is unset, so local development can
+# omit it -- but it must be present for a non-editable install to match pyproject.
 asyncpg>=0.29,<1
+# Defused XML parsing for the research-swarm tool path.
 defusedxml>=0.7,<1

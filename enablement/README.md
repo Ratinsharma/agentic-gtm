@@ -14,7 +14,9 @@ How to onboard sales roles onto the playbooks in this repo. This package is the 
 | [ramp/30-60-90.md](ramp/30-60-90.md) | Per-stage competencies mapped to repo assets | All |
 | [certification/quiz.md](certification/quiz.md) | 5-question comprehension quiz per role, with answer key | All |
 | [certification/sign-off.md](certification/sign-off.md) | Manager sign-off checklist | Managers |
-| `enablement/PASTE-ANYWHERE.md` | Paste-anywhere asset pack (being added separately) | All |
+| [certification/live-drill-rubric.md](certification/live-drill-rubric.md) | Per-card pass/fail rubric for live objection drills. The single most load-bearing document here: it is what stops an AE quoting a retracted date or an unconfirmed citation. | AE, managers |
+| [certification/pilot-analysis-plan.md](certification/pilot-analysis-plan.md) | What to measure during the pilot, and what each number does and does not prove | AE, managers |
+| [PASTE-ANYWHERE.md](PASTE-ANYWHERE.md) | Paste-anywhere asset pack | All |
 
 ## Role-Based Navigation
 
@@ -31,10 +33,10 @@ Start with the row for your role. Every path below assumes you are reading from 
 
 | Playbook | Status | As-of |
 |----------|--------|-------|
-| [EU AI Act Objection Playbook](../playbooks/eu-ai-act-objection-playbook/README.md) — 15 objections across 10 categories × MEDDPICC | Flagship | EUR-Lex 32024/1689 as amended by 32026R1744 (2026-09-22) |
-| [Ireland AE Outbound Sequence](../playbooks/ireland-ae-outbound-sequence.md) — 30-day multi-channel outreach | Active | Proposed GDPR Art 6(1)(f) LIA, Art 14 notice, Irish S.I. 336/2011 Reg 13 channel gate |
-| [The 25-Dial Call Block](../playbooks/call-block.md) | Active | Call block for the two above |
-| [Outbound Import Guide](../playbooks/outbound-import.md) | Active | CSV/JSON handoff only — no live API integration exists in this repo yet |
+| [EU AI Act Objection Playbook](../playbooks/eu-ai-act-objection-playbook/README.md) — 15 objections across 10 categories, mapped to MEDDPICC | Flagship | EUR-Lex 32024/1689 as amended by 32026R1744; article numbers and dates in `legal/ai-act-excerpts.json` are transcribed and **not yet confirmed by counsel** (CD-010–CD-017) |
+| [Ireland AE Outbound Sequence](../playbooks/ireland-ae-outbound-sequence.md) — 30-day multi-channel outreach | Draft — counsel-gated (CD-013) | Proposed GDPR Art 6(1)(f) LIA, Art 14 notice, Irish S.I. 336/2011 Reg 13 channel gate |
+| [The 25-Dial Call Block](../playbooks/call-block.md) | Draft — counsel-gated (CD-013) | Call block for the two above |
+| [Outbound Import Guide](../playbooks/outbound-import.md) | Draft — counsel-gated (CD-013) | CSV/JSON handoff only — no live API integration exists in this repo yet |
 
 ## Supporting Code (read-only context for enablement)
 
@@ -46,5 +48,5 @@ Start with the row for your role. Every path below assumes you are reading from 
 ## Maintenance
 
 - The objection playbook's regulation as-of date is checked by the research swarm; re-run quizzes after any playbook update that changes dates or article mappings.
-- Privacy contact for all outbound covered by these playbooks: ratinsharma99@gmail.com (also listed in the [repo README](../README.md)).
+- Privacy contact for all outbound covered by these playbooks: ratinsharma99@gmail.com. This is a personal address and is **not** listed in the repo README; an enterprise prospect's DPO will treat a personal address as a procurement blocker, which is one of the reasons Gate 3 in [docs/READINESS.md](../docs/READINESS.md) is still open. Replace it with a role address on a corporate domain before any external pilot.
 - All playbooks are sales enablement, not legal advice. That disclaimer carries through every role view and quiz answer here.

@@ -46,6 +46,7 @@ from orchestrator.agents import (
 )
 from orchestrator.benchmarks.swarm_evaluator import SwarmEvaluator
 from orchestrator.models import MissingAPIKeyError, ModelRouter
+from orchestrator.security.csv_safe import sanitize_csv_row
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -127,7 +128,9 @@ def write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, Any]]) -> 
         writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
         for row in rows:
-            writer.writerow({key: "" if value is None else value for key, value in row.items()})
+            writer.writerow(
+                sanitize_csv_row({key: "" if value is None else value for key, value in row.items()})
+            )
 
 
 async def _gather_wave(

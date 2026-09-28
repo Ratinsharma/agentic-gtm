@@ -1,6 +1,7 @@
 # Agentic GTM Market Landscape Report
 
 > **Type:** Strategy research output (generated) — not peer-reviewed. Verify claims against primary sources.
+> **Legal status:** no legal conclusion and no compliance claim is recorded here. Approximate star counts, engagement figures, and the positioning table are unverified observations and the author's view respectively — they are not adoption, revenue, or outcome evidence.
 > **Research conducted:** July 10, 2026
 > **Method:** Multi-agent research swarm (Hermes Agent delegation) + manual verification
 > **Purpose:** Map the existing landscape to identify gaps and guide resource development

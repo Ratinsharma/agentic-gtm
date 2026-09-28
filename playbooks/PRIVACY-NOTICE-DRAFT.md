@@ -24,7 +24,7 @@ Do not enter customer names, email addresses, phone numbers, credentials, specia
 
 ## Legal basis, notices, and processors
 
-The final notice must state the legal basis for account administration, objection processing, security, feedback, and any optional analytics. It must identify Render and any model provider used by the pilot, document international transfers, and describe processor and subprocessor obligations.
+The final notice must state the legal basis for account administration, objection processing, security, feedback, and any optional analytics. It must identify each processor and subprocessor actually used by the pilot, document international transfers, and describe processor and subprocessor obligations. The processor list is **not final**: `render.yaml` names Render as the hosting platform, but `legal/PROCESSOR-TRANSFER-REGISTER.md` records the hosting vendor and transfer mechanism as unconfirmed and no vendor has been engaged. This draft therefore names no vendor as confirmed, and the names may only be added once the corresponding register row is `confirmed` and `CD-007` is decided.
 
 ## Retention and deletion
 

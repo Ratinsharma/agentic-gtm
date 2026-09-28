@@ -1,2 +1,9 @@
 # Default: repo owner reviews everything
-* @Ratz0007
+# Matches the remote in .git/config and the badge URLs in README.md. If the
+# account is renamed, update all three together: a CODEOWNERS entry for a
+# handle that no longer exists means required review never triggers, and a
+# badge pointing at a renamed account 404s — which a reader reads as "passing".
+# CODEOWNERS alone enforces only the *first* required reviewer. The second
+# approval CONTRIBUTING.md asks for on playbook changes must be configured in
+# the branch protection settings.
+* @Ratinsharma

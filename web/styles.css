@@ -39,8 +39,17 @@ button:hover { background: #075a56; }
 button.secondary { background: #e9eef3; color: var(--ink); }
 button.copy-button { margin-top: -0.2rem; padding: 0.45rem 0.65rem; font-size: 0.78rem; }
 .shortcut { float: right; color: #c9f1ed; font-size: 0.72rem; font-weight: 500; }
+.shortcut-key { float: right; font-size: 0.7rem; font-weight: 500; color: var(--muted); }
 .shortcut-help { color: var(--muted); font-size: 0.8rem; margin-top: 0.8rem; }
+.shortcut-help kbd { margin: 0 0.1rem; }
+.field-hint { color: var(--muted); font-size: 0.8rem; margin: 0.35rem 0 0; }
 .status { min-height: 1.4em; color: var(--warning); font-size: 0.9rem; }
+.status.is-error { color: #a33b2e; }
+.quality-banner { border-left: 3px solid var(--accent); background: #f1f5f8; border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.85rem; }
+.quality-banner.is-warning { border-left-color: #b45309; background: #fdf6ec; }
+.candidate-list { display: grid; gap: 0.45rem; margin-top: 0.9rem; }
+.candidate { background: #e9eef3; color: var(--ink); text-align: left; font-weight: 600; }
+.candidate:hover { background: #dbe3ec; }
 .empty-state { border: 1px dashed #b8c4d0; border-radius: 12px; color: var(--muted); padding: 2rem; margin-top: 1rem; }
 .result-header, .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .pill { display: inline-block; border-radius: 999px; background: var(--accent-soft); color: #075a56; padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 800; }
@@ -48,7 +57,9 @@ button.copy-button { margin-top: -0.2rem; padding: 0.45rem 0.65rem; font-size: 0
 details { border-top: 1px solid var(--line); margin-top: 1.1rem; padding-top: 0.8rem; }
 summary { cursor: pointer; font-weight: 800; }
 .source { border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem; margin-top: 0.7rem; font-size: 0.9rem; }
-.source a { color: var(--accent); }
+.source a { color: var(--accent); font-weight: 700; }
+.source-title { font-weight: 700; margin: 0 0 0.25rem; }
+.source-detail, .source-note { color: var(--muted); font-size: 0.8rem; margin: 0.3rem 0 0; }
 .legal-notice { color: var(--warning); font-size: 0.85rem; }
 .review-checklist { background: #f1f5f8; border-radius: 12px; padding: 1rem; margin-top: 1.2rem; }
 .review-checklist label { font-weight: 500; margin: 0.45rem 0; }

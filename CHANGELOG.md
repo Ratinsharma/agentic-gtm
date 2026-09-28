@@ -7,19 +7,240 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-> Release entry dated **2026-09-23**. Version number to be assigned at release
+> Release entry dated **2026-09-27**. Version number to be assigned at release
 > (packaging metadata currently declares `0.1.0` in `pyproject.toml`).
+> The test count below is measured, not estimated; CI is the source of truth.
 
 ### Added
+
+- **Objection Copilot — rewritten approved cards.** All 15 cards now carry a genuinely
+  usable payload instead of the taxonomy's claim list: a **spoken script of 25–40 words
+  making at most two claims**, a **written follow-up of 90–220 words**, one discovery
+  question, and one concrete next step. Word counts are enforced at runtime
+  (`SPOKEN_MIN_WORDS`/`SPOKEN_MAX_WORDS`, `WRITTEN_MIN_WORDS`/`WRITTEN_MAX_WORDS`,
+  `MAX_CLAIMS`) and measured in tests. No card promises a compliance outcome, carries an
+  inline URL, or omits the counsel boundary.
+- **Real pinpoint source locators.** Every card now cites two instruments with
+  article/annex/paragraph locators, a stable ELI permalink, an as-of date, and a
+  per-source `verified` / `unverified` state. Regulation (EU) 2024/1689 at
+  `https://eur-lex.europa.eu/eli/reg/2024/1689/oj` and Regulation (EU) 2026/1744
+  ("Digital Omnibus on AI", OJ L, 2026/1744, 24.7.2026) at
+  `https://eur-lex.europa.eu/eli/reg/2026/1744/oj`. The amending act is now named
+  explicitly on every card; the nine amendment pinpoints that could not be confirmed
+  against the consolidated post-amendment text are marked `unverified` and carry the
+  note "counsel must confirm it before the card is used externally". They are surfaced
+  in the API response, in the UI, and in `quality.advisory_reasons`.
+- **Context-aware deterministic selection.** The route now uses the context the UI
+  already collects — `role`, `persona`, `offering`, `desired_next_step` — as four weighted
+  evidence channels (text 3, persona 2, context 2, role 1) alongside objection-text
+  keywords, with word-boundary keyword matching. Cards are ranked by `(-total,
+  objection_id)` so equal scores never resolve to insertion order. Still no LLM anywhere
+  on this path.
+- **Deterministic class override.** `ObjectionInput.class_override` pins a card by its
+  exact stable id. An unknown id is rejected with the list of known ids rather than
+  matched approximately. Reported as `match_method: "override"`.
+- **Clarify instead of guess.** Ties and weak matches now return a
+  `needs_human_review` result with a `Clarification` block (`weak_match` or
+  `ambiguous_match`), a question, and a ranked candidate list. Such a result carries
+  **no card text and no sources**, `classification.objection_id` is empty, and
+  `quality.publishable_for_review` is `false`. Thresholds are exported as
+  `MIN_STRONG_SCORE = 4` and `AMBIGUITY_MARGIN = 2`. Zero evidence still raises, which the
+  HTTP layer turns into 422.
+- **Channel-selected output.** `ObjectionInput.channel` now drives the result, not just a
+  label: `spoken` makes the spoken script primary, `written` makes the written follow-up
+  primary, `both` makes the written follow-up primary and keeps the spoken script as the
+  secondary. `CopilotResponse.primary` is a `ChannelOutput` with an explicit label.
+- **Measured `QualityResult`.** `publishable_for_review`, `blocking_reasons`, and
+  `measured` are now derived from 15 checks that run against the real card content —
+  spoken and written length, claim budget and shape, question and next-step form, inline
+  citations, control characters, keyword coverage, pinpoint presence, official source
+  hosts, amendment reference, non-synthesised reference ids, verification state, and
+  channel/primary agreement. `advisory_reasons` surfaces `counsel_approval_pending`,
+  `unverified_amendment_pinpoint`, and `score_is_uncalibrated`. `QualityResult` is no
+  longer a hardcoded `publishable_for_review=True`.
+- **Keyboard-complete pilot UI.** Implemented the advertised **Ctrl+Enter** submit, a
+  **Category override** select populated from `GET /v1/catalog`, real **response channel
+  behaviour**, **source pinpoint display** (instrument, locator, reference id, as-of
+  date, counsel status, verification state and note), and a real **no-results state** that
+  hides the result, shows the server's message, renders every approved category as a
+  focusable `<button>`, and re-runs with the override when one is chosen. Added five
+  advertised shortcuts (`o`, `n`, `c`, `k`, `r`) that are inert while typing in a field.
+  Rendering remains `textContent`-only: no `innerHTML`, `outerHTML`,
+  `insertAdjacentHTML`, `document.write`, or markup in template literals, and no inline
+  script or inline event handler in the page.
+- **`tests/test_objection_content.py`** — 274 content-contract tests over the 15 cards:
+  length budgets, claim shape, prose form, question/next-step form, no invented
+  citations, no compliance guarantees, counsel boundary language, source pinpoints, ELI
+  URLs, verification labelling, and keyword hygiene.
+- **`tests/test_keyboard_ui.py`** — 47 tests over the UI in three layers: static
+  structure of `web/index.html` (no inline script or handlers, local assets only, shortcut
+  list integrity), static rendering rules for `web/app.js`, and behaviour driven through
+  Node against a DOM shim that records any attempt to touch an HTML sink. Asserts all nine
+  advertised shortcuts, that they yield to typing, the channel behaviour, the override
+  request shape, the clarify and no-results states, the source pinpoint rendering, the
+  CSRF and idempotency headers, and the packaging declarations.
+- **Packaging: a non-editable install now works.** `web/` is declared a package
+  (`web/__init__.py`) and `index.html`, `app.js`, `styles.css` are declared
+  `[tool.setuptools.package-data]`, because `orchestrator/web_app.py` resolves its asset
+  root as `<site-packages>/web`. `orchestrator/evals/*.json` is now shipped as package
+  data too — `taxonomy.py` and `adversarial.py` read those files at **import time**, so a
+  wheel without them could not `import orchestrator` at all. `integrations` was missing
+  from the wheel and is now included. Verified by building a wheel and importing it from
+  a clean target directory. Console entry point `agentic-gtm-copilot` is unchanged and
+  still what `render.yaml` starts.
+- **Dependency sync.** `requirements.txt` now matches `[project.dependencies]` in
+  `pyproject.toml` exactly (it was missing `pydantic`). `asyncpg` and `defusedxml` are
+  present in both and are asserted to stay in sync by a test.
+- **`docs/ARCHITECTURE.md`** — request flow, the selection contract, why the match score
+  is not a probability, the full quality-check table, card and source model, the pilot
+  surface, front-end rules, and packaging.
+- **`docs/TROUBLESHOOTING.md`** — the counsel gate, auth setup, runtime failures,
+  product behaviour including the two distinct "no draft" states, the keyboard table, and
+  the development checks.
+- **`docs/READINESS.md`** — the 10/10 rubric (currently **9/10**, with criterion 8 partial
+  by construction) and the six **external evidence gates**, all of which are open. Records
+  the known engineering debt.
+
+### Changed
+
+- `Classification.confidence` is **gone**. It is replaced by `match_score` plus
+  `score_is_calibrated: false`, a `score_basis` that spells out the raw weighted
+  evidence, and an `unverified pinpoints` advisory. The UI renders
+  "Match score 0.60 (keywords)" with the sentence "Uncalibrated ranking signal, not a
+  probability" and never a percentage. A hit count is no longer presented as a
+  probability anywhere in the product.
+- `SourceReference` replaced the single `source` / `source_title` pair with a list of
+  `SourceReference` records carrying `reference_id`, `instrument`, `locator`, `url`,
+  `as_of`, `verification`, `verification_note`, and `counsel_status`.
+- `ObjectionInput.objection_id` was renamed to `ObjectionInput.class_override` and is now
+  honoured exactly, with unknown ids rejected.
+- `ObjectionResult` gained `clarification` and a `channel`-aware `response`; it now
+  carries `status: "needs_human_review"` for weak, ambiguous, and quality-blocked results
+  rather than always claiming `ready_for_ae_review`.
+- `copilot.catalog()` now returns source locators, persona and context keywords, and role
+  affinity per card, so the UI can populate the category override without duplicating
+  taxonomy knowledge.
+- `pyproject.toml` description now names the product rather than only the research swarm;
+  the console-script table is ordered copilot-first and annotated.
+- README rewritten: a real CI badge (the actual `ci.yml` workflow, plus `links` and
+  `security`), **no test counts** (they go stale; the badge and CI are the source of
+  truth), the repo map now covers `enablement/`, `integrations/`, `sequences/`,
+  `assets/`, `benchmarks/`, `legal/`, `orchestrator/evals/`, and `docs/`, plus the
+  counsel-gate setup, the environment-variable table, the keyboard reference, the check
+  commands, and an explicit "how the Copilot behaves" section.
+- `.env.example` and `render.yaml` are consistent: the pilot variables, `LOG_LEVEL`,
+  `HOST`, and `PILOT_RETENTION_DAYS` line up, and `OBJECTION_COPILOT_ENABLED` is `false`
+  in both.
+
+### Security
+
+- **Synthesised citations removed.** The previous code generated
+  `source_id = f"EURLEX-{objection_id}"` — an identifier that looked like a EUR-Lex
+  reference while pointing at nothing. Reference ids are now derived from the instrument
+  and provision (`EU-2024-1689-ART-6-ANNEX-III`), are asserted never to be `EURLEX-`
+  prefixed, and each carries a real locator and a real permalink.
+- **Quality gating is computed, not asserted.** A card whose text, citations, or
+  verification state fails any check is no longer presented as publishable; it is blocked
+  with the failing `check_id` listed.
+- **Bounded, allow-listed sources.** A card citing a host outside
+  `eur-lex.europa.eu` / `data.europa.eu` / `publications.europa.eu`, or a non-`https`
+  URL, is blocked.
+- **No HTML injection surface in the UI.** All API-derived values are written through
+  `textContent` into text nodes. Objection text and card text are attacker-influenced, so
+  no HTML sink is reachable; this is now enforced statically and at runtime.
+- **No inline script or inline handlers**, consistent with the app's `script-src 'self'`
+  Content-Security-Policy.
+
+### Fixed
+
+- The advertised **Ctrl+Enter** shortcut did nothing; it is now implemented and tested.
+- The category override control did not exist; the copilot had no way to accept an
+  explicit category, so a wrong automatic match could not be corrected.
+- The `channel` field was accepted and then ignored: both formats were always returned and
+  the UI always showed both. Channel now selects the primary artefact and drives what the
+  UI renders.
+- A tie in keyword scoring previously resolved to whichever card came first in
+  dictionary order. Ranking is now `(-total, objection_id)` and near-ties return a clarify
+  result instead.
+- A single keyword hit was enough to present a legal-adjacent draft as a confident match.
+  `MIN_STRONG_SCORE` now requires more, and a weak match clarifies.
+- Source pinpoints were not displayed anywhere; only a bare title and URL were shown.
+- There was no no-results state: a 422 set an error string and left the previous result on
+  screen, so an AE could mistake a stale draft for the answer to the current objection.
+- `match_score` is now exposed with an explicit uncalibrated flag instead of a
+  `confidence` field that read as a probability.
+- The review checklist was not reset between runs, so a previously ticked box looked like
+  a confirmation for a new draft.
+- `requirements.txt` was missing `pydantic`, so a `requirements.txt`-only install could
+  not import the copilot schemas.
+- The wheel shipped no web assets and no `orchestrator/evals/*.json`, so a non-editable
+  install served a 404 and could not import at all.
+- `integrations` was not included in the wheel.
+
+### Evaluation
+
+- The objection eval corpus, its public/private split, the adversarial fixtures, the
+  out-of-taxonomy probes, the calibration harness, and the routing gates live under
+  `orchestrator/evals/` and `benchmarks/objection-copilot/`.
+- **Superseded:** an earlier entry in this cycle recorded
+  `test_in_taxonomy_abstention_meets_the_policy_ceiling` as an open failure at 7.32%
+  abstention on classes 7.3, 8.1 and 10.1. Three cards matched on phrases copied
+  verbatim out of the taxonomy text the corpus is generated from, so the router was
+  being graded on strings it had been repaired against. The de-contamination guard
+  (`classifier_eval.leaked_keywords`) now fails the build if any card keyword of 20+
+  characters appears in a generated prompt; measured abstention is 0.0 and
+  `test_in_taxonomy_abstention_meets_the_policy_ceiling` passes as a blocking test.
+- What the routing number is and is not: deduplicated routing accuracy is 1.0 on 164
+  distinct prompts, measured with the context the product collects. Every prompt is
+  the playbook's own objection for its class inside one of four synthetic frames, so
+  this is a regression floor on a deterministic lookup, not evidence that the router
+  works on what buyers say. The `out_of_scope` split is measured separately and
+  currently refuses or asks for clarification on 12 of 12 real out-of-scope questions.
+- No LLM judge has ever run: `judge_runs: 0`, zero human calibration labels, and all
+  eight judge release gates fail closed on an empty metrics blob. That is unchanged
+  and is Gate 5 in `docs/READINESS.md`.
+
+### CI
+
+- The `tests` badge now points at the real `ci.yml` workflow instead of a static
+  `tests-passing` image, so it reports the truth. `links` and `security` badges were
+  added for the other two workflows.
+- The UI test suite is included in the default `pytest` run. The behavioural layer needs
+  `node`; CI now installs it, and a missing `node` in CI **fails** the build instead of
+  skipping, because a green build in which the shortcut claims went unverified reads
+  exactly like one in which they were verified. Locally the skip stays friendly.
+- A new test asserts `requirements.txt` and `[project.dependencies]` declare exactly the
+  same set, so `asyncpg` and `defusedxml` cannot drift apart again.
+- Two further jobs: `postgres` runs the persistence contract against PostgreSQL 16, and
+  `evals` verifies the corpus manifest, re-derives the routing measurement, and asserts
+  the release gates. `measure_routing.py` now exits non-zero on a gate breach, so the
+  step can actually fail.
+- Packaging is now genuinely tested in CI: a `packaging` job builds the wheel and
+  imports it from a clean target, asserting the web assets, the eval JSON and
+  `legal/ai-act-excerpts.json` are all present. Building the wheel for real is how the
+  missing `legal/` package data was found — a text assertion on `pyproject.toml` had
+  been reported as proof of a working non-editable install, and it was not proof.
+
+### Known open items
+
+- All six external evidence gates in [`docs/READINESS.md`](./docs/READINESS.md) are open.
+  All 15 cards are `pending` counsel review; nine amendment pinpoints are `unverified` and three are `contested`.
+- The eight judge release-gate thresholds in `orchestrator/evals/gates.py` are unbaselined
+  policy values, validated only by a stub judge.
+- `requirements.txt` uses version ranges rather than a hash-pinned lockfile, and GitHub
+  Actions are referenced by tag rather than commit SHA.
+- No metrics or trace export; logs go to stdout only. Adequate for a five-person pilot,
+  insufficient to answer "how many drafts did my team actually use".
+
+### Earlier in this cycle
 
 - **Packaging** — `pyproject.toml` with PEP 621 project metadata (`agentic-gtm`),
   console entry points, pytest/ruff/mypy configuration, and `requirements-dev.txt`
   for development tooling.
-- **Test suite** — ~150 pytest tests (153 collected) across 15 modules under
-  `tests/`: import smoke, config, API server unit, API auth policy, CRM stage
-  maps, CRM API unit, deal stage automation, run-swarm unit, regulatory golden
-  file, model router, missing-key behavior, schemas/tools, and swarm evaluator,
-  plus shared fixtures in `conftest.py`.
+- **Test suite** — pytest across the modules under `tests/`: import smoke, config, API
+  server unit, API auth policy, CRM stage maps, CRM API unit, deal stage automation,
+  run-swarm unit, regulatory golden file, model router, missing-key behavior,
+  schemas/tools, and swarm evaluator, plus shared fixtures in `conftest.py`.
 - **CI workflows** — `.github/workflows/ci.yml` (pytest matrix across Python
   3.10/3.11/3.12, least-privilege `contents: read`, concurrency grouping) and
   `.github/workflows/links.yml` (link checker driven by
@@ -53,11 +274,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `run_swarm_size.py`) with shared harness `_common.py`, and result dirs for
   framework-comparison, model-routing, and swarm-size studies.
 - **AUTHOR.md** — author background and contact page linked from the README.
-
-### Changed
-
-- Legal/content Phase 0: corrected the Ireland outbound framing to Irish S.I. 336/2011 Reg 13, added controller/DPO approval placeholders, replaced the invented non-MEDDPICC element with `Paper Process`, aligned the 15-objection/10-category taxonomy, removed unmeasured outcome claims, and added `playbooks/CLAIM-REGISTER.md`.
-- Updated the README and rollout plan to position the repo as an EU AI Act Objection Copilot for AEs and a counsel-gated five-AE private-staging pilot.
+- Legal/content Phase 0: corrected the Ireland outbound framing to Irish S.I. 336/2011
+  Reg 13, added controller/DPO approval placeholders, replaced the invented non-MEDDPICC
+  element with `Paper Process`, aligned the 15-objection/10-category taxonomy, removed
+  unmeasured outcome claims, and added `playbooks/CLAIM-REGISTER.md`.
+- Updated the README and rollout plan to position the repo as an EU AI Act Objection
+  Copilot for AEs and a counsel-gated five-AE private-staging pilot.
 - `requirements.txt` trimmed to runtime-only dependencies with bounded version
   pins; dev tooling moved to `requirements-dev.txt` and canonical metadata to
   `pyproject.toml`.
@@ -67,20 +289,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with author detail moved to `AUTHOR.md`.
 - Research outputs under `research-swarm/output/` relabeled as dated research
   samples rather than production findings.
-
-### Removed
-
-- Dead code: `orchestrator/patterns.py` (superseded by the
+- Dead code removed: `orchestrator/patterns.py` (superseded by the
   `orchestrator/workflows/` single- and multi-agent pattern modules),
   `orchestrator/monitoring/cost.py`,
   `orchestrator/monitoring/evaluation.py`, and
   `orchestrator/ireland_gtm_playbook.py`.
-- `linkedin-api` dependency (unmaintained, scraping-based) from
+- `linkedin-api` dependency (unmaintained, scraping-based) removed from
   `requirements.txt`.
-- Fabricated claims and unverified statistics from research outputs and docs.
-
-### Fixed
-
+- Fabricated claims and unverified statistics removed from research outputs and docs.
 - Broken imports left behind after module removals and package reorganization
   (`__init__.py` exports across `orchestrator/`, `workflows/`, and `tests/`).
 - Broken internal and external links (enforced by the new link-check CI job).

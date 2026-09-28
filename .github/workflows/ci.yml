@@ -30,7 +30,16 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: pyproject.toml
+
+      # The behavioural UI layer drives the real web/app.js in Node and
+      # dispatches real key events. Without this, roughly two thirds of
+      # tests/test_keyboard_ui.py skip, and the claim "every advertised
+      # shortcut is asserted" is unverified in every automated run.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
       - name: Install dependencies
         run: |
@@ -39,25 +48,126 @@ jobs:
             python -m pip install -e ".[dev]" || {
               echo "Editable [dev] install failed; falling back to requirements.txt"
               python -m pip install -r requirements.txt
-              python -m pip install pytest pytest-asyncio ruff mypy
+              python -m pip install pytest pytest-asyncio pytest-cov ruff mypy types-PyYAML
             }
           else
             python -m pip install -r requirements.txt
-            python -m pip install pytest pytest-asyncio ruff mypy
+            python -m pip install pytest pytest-asyncio pytest-cov ruff mypy types-PyYAML
           fi
 
       - name: Ruff blocking gate (critical errors only)
         run: python -m ruff check orchestrator tests --select=E9,F63,F7,F82
 
-      - name: Ruff full check (non-blocking)
-        continue-on-error: true
+      - name: Ruff full check (blocking)
         run: python -m ruff check .
 
       - name: Mypy
         run: python -m mypy orchestrator
 
       - name: Pytest
-        run: python -m pytest tests/ -q --cov=orchestrator --cov=workflows --cov-fail-under=23
+        run: python -m pytest tests/ -q --cov=orchestrator --cov=workflows --cov-fail-under=85
 
       - name: Import smoke test
         run: python -c "import orchestrator"
+
+  packaging:
+    name: Non-editable install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install build tooling
+        run: python -m pip install --upgrade pip build
+      # A string assertion on pyproject.toml cannot catch a renamed package or
+      # a change in setuptools' discovery semantics. The only way to know a
+      # non-editable install ships web/ and orchestrator/evals/*.json is to
+      # build one and import from it.
+      - name: Build the wheel
+        run: python -m build --wheel
+      - name: Install into a clean target and import
+        run: |
+          target="$(mktemp -d)"
+          python -m pip install --quiet --target "$target" dist/*.whl
+          PYTHONPATH="$target" python - <<'PY'
+          import importlib.util
+          from pathlib import Path
+
+          import orchestrator
+          from orchestrator.web_app import create_app, WEB_ROOT
+
+          assert WEB_ROOT.is_dir(), f"web assets missing from the wheel: {WEB_ROOT}"
+          for asset in ("index.html", "app.js", "styles.css"):
+              assert (WEB_ROOT / asset).is_file(), asset
+          evals = Path(orchestrator.__file__).resolve().parent / "evals"
+          assert (evals / "taxonomy.json").is_file(), "eval data missing from the wheel"
+          assert (evals / "adversarial_fixtures.json").is_file()
+          assert (evals / "out_of_scope_probes.json").is_file()
+          create_app()
+          print("non-editable install OK:", WEB_ROOT)
+          PY
+      - name: Upload the wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheel
+          path: dist/*.whl
+          retention-days: 7
+
+  evals:
+    name: Eval provenance and release gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]"
+
+      # These run on every push because the whole eval story rests on the
+      # corpus matching its sources. Without this, editing the taxonomy or a
+      # playbook could silently change the ground truth behind a green build.
+      - name: Corpus manifest matches its sources
+        run: python benchmarks/objection-copilot/verify_manifest.py
+
+      - name: Routing measurement still clears the floor
+        run: python benchmarks/objection-copilot/measure_routing.py
+
+      - name: Release gates (fail closed on unmeasured metrics)
+        run: python -m pytest tests/test_objection_eval_gate.py tests/test_eval_judge_contract.py -q
+
+  postgres:
+    name: Postgres integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: agentic
+          POSTGRES_DB: agentic_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U agentic -d agentic_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://agentic@127.0.0.1:5432/agentic_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Postgres persistence contract
+        run: python -m pytest tests/test_pilot_store.py -q
+      - name: Mypy
+        run: python -m mypy orchestrator

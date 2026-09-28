@@ -38,6 +38,34 @@ The playbook's Paper Process section (same integration page) lists five moments:
 
 The five EU AI Act trigger lines prospects actually say on the phone have 12-second spoken lines, long versions, and pushback branches in [The 25-Dial Call Block](../../playbooks/call-block.md#phone-versions-the-5-eu-ai-act-objections), numbered to match the playbook's categories. Use the phone versions on live calls; jump to the full written response for follow-up emails.
 
+### When the objection comes in live — the Objection Copilot
+
+If the pilot app is switched on for you, this is the flow. It exists to save you the
+lookup during a live call, not to replace the playbook.
+
+1. **Paste the objection verbatim.** Do not tidy it. The router matches on the words
+   the prospect actually used, and rewriting the sentence throws away the signal.
+   Fill in market, role and persona if you know them — one keyword hit plus a role
+   is the difference between an answer and a question back to you.
+2. **Press `Ctrl`+`Enter`.** `/` focuses the box, `o` overrides the category, `c` copies
+   the primary artefact, `n` copies the CRM note, `?` lists every shortcut.
+3. **If it asks which category, pick.** It will not guess between two close cards; a
+   wrong confident answer costs you the call.
+4. **Read the source line before you speak.** Every answer carries its pinpoint, as-of
+   date, and a plain-English note on how well that pinpoint has been checked. If it
+   says the citation was found wrong and corrected but not yet confirmed by a lawyer,
+   do not quote the article number at the prospect.
+5. **Tick the four pre-send boxes.** They are stored with the run so the pilot review
+   can see which step gets skipped.
+6. **Copy, don't paraphrase.** The written block is written to be pasted into a
+   follow-up email. Rewriting it puts you back to the playbook.
+
+**What it will not do, so you do not wait for it:** it will not handle an objection
+outside the fifteen categories (it refuses and shows you the list), it will not write
+to your CRM, it will not estimate a penalty or tell you which Art 99 tier applies, and
+it will not tell you that a duty applies — that is counsel's call, and every card
+carries `counsel_status: pending` until a lawyer signs off.
+
 ### Multi-threading and closing
 
 - **Multi-threading:** Week 3 of the [Ireland sequence](../../playbooks/ireland-ae-outbound-sequence.md#week-3-acceleration--conversion) — 3+ stakeholders mapped to MEDDPICC, mutual action plan, and each new stakeholder gets their own Art 14 notice + opt-out on first touch.

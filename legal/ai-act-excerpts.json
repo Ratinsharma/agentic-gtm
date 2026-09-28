@@ -1,0 +1,57 @@
+{
+  "_about": {
+    "purpose": "Single dated source of truth for the disputed article attributions this repository asserts. Every consumer (compliance_checker, the playbook, the claim register, the cards' source pins, and tests/test_regulatory_golden.py) reads these values instead of hard-coding them, so a legal correction is one edit here rather than a code change that can silently diverge.",
+    "status": "TRANSCRIBED, NOT VERIFIED BY COUNSEL. Every entry below was flagged in review as inconsistent with the amending act (Regulation (EU) 2026/1744) or the consolidated text. They are recorded here, with the open question, so the repository stops asserting them as verified and counsel has one place to correct them.",
+    "why_this_exists": "The previous arrangement hard-coded these attributions in source and in the 'golden' test file, which meant a green test run read as legal verification. It was not. `tests/test_regulatory_golden.py` now asserts that the repository MATCHES this file, and this file asserts nothing about correctness beyond recording the open question.",
+    "retrieved_from": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj (amending act) and the consolidated Regulation (EU) 2024/1689",
+    "retrieved_on": "2026-09-27",
+    "counsel_gate": "CD-010 through CD-017",
+    "do_not": "Do not mark any entry verified, or quote any of it to a customer, until legal/COUNSEL-DECISION-LOG.md records a decision against CD-010 through CD-017."
+  },
+  "gpai_articles": {
+    "_open_question": "CD-010: confirm the article numbering for GPAI obligations in the consolidated text, and which of these attach to a provider upstream of the customer. The prior mapping (obligations=51, transparency=52, copyright=53) did not match the consolidated structure and is withdrawn.",
+    "classification_of_gpai_models_with_systemic_risk": 51,
+    "procedure_for_gpai_models_with_systemic_risk": 52,
+    "obligations_for_providers_of_gpai_models": 53,
+    "copyright_policy_obligation": "53(1)(c)",
+    "open_source_exemption": "53(2)",
+    "authorised_representative_for_gpai_providers": 54,
+    "obligations_for_providers_of_gpai_models_with_systemic_risk": 55,
+    "codes_of_practice_for_gpai_models": 56,
+    "compute_threshold_for_systemic_risk": "Art 51(2) — the FLOP presumption sits in the classification article, not in Art 55(1). The prior statement attributing the threshold to Art 55(1)(a) is withdrawn."
+  },
+  "article_99_paragraphs": {
+    "_open_question": "CD-014: confirm the paragraph-to-tier mapping below against the consolidated Art 99, and confirm whether the SME cap and the new SMC cap sit at 99(6) and 99(6a) respectively, with adjustment factors at 99(7). The prior mapping transposed the first two entries.",
+    "prohibited_practices_article_5": "99(3)",
+    "other_obligations_including_high_risk_and_article_50": "99(4)",
+    "supply_of_incorrect_or_misleading_information": "99(5)",
+    "sme_and_startup_cap_whichever_is_lower": "99(6)",
+    "smc_cap": "99(6a)",
+    "adjustment_factors": "99(7)"
+  },
+  "article_4_ai_literacy": {
+    "_open_question": "CD-015: Article 4 was replaced in full by Regulation (EU) 2026/1744 Article 1 point (5). The amended duty is to take measures to support the development of AI literacy and does not require any specific or 'sufficient' level. The repository previously taught the pre-amendment 'sufficient level ... sized to their technical knowledge' standard; that wording is withdrawn pending confirmation.",
+    "duty": "Take measures to support the development of AI literacy.",
+    "explicitly_not_required": "Any specific or sufficient level of AI literacy.",
+    "amending_reference": "Regulation (EU) 2026/1744, Article 1, point (5)"
+  },
+  "application_dates": {
+    "_open_question": "CD-016: confirm each date below against the amended Article 113, including the two-limb structure for Chapter III Sections 1-3 and the transitional rule for systems already on the market. The repository previously stated the Annex III date as a single unqualified date.",
+    "entered_into_force": "2024-08-01",
+    "prohibitions_article_5_original": "2025-02-02",
+    "prohibitions_article_5_inserted_points": "2026-12-02",
+    "gpai_obligations": "2025-08-02",
+    "transparency_article_50": "2026-08-02",
+    "high_risk_annex_iii": "2027-12-02",
+    "high_risk_annex_i_product_systems": "2028-08-02",
+    "article_50_2_transitional_for_systems_on_the_market_before_2026_08_02": "2027-12-02",
+    "_note": "Article 111 as amended gives systems placed on the market before 2 August 2026 until 2 December 2026 to meet Article 50(2). The repository previously omitted this transitional rule entirely."
+  },
+  "annex_references": {
+    "_open_question": "CD-017: confirm the annex references below. The card 10.1 locator previously named Annex XI as the systemic-risk classification annex; Annex XI is the technical-documentation annex and the systemic-risk criteria are in Annex XIII.",
+    "technical_documentation_for_gpai_models_with_systemic_risk": "Annex XI",
+    "downstream_information_for_gpai_providers": "Annex XII",
+    "systemic_risk_criteria_for_gpai_models": "Annex XIII",
+    "chapter_v_section_for_gpai_models_with_systemic_risk": "Chapter V, Section 3"
+  }
+}

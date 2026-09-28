@@ -1,8 +1,12 @@
 # ☎️ The 25-Dial Call Block
 
+> **Status: Draft — NOT approved for live outreach. `counsel_status: pending`.** This call block inherits the legal inputs of the [Ireland AE Outbound Sequence](ireland-ae-outbound-sequence.md); nothing here is approved until the decisions in [../legal/COUNSEL-DECISION-LOG.md](../legal/COUNSEL-DECISION-LOG.md) are recorded.
+
 > Call block for the [Ireland AE Outbound Sequence](ireland-ae-outbound-sequence.md) and the [EU AI Act Objection Playbook](eu-ai-act-objection-playbook/README.md). Practitioner-grade: one fixed morning block, a permission-based opener, a gatekeeper script, three voicemails, phone talk-tracks for the five EU AI Act objections, and a CRM logging cadence.
 
-> **Compliance baseline:** every dial is outbound. Check the [suppression list](ireland-ae-outbound-sequence.md#suppression-list-mandatory) before dialing; a verbal "do not contact again" goes on the suppression list within 24 hours and suppresses the person across all channels. Offer the Art 14 privacy notice on first conversation. Talk-tracks below are sales enablement, not legal advice.
+> **Compliance baseline:** every dial is outbound. Check the [suppression list](ireland-ae-outbound-sequence.md#suppression-list-mandatory) before dialing; a verbal "do not contact again" goes on the suppression list within 24 hours and suppresses the person across all channels. Offer the Art 14 privacy notice on first conversation — it does not fit in a 300-character LinkedIn request, so the sequence sends it as the first message after acceptance. Talk-tracks below are sales enablement, not legal advice.
+
+> **Conditional-duty rule for every track:** where a track mentions a duty (Art 4 AI literacy, Art 26 deployer duties, Art 27 FRIA, Art 50 transparency, Art 99 tiers), state the condition, not just the duty. No track asserts that a duty applies, that a duty does not apply, or that a penalty will or will not follow — those are determinations for the customer's counsel.
 
 ---
 
@@ -101,15 +105,15 @@ The five phone trigger lines in the [EU AI Act Objection Playbook](eu-ai-act-obj
 
 **12-second spoken line:**
 
-> "Fair — quick time-check though: prohibitions have been enforceable since February 2025, and Article 50 transparency since August 2026. The high-risk deadline is December 2027. That's runway to prepare, not a reason to wait. Thirty seconds more?"
+> "Fair — quick time-check though: prohibitions have been enforceable since February 2025, and Article 50 transparency since August 2026. The high-risk obligations were deferred to December 2027 for Annex III systems, or August 2028 for Annex I product systems, and which one applies depends on your intended purpose. Either way that's runway to prepare, not a reason to wait. Thirty seconds more?"
 
 **Long version:**
 
-> "Here's where we actually are: the EU AI Act entered into force in August 2024. Prohibited practices have been enforceable since February 2025, GPAI obligations since August 2025, and Article 50 user-facing transparency became binding on 2 August 2026. Annex III high-risk obligations don't bite until 2 December 2027 — the Digital Omnibus moved that date, so you have a runway to prepare, not a reason to wait. The question isn't whether to adopt AI; it's whether to adopt it with compliance built in from day one or retrofit it later. Any cost or timeline impact must be assessed for the specific use case. Our system is designed to support alignment with the Article 13, 14, and 50 transparency and oversight duties, while your counsel confirms fit for your specific use case. Can I walk you through how that maps to your use case?"
+> "Here's where we actually are: the EU AI Act entered into force in August 2024. Prohibited practices have been enforceable since February 2025, GPAI obligations since August 2025, and Article 50 user-facing transparency became binding on 2 August 2026. The Digital Omnibus deferred the Chapter III high-risk obligations, and it did so on two limbs: 2 December 2027 for systems that are high-risk under Article 6(2) and Annex III, and 2 August 2028 for systems that are high-risk under Article 6(1) and Annex I, meaning safety components of regulated products. Which limb applies to you turns on your intended purpose and your role, and that is a call for your counsel rather than one I can make for you. Either way you have a runway to prepare, which is not the same as a reason to wait. The question isn't whether to adopt AI; it's whether to adopt it with compliance built in from day one or retrofit it later. Any cost or timeline impact must be assessed for the specific use case. Our system is designed to support alignment with the Article 13, 14, and 50 transparency and oversight duties, while your counsel confirms fit for your specific use case. Can I walk you through how that maps to your use case?"
 
 **Pushback branches:**
 
-- **"December 2027 means we have plenty of time."** → "It does — preparation timing and any retrofit cost depend on your use case, evidence, and approval path. What's your target go-live date?"
+- **"December 2027 means we have plenty of time."** (Note the second limb: Annex I product systems are 2 August 2028, so confirm which applies before agreeing the date.) → "It does — preparation timing and any retrofit cost depend on your use case, evidence, and approval path. What's your target go-live date?"
 - **"We're not adopting AI at all right now."** → "Understood — I'll stop there. One thing worth knowing before I go: Article 4 AI literacy has applied since February 2025 to providers and deployers, so the obligation stays with the relevant party. We can provide approved training material if available. Can I send one summary email, or leave it here?"
 - **"Send me something in writing."** → "Happy to — a one-pager with the enforcement timeline and the article mapping for your use case. If it's not relevant after that, one reply of 'no thanks' and I won't contact you again."
 
@@ -127,6 +131,7 @@ The five phone trigger lines in the [EU AI Act Objection Playbook](eu-ai-act-obj
 
 - **"Just send the documents to legal directly."** → "Happy to — what's the best route? I'll send the mapping with a one-line summary of your use case so it lands in the right inbox. If legal comes back with 'not relevant,' I'll close the file — one reply and I won't contact you again."
 - **"Legal has blocked all AI tools."** → "That may reflect an incomplete risk assessment rather than a settled conclusion. Under the Act, classification depends on the use case, not the technology; support automation and CV screening can raise different questions. The mapping can identify issues for counsel to assess."
+- **"Do we need a FRIA?"** → "Article 27 is conditional, not automatic. It points at deployers that are bodies governed by public law or private entities providing public services, and at deployers of high-risk systems within Article 6(2) — for example certain biometrics, critical infrastructure, education, employment, law-enforcement, and justice uses. I can't tell you which side of that line you're on; your counsel can. Want me to send the mapping so they can?"
 - **"We did this review with another vendor."** → "Then you're ahead. How did it go? If the format was useful, I can show you ours against the same checklist so you can compare depth, not just logos."
 
 ### 3. "How do we know your AI system isn't high-risk?" — Objection 2.1
@@ -149,11 +154,11 @@ The five phone trigger lines in the [EU AI Act Objection Playbook](eu-ai-act-obj
 
 **12-second spoken line:**
 
-> "Those numbers are designed to scare. €35M or 7% is for prohibited practices — social scoring, real-time biometrics. High-risk obligations cap at €15M or 3%. You're not in the top tier. Thirty seconds on exposure?"
+> "Three published tiers, and which one applies depends on the obligation that was breached — that's a question for your counsel, not something I can settle on a call. What I can do is walk through the controls and the evidence trail. Thirty seconds on that?"
 
 **Long version:**
 
-> "Those numbers sound scary, and they are designed to — the EU wants compliance taken seriously. Context matters: the €35M or 7% tier is specifically for prohibited practices under Article 5 — social scoring, real-time biometric surveillance in public spaces. Non-compliance with high-risk obligations is up to €15M or 3%. Providing incorrect or misleading information to authorities is up to €7.5M or 1%. The relevant risk depends on the actual use case and facts. Appropriate controls, audit trails, and oversight can help document how you manage risk; no tool or script guarantees a particular enforcement outcome. What's the cost of inaction for your team?"
+> "Those numbers sound scary, and they are designed to — the EU wants compliance taken seriously. The three published Art 99 ceilings are: €35M or 7% for Article 5 prohibited practices such as social scoring and real-time biometric surveillance in public spaces; €15M or 3% for other obligations, including high-risk obligations and Article 50 transparency; and €7.5M or 1% for supplying incorrect or misleading information to authorities. Those are ceilings published in the Regulation, not an assessment of you — which tier would apply to a given breach, whether any adjustment or undertaking or start-up cap is engaged, and whether a fine would be imposed at all are questions for your counsel. Appropriate controls, audit trails, and oversight help you document how you manage risk; no tool or script determines your exposure or reduces it. What's the cost of inaction for your team?"
 
 **Pushback branches:**
 
@@ -169,7 +174,7 @@ The five phone trigger lines in the [EU AI Act Objection Playbook](eu-ai-act-obj
 
 **Long version:**
 
-> "Your DPO should absolutely review it — that's the right process. The question is what they receive. A structured pack — the regulatory mapping showing which articles may apply to your use case, the data-flow map your DPO can consider in a DPIA, and the human-oversight configuration — can reduce blank-page work. Review timing and final conclusions remain with your DPO and counsel. Would a 30-minute session with your DPO next week work? I'll prepare the pack beforehand."
+> "Your DPO should absolutely review it — that's the right process. The question is what they receive. A structured pack — the regulatory mapping showing which articles may apply to your use case, the data-flow map your DPO can consider in a DPIA, and the human-oversight configuration — can reduce blank-page work. Two conditional items to flag for them rather than assert: a DPIA runs where GDPR requires one, not automatically; and a fundamental rights impact assessment under Article 27 is not a universal duty either — it is directed at deployers that are bodies governed by public law or private entities providing public services, and to deployers of high-risk systems within Article 6(2). Whether either applies to you is a determination for your DPO and counsel, not for me. Review timing and final conclusions remain with them. Would a 30-minute session with your DPO next week work? I'll prepare the pack beforehand."
 
 **Pushback branches:**
 
@@ -220,4 +225,4 @@ The five phone trigger lines in the [EU AI Act Objection Playbook](eu-ai-act-obj
 - **[Ireland AE Outbound Sequence](ireland-ae-outbound-sequence.md)** — the 30-day sequence this call block slots into: LinkedIn + email + video + calls, one suppression list, one Art 14 notice pattern.
 - **[EU AI Act Objection Playbook](eu-ai-act-objection-playbook/README.md)** — the full written responses behind the phone versions above, numbered by the same categories (1–10), plus the MEDDPICC hooks and the multi-agent research workflow that keeps them current.
 
-*Sales enablement only — not legal advice. Deployer obligations under the EU AI Act remain with the deployer; have counsel review any compliance representation.*
+*Sales enablement only — not legal advice, and `counsel_status: pending`. Deployer obligations under the EU AI Act remain with the deployer; have qualified counsel review any compliance representation.*

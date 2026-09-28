@@ -12,7 +12,7 @@
     <div>
       <p class="eyebrow">PRIVATE PILOT</p>
       <h1>Objection Copilot</h1>
-      <p class="subtitle">A reviewable path from “how do we know this is not high-risk?” to the next qualified step.</p>
+      <p class="subtitle">A reviewable path from &ldquo;how do we know this is not high-risk?&rdquo; to the next qualified step.</p>
     </div>
     <div id="account" class="account" aria-live="polite"></div>
   </header>
@@ -41,14 +41,22 @@
           <form id="objection-form">
             <label for="objection">What did the buyer say?</label>
             <textarea id="objection" name="objection" maxlength="2000" required placeholder="Example: How do we know your AI system is not high-risk?"></textarea>
+
             <div class="form-grid">
               <div>
-                <label for="channel">Response format</label>
+                <label for="channel">Response format <span class="shortcut-key"><kbd>c</kbd></span></label>
                 <select id="channel" name="channel">
                   <option value="both">Spoken and written</option>
-                  <option value="spoken">12-second spoken</option>
-                  <option value="written">Written follow-up</option>
+                  <option value="spoken">Spoken only</option>
+                  <option value="written">Written only</option>
                 </select>
+              </div>
+              <div>
+                <label for="class-override">Category override <span class="shortcut-key"><kbd>k</kbd></span></label>
+                <select id="class-override" name="class_override">
+                  <option value="">Let the Copilot match</option>
+                </select>
+                <p id="catalog-status" class="field-hint" role="status">Loading approved categories&hellip;</p>
               </div>
               <div>
                 <label for="market">Market</label>
@@ -66,53 +74,88 @@
                 <label for="persona">Buyer persona</label>
                 <input id="persona" name="persona" maxlength="80" placeholder="DPO, legal, security">
               </div>
+              <div>
+                <label for="desired-next-step">Desired next step <span class="shortcut-key"><kbd>n</kbd></span></label>
+                <input id="desired-next-step" name="desired_next_step" maxlength="120" placeholder="Compliance discovery">
+              </div>
             </div>
-            <label for="offering">What does the product do?</label>
+
+            <label for="offering">What does the product do? <span class="shortcut-key"><kbd>o</kbd></span></label>
             <input id="offering" name="offering" maxlength="500" placeholder="AI-assisted customer support">
-            <label for="next-step">Desired next step</label>
-            <input id="next-step" name="desired_next_step" maxlength="120" placeholder="Compliance discovery">
-            <button type="submit">Prepare response <span class="shortcut">Ctrl+Enter</span></button>
+
+            <button type="submit">Prepare response <span class="shortcut"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></button>
             <p id="request-status" class="status" role="status"></p>
           </form>
-          <div class="shortcut-help">Press <kbd>/</kbd> to focus, <kbd>?</kbd> for help.</div>
+          <div class="shortcut-help">
+            Press <kbd>/</kbd> objection, <kbd>o</kbd> offering, <kbd>n</kbd> next step,
+            <kbd>c</kbd> format, <kbd>k</kbd> category, <kbd>r</kbd> history, <kbd>?</kbd> all shortcuts.
+          </div>
         </section>
 
         <section class="panel result-panel" aria-live="polite">
           <p class="kicker">2. Review</p>
-          <h2>Your response will appear here</h2>
-          <div id="empty-result" class="empty-state">Choose an objection, then review the draft, source, and next step before sending anything.</div>
+          <h2 id="result-heading">Your response will appear here</h2>
+          <div id="empty-result" class="empty-state">Choose an objection, then review the draft, source pinpoint, and next step before sending anything.</div>
+
+          <article id="no-results" class="hidden" aria-labelledby="no-results-heading">
+            <h3 id="no-results-heading">No approved card matched this objection</h3>
+            <p class="muted" id="no-results-detail"></p>
+            <p class="muted">The Copilot does not guess. Pick the category that matches what the buyer actually said, then prepare the response again.</p>
+            <div id="no-results-options" class="candidate-list" role="group" aria-label="Approved objection categories"></div>
+            <p class="field-hint" id="no-results-focus-hint">Category picker focused. Tab to move, Enter to choose, then press Ctrl+Enter.</p>
+          </article>
+
           <article id="result" class="hidden">
             <div class="result-header">
               <span id="classification" class="pill"></span>
-              <span id="confidence" class="muted"></span>
+              <span id="match-score" class="muted"></span>
             </div>
-            <h3>Spoken response</h3>
-            <p id="spoken" class="answer"></p>
-            <button class="copy-button" data-copy="spoken" type="button">Copy spoken response</button>
-            <h3>Written follow-up</h3>
-            <p id="written" class="answer"></p>
-            <button class="copy-button" data-copy="written" type="button">Copy written follow-up</button>
+            <p id="score-basis" class="field-hint"></p>
+            <p id="quality-banner" class="quality-banner"></p>
+
+            <div id="primary-block">
+              <h3 id="primary-heading">Spoken response</h3>
+              <p id="primary-text" class="answer"></p>
+              <button class="copy-button" data-copy="primary" type="button">Copy response</button>
+            </div>
+
+            <div id="secondary-block" class="hidden">
+              <h3 id="secondary-heading">Other format</h3>
+              <p id="secondary-text" class="answer"></p>
+              <button class="copy-button" data-copy="secondary" type="button">Copy other format</button>
+            </div>
+
             <h3>Discovery question</h3>
             <p id="question" class="answer"></p>
             <h3>Next step</h3>
             <p id="next-step-output" class="answer"></p>
+
             <details>
               <summary>Evidence and source</summary>
               <div id="sources"></div>
               <p class="legal-notice" id="legal-notice"></p>
             </details>
+
             <details>
               <summary>CRM note</summary>
               <p id="crm-note" class="answer"></p>
               <button class="copy-button" data-copy="crm" type="button">Copy CRM note</button>
             </details>
+
             <div class="review-checklist">
               <h3>Before you send</h3>
-              <label><input type="checkbox"> I removed customer-identifying information.</label>
-              <label><input type="checkbox"> I checked the source and as-of date.</label>
-              <label><input type="checkbox"> I did not turn this draft into a legal conclusion.</label>
-              <label><input type="checkbox"> I confirmed the recipient and decision owner.</label>
+              <!--
+                These are recorded with the run, not decoration. The pilot
+                analysis plan asks which check people actually tick, so a
+                checklist that nothing stores is four clicks that teach nothing.
+              -->
+              <label><input type="checkbox" data-check="de-identified"> I removed customer-identifying information.</label>
+              <label><input type="checkbox" data-check="source-checked"> I checked the source pinpoint and as-of date.</label>
+              <label><input type="checkbox" data-check="no-conclusion"> I did not turn this draft into a legal conclusion.</label>
+              <label><input type="checkbox" data-check="recipient-confirmed"> I confirmed the recipient and decision owner.</label>
+              <p class="checklist-note">Saved with the run so the pilot review can see which step gets skipped.</p>
             </div>
+
             <form id="feedback-form">
               <h3>Give correction feedback</h3>
               <label for="rating">How useful was this?</label>
@@ -138,20 +181,25 @@
             <p class="kicker">3. Qualify</p>
             <h2>Recent objections</h2>
           </div>
-          <button id="refresh-history" class="secondary" type="button">Refresh</button>
+          <button id="refresh-history" class="secondary" type="button">Refresh <span class="shortcut-key"><kbd>r</kbd></span></button>
         </div>
         <div id="history" class="history-list"></div>
       </section>
     </section>
   </main>
 
-  <dialog id="help-dialog">
-    <h2>Keyboard shortcuts</h2>
-    <dl>
-      <div><dt><kbd>/</kbd></dt><dd>Focus objection input</dd></div>
-      <div><dt><kbd>Ctrl+Enter</kbd></dt><dd>Prepare response</dd></div>
+  <dialog id="help-dialog" aria-labelledby="help-heading">
+    <h2 id="help-heading">Keyboard shortcuts</h2>
+    <dl id="shortcut-list">
+      <div><dt><kbd>/</kbd></dt><dd>Focus the objection input</dd></div>
+      <div><dt><kbd>o</kbd></dt><dd>Focus what the product does</dd></div>
+      <div><dt><kbd>n</kbd></dt><dd>Focus the desired next step</dd></div>
+      <div><dt><kbd>c</kbd></dt><dd>Focus the response format</dd></div>
+      <div><dt><kbd>k</kbd></dt><dd>Focus the category override</dd></div>
+      <div><dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Prepare the response</dd></div>
+      <div><dt><kbd>r</kbd></dt><dd>Reload recent objections</dd></div>
       <div><dt><kbd>?</kbd></dt><dd>Open this help</dd></div>
-      <div><dt><kbd>Escape</kbd></dt><dd>Close dialog</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Close this dialog</dd></div>
     </dl>
     <button id="close-help" type="button">Close</button>
   </dialog>

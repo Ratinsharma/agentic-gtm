@@ -2,6 +2,8 @@
 
 > **Type:** Strategy research output (generated) — not peer-reviewed; verify claims against EUR-Lex.
 > **Research limitation:** Landscape and gap statements below are unverified research observations from this generated scan, not evidence that a resource does not exist. No adoption, revenue, or outcome claim is established here.
+> **Legal status:** no legal conclusion is recorded here. Where this output mentions an EU AI Act duty or a date, the applicable use case is unverified and no qualified counsel has reviewed it — see [../../legal/COUNSEL-DECISION-LOG.md](../../legal/COUNSEL-DECISION-LOG.md).
+> **Regulatory as-of:** 2026-09-22 (EUR-Lex 32024/1689 as amended by 32026/1744). This output was generated 2026-07-10, before that as-of date, so every regulatory statement in it is stale until re-verified.
 > **Purpose:** Identify the white space at the intersection of EU AI Act compliance, sales methodology, and agentic AI
 
 ---
@@ -125,7 +127,7 @@ Ratin's repo occupies this exact intersection.
 The author's profile and market-gap hypothesis are unverified and should be treated as author-reported examples, not evidence of a unique moat.
 
 **Why the gap will close eventually:**
-- EU AI Act enforcement is approaching (August 2026 for high-risk systems)
+- EU AI Act enforcement is phasing in. The Annex III high-risk obligations that this scan described as "August 2026" are listed as **2 December 2027** in the repo's current as-of dated record (EUR-Lex 32024/1689 as amended by 32026/1744, as-of 2026-09-22). Which date applies to a given system depends on its classification, which is a legal determination this scan did not make and cannot make. Treat both figures as unverified until counsel confirms them (`CD-005`, `CD-011`).
 
 > **Correction (2026-09-22):** Superseded by Reg (EU) 2026/1744 — Annex III high-risk now 2 Dec 2027.
 

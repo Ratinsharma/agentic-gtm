@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agentic-gtm"
 version = "0.1.0"
-description = "Multi-agent research swarm orchestration for GTM teams"
+description = "EU AI Act Objection Copilot for AEs, with the offline research-swarm toolkit"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -27,6 +27,10 @@ dev = [
     "ruff>=0.4,<1",
     "mypy>=1.8,<2",
     "types-PyYAML>=6.0,<7",
+    # `python -m build --wheel` is the documented packaging check and the CI
+    # packaging job runs it, so the tool has to be installable from the extra
+    # rather than from a machine that happens to have it.
+    "build>=1.0,<2",
 ]
 security = [
     "bandit>=1.7,<2",
@@ -35,12 +39,36 @@ security = [
 ]
 
 [project.scripts]
-agentic-gtm-swarm = "orchestrator.run_swarm:main"
+# Console entry points. `agentic-gtm-copilot` is the pilot web app and is what
+# render.yaml starts; it resolves its static assets from the installed `web` package.
 agentic-gtm-copilot = "orchestrator.web_app:main"
+agentic-gtm-swarm = "orchestrator.run_swarm:main"
 
+# `web` is a package so its static assets can be shipped as package data. Without it a
+# non-editable wheel installs no HTML/JS/CSS and / returns 404. `legal` is a package
+# for the same reason: `orchestrator/compliance_checker.py` reads
+# `legal/ai-act-excerpts.json` at import time, so a wheel without it cannot even be
+# imported. Both were found by actually installing the wheel, not by reading this file.
 [tool.setuptools.packages.find]
-include = ["orchestrator*", "workflows*", "benchmarks*"]
+include = [
+    "orchestrator*",
+    "workflows*",
+    "benchmarks*",
+    "integrations*",
+    "web*",
+    "legal*",
+]
 namespaces = true
+
+[tool.setuptools.package-data]
+# Static UI assets. orchestrator/web_app.py resolves its root as <site-packages>/web.
+web = ["index.html", "app.js", "styles.css"]
+# Data read at import time by the eval package: the 15-objection taxonomy, the
+# adversarial fixtures and the out-of-taxonomy probes. Without these, `import
+# orchestrator` fails in a wheel install.
+"orchestrator.evals" = ["*.json"]
+# Read at import time by orchestrator/compliance_checker.py.
+legal = ["*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -60,12 +88,12 @@ ignore_missing_imports = true
 [tool.coverage.run]
 source = ["orchestrator", "workflows"]
 
-# Coverage baseline (A14): 25.17% total (with excludes; 24.91% raw) on 2026-09-22.
-# fail_under = floor(25.17 - 2) = 23 — CI gate exists but will not flake.
+# Measured 2026-09-27 at 89.49% across orchestrator + workflows. The gate sits
+# below the measurement so ordinary additions cannot silently erode it.
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
-fail_under = 23
+fail_under = 85
 exclude_lines = [
     "if __name__ == .*.:",  # module entrypoints, not exercised by tests
 ]

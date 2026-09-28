@@ -6,7 +6,7 @@
 
 > **As-of: 2026-09-22 | Source: EUR-Lex 32024/1689 as amended by 32026R1744**
 
-> **Disclaimer:** Sales enablement only — not legal advice; no attorney-client relationship; customer obligations under Arts 4, 25, 26, 27, 50 remain with the deployer; have counsel review any compliance representation.
+> **Status: DRAFT — `counsel_status: pending`. Not legal advice; no attorney-client relationship; no lawyer has reviewed or approved this playbook. Customer obligations under Arts 4, 25, 26, 27, 50 remain with the deployer. Open legal blockers are tracked in [../../legal/COUNSEL-DECISION-LOG.md](../../legal/COUNSEL-DECISION-LOG.md); have qualified counsel review any compliance representation.**
 
 ---
 
@@ -38,7 +38,7 @@ AE objection-handling practice is uneven. This playbook gives you:
 **The trapped buyer:** They're using this as a smokescreen for indecision. The Act has been in force since August 2024 with phased deadlines: prohibitions (Feb 2025), GPAI (Aug 2025), Article 50 transparency (2 Aug 2026), Annex III high-risk (2 Dec 2027).
 
 **Your response:**
-> "Totally understand the caution. Here's where we are: the EU AI Act entered into force on August 1, 2024. Prohibited practices have been enforceable since February 2025, GPAI obligations since August 2025, and Article 50 transparency duties became binding on 2 August 2026. Annex III high-risk obligations don't bite until 2 December 2027 under the Digital Omnibus (Reg (EU) 2026/1744) — that's a runway to prepare, not a reason to wait. A late start may create remediation work, but the impact depends on the specific use case and evidence.
+> "Totally understand the caution. Here's where we are: the EU AI Act entered into force on August 1, 2024. Prohibited practices have been enforceable since February 2025, GPAI obligations since August 2025, and Article 50 transparency duties became binding on 2 August 2026. The Digital Omnibus (Reg (EU) 2026/1744) then deferred the Chapter III high-risk obligations on two limbs: 2 December 2027 for systems high-risk under Article 6(2) and Annex III, and 2 August 2028 for systems high-risk under Article 6(1) and Annex I, meaning safety components of regulated products. Which limb applies turns on your intended purpose and your role, and that is your counsel's determination. Either way this is a runway to prepare, not a reason to wait. A late start may create remediation work, but the impact depends on the specific use case and evidence.
 >
 > The question isn't whether to adopt AI — it's whether to adopt it with compliance built in from day one or retrofit it later at a cost that must be assessed for the specific use case. Our system is designed to support alignment with Article 13 transparency-to-deployer requirements, Article 50 user-facing transparency, and Article 14 human oversight — the intended design is to support this work from day one; it does not guarantee a particular cost, timeline, or compliance outcome. Counsel confirms fit for your specific use case.
 >
@@ -96,9 +96,9 @@ AE objection-handling practice is uneven. This playbook gives you:
 >
 > For non-compliance with high-risk obligations, it's up to €15M or 3%. For providing incorrect/misleading information to authorities, it's up to €7.5M or 1%.
 >
-> The point is: if you're not deploying social scoring or real-time biometric surveillance, you're not in the highest penalty tier. Appropriate controls, audit trails, and oversight can help document how you manage risk; no tool or script guarantees reduced exposure.
+> The point is: those tiers are conditional on which obligation was breached, and which tier would actually apply to you — plus any adjustment or undertaking or start-up cap — is a question for your counsel, not something I can determine on a call. What I can describe is the controls, audit trails, and oversight that let you document how you manage risk; no tool or script determines your exposure or reduces it.
 >
-> The real risk isn't the fine. It is a lack of documented evidence, oversight, and accountability when the regulator asks. If you deploy with appropriate controls, audit trails, and oversight, you can reduce uncertainty; no tool or script guarantees a particular enforcement outcome.
+> The exposure worth focusing on is evidentiary: a documented trail, clear ownership, and a named reviewer. Whether a fine would be imposed, and in what amount, is not a question this product can answer.
 >
 > What's the cost of 6 months of inaction for your team?"
 
@@ -178,9 +178,9 @@ AE objection-handling practice is uneven. This playbook gives you:
 **The trapped buyer:** They've just discovered a live obligation with no owner and no budget — they're looking for a reason to defer.
 
 **Your response:**
-> "That obligation has been live since 2 February 2025 — it's one of the few duties that applies to almost every deployer, high-risk system or not. Article 4 requires providers *and* deployers to ensure a sufficient level of AI literacy in the staff operating the system, sized to their technical knowledge, training, and the context of use.
+> "That obligation has been live since 2 February 2025 — it's one of the few duties that applies to almost every deployer, high-risk system or not. Article 4 requires providers *and* deployers to take measures that support the development of AI literacy among the staff operating the system. Regulation (EU) 2026/1744 replaced the article, and on the amended wording it does not mandate any specific or sufficient level — so nobody should be reading this as a certification requirement.
 >
-> Here's the practical read: it doesn't mean a computer-science degree. It means your operators understand what the system does, where it's wrong, and when to escalate. The obligation stays yours. We can provide onboarding or training material where available, but the deployer and counsel determine how to discharge it.
+> Here's the practical read: it doesn't mean a computer-science degree. It means your operators understand what the system does, where it's wrong, and when to escalate. The obligation stays yours. We can provide onboarding or training material where available, but the deployer and counsel determine how to discharge it, and counsel should confirm the exact amended wording.
 >
 > Who on your side owns training today — L&D, ops, or the DPO?"
 
@@ -221,7 +221,7 @@ AE objection-handling practice is uneven. This playbook gives you:
 **The trapped buyer:** They've heard horror stories about deployers inheriting the full Annex III burden and want a guarantee before they commit.
 
 **Your response:**
-> "Yes — it's real. Under Article 25, a deployer becomes the provider if they put their own name on a high-risk system, substantially modify it, or change a non-high-risk system's intended purpose into a high-risk one. The provider bucket comes with the whole checklist: risk management (Article 9), technical documentation (Article 11), conformity assessment, the lot.
+> "That's a real risk, and it turns on specific conditions rather than on how careful anyone is. Under Article 25, a deployer can take on the provider role where they put their own name or trademark on a high-risk system, substantially modify it, or change a non-high-risk system's intended purpose so that it becomes high-risk. If that happens the provider obligations come with it: risk management (Article 9), technical documentation (Article 11), conformity assessment, the lot.
 >
 > The relevant guardrail is configuration versus modification. The platform is designed to separate tuning controls from model changes, but counsel must assess whether a planned change is substantial. Change documentation can show what changed and what the provider shipped.
 >
@@ -251,9 +251,9 @@ AE objection-handling practice is uneven. This playbook gives you:
 #### Objection 10.1: "You're built on a GPAI model — what does that mean for *our* obligations?"
 
 **Your response:**
-> "Fair question. GPAI provider obligations — transparency, copyright policy, training-content summaries — have applied since 2 August 2025, with extra duties for systemic-risk models above the compute threshold. Those land on the model provider, not on you.
+> "Fair question. GPAI provider obligations sit in Chapter V: Article 51 classifies GPAI models with systemic risk, Article 52 sets the procedure, Article 53 carries the provider obligations including the copyright-policy obligation and the open-source carve-out, and Article 55 adds duties once a model is designated as having systemic risk. Those obligations have applied since 2 August 2025. On the systemic-risk designation: the compute presumption sits in the classification article, Article 51(2), not in Article 55, and I am not going to quote the figure or the measurement point from memory — your counsel should confirm the current consolidated text. Those duties land on the model provider, not on you.
 >
-> Your exposure is narrower but real: confirm the GPAI chain is documented (ours and our upstream's), and watch Article 25 — if you substantially modify or white-label the system, some provider duties can shift your way. We can provide model and system cards, upstream documentation, and contractual assurances where available, subject to diligence and counsel review.
+> Your exposure is narrower but real: confirm the GPAI chain is documented (ours and our upstream's), and watch Article 25 — if you substantially modify or white-label the system, some provider duties can shift your way. Whether that happens is a characterization question for counsel, not a given. We can provide model and system cards, upstream documentation, and contractual assurances where available, subject to diligence and counsel review.
 >
 > Want the GPAI documentation pack to send your legal team alongside the security review?"
 
@@ -268,14 +268,14 @@ Role confusion can complicate an EU AI Act deal. Get **who owes what** straight 
 | Role | Who they are | Owes (the short list) |
 |------|--------------|------------------------|
 | **Provider** | Develops the system, or substantially modifies it and puts it on the market under their name | Arts 9–15 program: risk management (9), data governance (10), documentation (11), logging (12), transparency to deployers (13), human oversight design (14), cybersecurity (15); conformity assessment; EU declaration of conformity; **Art 4** AI literacy for their own staff |
-| **Deployer** | Uses the system under their own authority in a professional capacity | **Art 4** AI literacy for operators · **Art 26** use as instructed, staffed & trained human oversight, logs, workers informed, DPIA where GDPR bites · **Art 27** FRIA for public bodies and specified high-risk areas · **Art 50** disclosure when *they* publish deepfakes or AI-generated content — and watch **Art 25**, which can flip them into the provider role |
+| **Deployer** | Uses the system under their own authority in a professional capacity | **Art 4** AI literacy for operators · **Art 26** use as instructed, staffed & trained human oversight, logs, workers informed, DPIA where GDPR requires one · **Art 27** FRIA *conditionally* — where the deployer is a body governed by public law or a private entity providing public services, or the use is a high-risk system within Art 6(2) (certain biometrics, critical infrastructure, education, employment, law enforcement, administration of justice) — **not** a universal duty · **Art 50** disclosure when *they* publish deepfakes or AI-generated content — and watch **Art 25**, which can shift them into the provider role |
 
 **Ready talk-track lines:**
 
 - **Art 4 (AI literacy):** "Quick check — who owns AI-literate training on your side? Since 2 February 2025 both sides owe it; we supply the material, you run it."
-- **Art 25 (provider-by-configuration):** "Heads-up: white-label or substantially modify, and you can become the provider. Our config boundaries are built to keep you on the deployer side of that line."
+- **Art 25 (provider-by-configuration):** "Heads-up: white-label or substantially modify, and the provider obligations can shift to you. Our config boundaries are built to keep you on the deployer side of that line — where exactly a given change lands is a characterization your counsel makes, not me."
 - **Art 26 (deployer duties):** "As deployer you keep the day-to-day duties — use as instructed, staffed oversight, logs. We hand you the evidence pack so your DPO isn't starting from a blank page."
-- **Art 27 (FRIA):** "Public sector, hiring, education, critical infrastructure? A FRIA is likely required before first use — we provide the system inputs it needs."
+- **Art 27 (FRIA — conditional):** "This is not automatic. Article 27 points at deployers that are bodies governed by public law or private entities providing public services, and at high-risk uses within Article 6(2) — biometrics, critical infrastructure, education, employment, law enforcement, justice. If you're on that list, a FRIA is likely part of your first-use process; if you're not, it probably isn't. Which side you're on is your counsel's call, and we provide the system inputs either way."
 - **Art 50 (chatbot disclosure):** "Since 2 August 2026, chatbots have to disclose they're AI. The intended design includes disclosure controls; the deployer and counsel must approve the customer-facing pattern."
 
 *Remember: we support your program — we don't replace your counsel. Deployer duties stay with the deployer.*
@@ -305,7 +305,27 @@ The EU AI Act should be mapped into the paper process throughout the sales cycle
 - **Qualification**: "Is there a DPO or compliance lead we should involve in the evaluation?"
 - **Demo**: Show compliance features if available; do not imply they are included without an approved scope
 - **Proposal**: Include a compliance summary in every proposal
-- **Closing**: "Part of signing today means your compliance clock starts now — Article 50 transparency has been binding since 2 August 2026, and Annex III high-risk duties land 2 December 2027. The final scope and timeline remain subject to counsel and the signed agreement."
+- **Closing**: "Part of signing today means your compliance clock starts now — Article 50 transparency has been binding since 2 August 2026, and for systems high-risk under Annex III those duties are listed as landing 2 December 2027, with a second limb of 2 August 2028 for Annex I product systems. Whether any of these reach your intended use, and what your dates are, is a determination for your counsel. The final scope and timeline remain subject to counsel and the signed agreement."
+
+---
+
+## Article map: who owes what, and under what condition
+
+Every entry below states the **condition** as well as the duty. Use it to check a claim before you make it; do not read the duty column as "this applies to you". None of this is legal advice and none of it is approved by counsel.
+
+| Article | Duty (short form) | Whose duty | Condition that triggers it | What we can supply |
+|---------|-------------------|-------------|---------------------------|---------------------|
+| **Art 4** | Measures supporting AI literacy for staff operating the system | Provider **and** deployer | Applies to operators generally — not limited to high-risk systems. As replaced by Regulation (EU) 2026/1744, the duty is to take measures supporting the development of AI literacy and it mandates no specific or sufficient level; exact amended wording pending counsel confirmation (CD-015) | Training material where available; the deployer owns workforce responsibility |
+| **Art 25** | Responsibility along the value chain; a deployer can take on provider obligations | Whoever holds the relevant role | Putting own name or trademark on a high-risk system; substantial modification; changing a non-high-risk system's intended purpose so that it becomes high-risk | Configuration-vs-modification boundary documentation; whether a planned change is substantial is counsel's characterization |
+| **Art 26** | Use per instructions of use; assign competent, trained human oversight; keep input-data logs under the deployer's control; inform workers' representatives; DPIA where GDPR requires one | Deployer | Engaged when the deployer puts a high-risk system into service under its own authority | Instructions-of-use documentation, oversight roles and permissions, exportable logs, a data-flow map the DPO can consider in a DPIA |
+| **Art 27** | Fundamental rights impact assessment before first use | Deployer | Deployer is a body governed by public law or a private entity providing public services, **or** the high-risk system is one within Art 6(2) (certain biometrics, critical infrastructure, education, employment, law enforcement, administration of justice). **Not** a universal duty for all deployers or all AI uses | System purpose, categories of persons affected, oversight arrangements, oversight configuration — as inputs to the deployer's own assessment |
+| **Art 50** | Disclose AI interaction to people; disclose deepfakes; machine-readable marking of synthetic content | Deployer and/or provider, depending on the system | Depends on the system: direct interaction with natural persons, emotion recognition or biometric categorisation, deepfakes, and synthetic audio / image / video / text | Disclosure configuration for review; the customer-facing pattern is the deployer's and counsel's decision |
+| **Arts 51–53** | GPAI provider obligations; transparency toward downstream providers; copyright policy | GPAI model provider | Applies to providers placing a GPAI model on the market; applicable since 2 August 2025 | Model and system cards, upstream documentation, contractual assurances where available |
+| **Art 55** | Additional obligations for GPAI models with systemic risk | GPAI model provider | Systemic-risk designation, tied to a compute threshold. **UNVERIFIED:** the threshold figure, its measurement point, and the applicable date are deliberately not stated here — counsel must confirm them against the consolidated text | Nothing on the threshold. We will not quote it from memory |
+| **Art 53(2)** | Open-source conditions relevant to certain GPAI obligations | GPAI model provider | Depends on the licence and on the specific obligation. **UNVERIFIED** — deliberately not modelled in this repo's code | Nothing; treat it as a counsel question |
+| **Art 99** | Administrative fines | Authority, against the party in breach | Three published ceilings: €35M/7% (Art 99(3), Art 5 prohibited practices), €15M/3% (Art 99(4), other obligations), €7.5M/1% (Art 99(5), misleading information to authorities). These are **ceilings published in the Regulation**, not an assessment. Which tier applies, whether Art 99(7) adjustment factors or the Art 99(6) SME / start-up and Art 99(6a) SMC caps are engaged, and whether a fine is imposed at all are **UNVERIFIED** and reserved to counsel. The paragraph-to-tier mapping is itself pending counsel confirmation (CD-014; recorded in `legal/ai-act-excerpts.json`) | Tier reference only — we never estimate, model, or minimise a penalty |
+
+**How to use this table:** find the prospect's intended use, name the condition, and have the prospect's counsel check the condition. If you cannot name the condition, say so — "I need your counsel to confirm whether that applies to you" is a correct and credible answer, and it is what the [live-drill rubric](../../enablement/certification/live-drill-rubric.md) scores.
 
 ---
 
@@ -350,7 +370,7 @@ Cadence: log the objection fields at the end of every call block; review the obj
 
 ## Disclaimer
 
-Sales enablement only — not legal advice; no attorney-client relationship; customer obligations under Arts 4, 25, 26, 27, 50 remain with the deployer; have counsel review any compliance representation.
+Sales enablement only — not legal advice; no attorney-client relationship; no lawyer has reviewed or approved this playbook, and `counsel_status` is `pending` on every objection card in `orchestrator/objection_copilot/cards.py`. Customer obligations under Arts 4, 25, 26, 27, 50 remain with the deployer. Where this playbook states a duty it also states the condition that triggers it, because Arts 4, 26, 27 and 50 are conditional in different ways and none of them is universal. Nothing here states that a duty applies, that it does not apply, or what penalty would follow. Article numbers and dates in this playbook that review could not confirm against the consolidated text are recorded in `legal/ai-act-excerpts.json` and gated on `CD-010` through `CD-017`; have qualified counsel review any compliance representation, and record the outcome in [../../legal/COUNSEL-DECISION-LOG.md](../../legal/COUNSEL-DECISION-LOG.md).
 
 ---
 

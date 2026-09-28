@@ -5,12 +5,19 @@ Ireland market fixture (e.g. "€2.1B AI market in Ireland (2026)") with a fixed
 confidence score. IrelandAEOutbound returns a canned outbound sequence.
 Neither performs live research or API calls; both exist as demo fixtures for
 the Ireland GTM scenario.
+
+Every figure in the fixture is UNVERIFIED demo data with no cited source, and
+the ``competent_authorities`` count is the size of the PROVISIONAL roster in
+``orchestrator.ireland_ai_act`` — not a statement about how many Irish AI Act
+authorities exist. Nothing here is legal advice; do not use it in a
+customer-facing or regulatory statement.
 """
 import asyncio
 from datetime import datetime, timezone
 from typing import Dict
 
 from orchestrator.agents import BaseAgent
+from orchestrator.ireland_ai_act import IrelandAIActTracker
 from orchestrator.models import ModelRouter
 
 
@@ -33,7 +40,19 @@ class IrelandGTMResearcher(BaseAgent):
                 "AdaGPT", "Cortical.io", "Narrative Science", "Aylien",
                 "Boxever", "Swrve", "Logentries", "Intercom"
             ],
-            "competent_authorities": 15,
+            # Size of the PROVISIONAL roster in orchestrator.ireland_ai_act.
+            # This is a count of an unverified research list, NOT the number of
+            # Irish AI Act designated authorities, which is not a known fact.
+            "competent_authorities": len(IrelandAIActTracker.AUTHORITIES),
+            "competent_authorities_status": (
+                "provisional — unverified roster of real Irish public bodies; "
+                "no entry confirmed as an Art 70 designated authority"
+            ),
+            "ai_startups_status": "demo fixture — unverified, not a market claim",
+            "data_status": (
+                "SIMULATED FIXTURE — not live research, not a sourced market "
+                "estimate, and not legal advice"
+            ),
             "ai_office": "European AI Office (EU-level GPAI oversight)",
             "regulatory_framework": "EU AI Act",
         }
@@ -50,9 +69,15 @@ class IrelandGTMResearcher(BaseAgent):
             "market": self.ireland_market,
             "findings": {
                 "market_size": "€2.1B AI market in Ireland (2026)",
+                "market_size_status": "UNVERIFIED fixture figure — no cited source",
                 "growth_rate": "23% YoY",
+                "growth_rate_status": "UNVERIFIED fixture figure — no cited source",
                 "key_verticals": ["FinTech", "MedTech", "AgTech", "Enterprise SaaS"],
-                "compliance_demand": "High - EU AI Act Article 50 active since Aug 2026",
+                "compliance_demand": (
+                    "High - EU AI Act Article 50 transparency obligations are "
+                    "listed as applying from 2026-08-02; UNVERIFIED and requires "
+                    "qualified counsel review before any customer-facing use"
+                ),
             },
             "confidence": 0.85,
             "timestamp": datetime.now(timezone.utc).isoformat(),

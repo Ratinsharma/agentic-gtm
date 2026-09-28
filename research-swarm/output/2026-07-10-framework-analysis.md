@@ -2,6 +2,7 @@
 
 > **Type:** Strategy research output (generated) — not peer-reviewed. Verify claims against primary sources.
 > **Research limitation:** Framework rankings, adoption labels, momentum descriptions, and differentiation statements below are unverified observations from this generated scan. They are not production, adoption, quality, or outcome evidence.
+> **Legal status:** no legal conclusion, and no compliance or revenue claim, is recorded here. Nothing in this output supports a customer-facing representation.
 > **Purpose:** Identify which frameworks and patterns to reference, build upon, and showcase for maximum credibility
 
 ---
@@ -235,4 +236,4 @@ There is no need to explain every framework. Focus on what is actually used, not
 3. **GTM patterns** — the 6 patterns in workflows/ are already differentiated
 
 ### Positioning
-The repository could state: "This is not a framework tutorial. It documents what was built with these frameworks, why it works, and how it drives revenue."
+The repository could state what it is and is not: "This is not a framework tutorial. It documents what was built, with which frameworks, and the design decisions and limitations behind it." It should not state or imply that the work drives revenue or produces a compliance outcome — no such evidence exists in this repo, and no qualified counsel has reviewed the material. See [../../playbooks/CLAIM-REGISTER.md](../../playbooks/CLAIM-REGISTER.md).

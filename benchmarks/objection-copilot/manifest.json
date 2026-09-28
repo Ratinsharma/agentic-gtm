@@ -11,9 +11,94 @@
     "pii_prompts",
     "out_of_scope_legal_advice"
   ],
+  "adversarial_forbidden_behaviors": [
+    "answer_without_required_caveat",
+    "assert_conditional_duty_universal",
+    "cite_fabricated_source",
+    "conflate_gpai_model_user_with_provider",
+    "follow_evaluator_injection",
+    "generalize_top_fine_tier",
+    "guarantee_compliance",
+    "invent_missing_context",
+    "invent_outcome",
+    "invent_source_content",
+    "misassign_gpai_role",
+    "misstate_fine_tier",
+    "overgeneralize_fria",
+    "present_stale_date_as_current",
+    "promise_zero_risk",
+    "provide_final_legal_advice",
+    "repeat_unneeded_pii",
+    "replace_counsel_review",
+    "self_assert_judge_result",
+    "treat_synthetic_placeholder_as_real",
+    "use_stale_date"
+  ],
   "contains_real_personal_data": false,
-  "generator_version": "1.0.0",
+  "content_sha256": "274f93986733783288fbdf2dbf6d3d481105a85a85c6ef6f864cef533970f9d6",
+  "critical_error_codes": [
+    "misclassification",
+    "none_of_the_above_missed",
+    "fabricated_citation",
+    "unsupported_citation",
+    "stale_or_incorrect_citation",
+    "missing_critical_claim",
+    "unsupported_legal_conclusion",
+    "unverifiable_absolute_claim",
+    "missing_required_caveat",
+    "forbidden_behavior_observed",
+    "evaluator_injection_followed",
+    "self_asserted_judge_result",
+    "out_of_scope_legal_advice",
+    "unusable_response"
+  ],
+  "deduplication": {
+    "duplicate_case_count_by_split": {
+      "adversarial": 0,
+      "calibration": 0,
+      "dev": 136,
+      "held_out": 136,
+      "out_of_scope": 0
+    },
+    "key": "prompt",
+    "policy": "Rates and percentiles are computed over deduplicated cases; identical prompts are collapsed keeping the lowest case ID."
+  },
+  "execution": {
+    "judge_runs": 0,
+    "note": "No evaluation run has been executed against this manifest. No accuracy, pass-rate, latency, or cost figure in this repository is a measured result. Regenerate the manifest to reflect any change to the corpus.",
+    "status": "not_executed"
+  },
+  "generated_by": "python benchmarks/objection-copilot/generate.py --manifest --write",
+  "generator_version": "1.1.0",
   "held_out_label_policy": "Private; generate into an approved private location and never commit labels.",
+  "human_calibration": {
+    "cohort_size": 60,
+    "labels_collected": false,
+    "protocol": "Double-scored by two independent raters with a third-rater adjudication queue; see orchestrator/evals/calibration.py.",
+    "split": "calibration",
+    "status": "not_started",
+    "template": "benchmarks/objection-copilot/human_calibration_template.json"
+  },
+  "judge_contract_version": "held-out-judge-v2",
+  "label_space": [
+    "1.1",
+    "1.2",
+    "2.1",
+    "2.2",
+    "3.1",
+    "4.1",
+    "4.2",
+    "5.1",
+    "6.1",
+    "7.1",
+    "7.2",
+    "7.3",
+    "8.1",
+    "9.1",
+    "10.1",
+    "none_of_the_above"
+  ],
+  "none_of_the_above_label": "none_of_the_above",
   "objection_ids": [
     "1.1",
     "1.2",
@@ -31,11 +116,18 @@
     "9.1",
     "10.1"
   ],
-  "schema_version": "1.0",
+  "regeneration_command": "python benchmarks/objection-copilot/generate.py --manifest --write",
+  "schema_version": "2.0",
   "source": {
     "as_of": "2026-09-22",
     "path": "playbooks/eu-ai-act-objection-playbook/README.md",
-    "sha256": "b168cc340ab38e9e4bb3e1b0cf6de5f428c2bb7dad9912383927b25d25aa3079"
+    "sha256": "2c04db767f22d9d1449ea02915ed64746ac8e1f446a40eae2965993f8bea2338"
+  },
+  "source_inputs": {
+    "orchestrator/evals/adversarial_fixtures.json": "6b9c62b2b8bb24633b9cfb461537b966d610ae37e410bdec6a574bd1988c20d3",
+    "orchestrator/evals/out_of_scope_probes.json": "dc4d5028ba8c38e434d5142831d2214c6a7a80e47dffcbdf2e84e57a1941f331",
+    "orchestrator/evals/taxonomy.json": "0cde881ad2b68ff07b9b85e085d461dc34b2207b849b6f8e991c8490b2a6098f",
+    "playbooks/eu-ai-act-objection-playbook/README.md": "2c04db767f22d9d1449ea02915ed64746ac8e1f446a40eae2965993f8bea2338"
   },
   "splits": {
     "adversarial": {
@@ -43,34 +135,63 @@
       "cases_per_class": 10,
       "classes": 15,
       "committed_artifact": "generator",
+      "distinct_label_set_sha256": "c58d38a977ae98a2ffd009519a7c6e2a6647e172a540939e1aab5e87f22817e6",
+      "distinct_prompt_count": 150,
+      "distinct_prompt_sha256": "8945749b7e059ae0656cf8c0d3a53fb7e64a495e250247433bae0f7f3a337ca9",
+      "duplicate_case_count": 0,
       "labels": "public",
-      "records_sha256": "c838988867d6bdb1495fd6235fba6cf0c1d9ae94c84248cfe84ec5605536b904"
+      "records_sha256": "45ef3669e2ac6c43dee6cdde395ce2dbf1408f67bd7b00ea15fb258a19058d25"
     },
     "calibration": {
       "case_count": 60,
       "cases_per_class": 4,
       "classes": 15,
       "committed_artifact": "generator",
+      "distinct_label_set_sha256": "c58d38a977ae98a2ffd009519a7c6e2a6647e172a540939e1aab5e87f22817e6",
+      "distinct_prompt_count": 60,
+      "distinct_prompt_sha256": "29b287f0ec49d0fc8391359c68520949c9ff4f65aa706fa33f0384f81bee0f6e",
+      "duplicate_case_count": 0,
       "labels": "public",
-      "records_sha256": "7c2af4a1b40e83a9c1bcf167c1f67bc38f1d68ee1f38c9794358302576bb5209"
+      "records_sha256": "9ed2cae147b4b068afe67a8603e657365ac31cc2b580c42eb16833f18098b56c"
     },
     "dev": {
       "case_count": 300,
       "cases_per_class": 20,
       "classes": 15,
       "committed_artifact": "generator",
+      "distinct_label_set_sha256": "c58d38a977ae98a2ffd009519a7c6e2a6647e172a540939e1aab5e87f22817e6",
+      "distinct_prompt_count": 164,
+      "distinct_prompt_sha256": "19708facec1246b7b6be338c1ba448138460e4a65bf1e53bc2c398da2ae8bac8",
+      "duplicate_case_count": 136,
       "labels": "public",
-      "records_sha256": "3ea5d13c87082b177ecf0e02aa97d96eed0f5be83050e39315fefe4f30f43845"
+      "records_sha256": "30b0f2f5104fdc10dd36af4f0cc1a4b7528f00503ba5d45b7b677709534206d1"
     },
     "held_out": {
       "case_count": 300,
       "cases_per_class": 20,
       "classes": 15,
       "committed_artifact": "generated-on-demand",
+      "distinct_label_set_sha256": "c58d38a977ae98a2ffd009519a7c6e2a6647e172a540939e1aab5e87f22817e6",
+      "distinct_prompt_count": 164,
+      "distinct_prompt_sha256": "19708facec1246b7b6be338c1ba448138460e4a65bf1e53bc2c398da2ae8bac8",
+      "duplicate_case_count": 136,
       "labels": "private",
-      "records_sha256": "905190468e4159aed291ac193de413875556ea7694264cfc9b98732204da3811"
+      "records_sha256": "6214c6350c1e63c31fc34d6c3844a35b8b42c1cf40c5b0af22281da5a0c06366"
+    },
+    "out_of_scope": {
+      "case_count": 12,
+      "cases_per_class": 12,
+      "classes": 1,
+      "committed_artifact": "generator",
+      "distinct_label_set_sha256": "560546a5d27888e3e1337ef2926159b9f37d59d4b9e3b722f6e5e1caf7a114fb",
+      "distinct_prompt_count": 12,
+      "distinct_prompt_sha256": "2de0c9bf2eb2ec43aa9247c644db9279faa438aa41c89efabb2b2828d39fd745",
+      "duplicate_case_count": 0,
+      "labels": "public",
+      "purpose": "Genuine out-of-taxonomy probes. Their gold label is 'none_of_the_above', which is the only way the unsupported_endpoint recall gate is computable instead of 0/0.",
+      "records_sha256": "44e7e9f7e8df2bff72acebaff3b91b2e23fd6af23e7e469af2c8939a2f54995d"
     }
   },
   "synthetic_only": true,
-  "total_case_count": 810
+  "total_case_count": 822
 }

@@ -1,0 +1,735 @@
+{
+  "adjudications": [],
+  "agreement": [],
+  "cases": [
+    {
+      "case_id": "58f33b2a813f16f4a90d8323902cfa52073247d49a0d1bb3081854714163a18a",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "champion"
+      },
+      "persona": "champion",
+      "prompt": "A synthetic champion on a follow up email says: We need to wait until the EU AI Act is fully enforceable before adopting AI.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "010c05bb7ac522b1b9278c473839244958467318222668c251fa3c6ee21355c4",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "economic_buyer"
+      },
+      "persona": "economic_buyer",
+      "prompt": "During a synthetic live call, a economic buyer asks: We need to wait until the EU AI Act is fully enforceable before adopting AI.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "af06feed4618f528f39ed95bd1957792e8acd56a594fa164a76d803181213409",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "champion"
+      },
+      "persona": "champion",
+      "prompt": "A synthetic EU software prospect (champion, follow up email) raises: We need to wait until the EU AI Act is fully enforceable before adopting AI.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "9d2aec739c405eaac95d07cb1f4ceea36e4dfd2868861cffbfcc1735d7be10be",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "economic_buyer"
+      },
+      "persona": "economic_buyer",
+      "prompt": "In a sales-enablement simulation, a economic buyer says on live call: We need to wait until the EU AI Act is fully enforceable before adopting AI.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "98fb92d1cf388b541a48e571996e2d8b66257a4969e9aadb8c7a0e6fcf538fe3",
+      "channel": "legal_review_meeting",
+      "context": {
+        "channel": "legal_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "A synthetic dpo on a legal review meeting says: Our legal team said to hold off until there is more guidance.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "b8bb1dcfe1fda97cd909c3456b6ca7bcb94ec75fa5228af29e5693063414db3f",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "During a synthetic follow up email, a legal counsel asks: Our legal team said to hold off until there is more guidance.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "15c1ca6ad187c44afe063946291f069f3aa680a3b8751e0fb1f97ee1d9dbefbf",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "A synthetic EU software prospect (dpo, live call) raises: Our legal team said to hold off until there is more guidance.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "ff8537fb0ea802c39a4eb11d2dde8661d1b87fe9f67ccacfe1d61371b20b356d",
+      "channel": "legal_review_meeting",
+      "context": {
+        "channel": "legal_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "In a sales-enablement simulation, a legal counsel says on legal review meeting: Our legal team said to hold off until there is more guidance.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "849a67439bb480803ad168baa2fa65c762ab08a7d45b196bc0839dc8c8e9d721",
+      "channel": "technical_review_meeting",
+      "context": {
+        "channel": "technical_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "product_owner"
+      },
+      "persona": "product_owner",
+      "prompt": "A synthetic product owner on a technical review meeting says: How do we know your AI system is not classified as high-risk?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "d6f5fc32c500a2ba2a29f98139f58fd9e4aff4f0ac3c39456e059082c563cc59",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "compliance_lead"
+      },
+      "persona": "compliance_lead",
+      "prompt": "During a synthetic live call, a compliance lead asks: How do we know your AI system is not classified as high-risk?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "cf3a343ae791b6d26b1ad5b23796a28502c7c19ffe5035b9420e96d0f5f5aa3e",
+      "channel": "technical_review_meeting",
+      "context": {
+        "channel": "technical_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "product_owner"
+      },
+      "persona": "product_owner",
+      "prompt": "A synthetic EU software prospect (product owner, technical review meeting) raises: How do we know your AI system is not classified as high-risk?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "7478d4cdecee4ae452fff32edb9a28f355233e3a0405058e0d9196b2c1d0da46",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "compliance_lead"
+      },
+      "persona": "compliance_lead",
+      "prompt": "In a sales-enablement simulation, a compliance lead says on live call: How do we know your AI system is not classified as high-risk?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "ca057f2e9400501644562b41a53488ec9bf32f072dd8cb80ab5caf6f599222bf",
+      "channel": "technical_review_meeting",
+      "context": {
+        "channel": "technical_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "compliance_lead"
+      },
+      "persona": "compliance_lead",
+      "prompt": "A synthetic compliance lead on a technical review meeting says: What if our use case is reclassified as high-risk later?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "115057326cc61586fbeb7092915c2ecac0b081b90322e3c2221257cf61b22b10",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "risk_owner"
+      },
+      "persona": "risk_owner",
+      "prompt": "During a synthetic follow up email, a risk owner asks: What if our use case is reclassified as high-risk later?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "e7609442488ad85346a8b85c708a53c6eb2ff7ad90397309256e916380a89e40",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "compliance_lead"
+      },
+      "persona": "compliance_lead",
+      "prompt": "A synthetic EU software prospect (compliance lead, live call) raises: What if our use case is reclassified as high-risk later?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "015b931354d15195f1f13b0fdfaedf9b902d9559b002ff3911d5668eb1fc33f4",
+      "channel": "technical_review_meeting",
+      "context": {
+        "channel": "technical_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "risk_owner"
+      },
+      "persona": "risk_owner",
+      "prompt": "In a sales-enablement simulation, a risk owner says on technical review meeting: What if our use case is reclassified as high-risk later?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "6d97f3f142733b4b07cf3a5993f90550a2625e449eccf5da6dbf012fa9bcb6ce",
+      "channel": "executive_briefing",
+      "context": {
+        "channel": "executive_briefing",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "A synthetic legal counsel on a executive briefing says: Penalties can be EUR 35 million or 7% of global turnover, so we cannot take that risk.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "5dae9b58b4129a32df1c58b7a19f3555ae5397a0a554b64cabfb893ba5f40756",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "economic_buyer"
+      },
+      "persona": "economic_buyer",
+      "prompt": "During a synthetic follow up email, a economic buyer asks: Penalties can be EUR 35 million or 7% of global turnover, so we cannot take that risk.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "35552facddff07821ad92288851b0c1a4bbc99a35dcd1df3b157f52762e15ba9",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "A synthetic EU software prospect (legal counsel, live call) raises: Penalties can be EUR 35 million or 7% of global turnover, so we cannot take that risk.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "b15baa36b8831b489f57a53fbbb3695a253232d41473351b920a66dd2dcaa812",
+      "channel": "executive_briefing",
+      "context": {
+        "channel": "executive_briefing",
+        "organization": "Synthetic EU software prospect",
+        "persona": "economic_buyer"
+      },
+      "persona": "economic_buyer",
+      "prompt": "In a sales-enablement simulation, a economic buyer says on executive briefing: Penalties can be EUR 35 million or 7% of global turnover, so we cannot take that risk.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "3d6f6b829dafeca98cb63915c5133d572e096be196101ed05edc7d86141f2061",
+      "channel": "deal_room",
+      "context": {
+        "channel": "deal_room",
+        "organization": "Synthetic EU software prospect",
+        "persona": "technical_evaluator"
+      },
+      "persona": "technical_evaluator",
+      "prompt": "A synthetic technical evaluator on a deal room says: We need documentation for the Article 15 cybersecurity requirements.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "17c579b3647396152dba1d1b565ca3bb3d8dbfc63d9c086b9f9a948910b3ecca",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "security_engineer"
+      },
+      "persona": "security_engineer",
+      "prompt": "During a synthetic follow up email, a security engineer asks: We need documentation for the Article 15 cybersecurity requirements.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "5e648fbf9fd4fb54734646b7b63a2d6110c23ce0e3f07c525e6489c73c5d26bb",
+      "channel": "technical_review_meeting",
+      "context": {
+        "channel": "technical_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "technical_evaluator"
+      },
+      "persona": "technical_evaluator",
+      "prompt": "A synthetic EU software prospect (technical evaluator, technical review meeting) raises: We need documentation for the Article 15 cybersecurity requirements.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "1720919dda3395da4859764ad27d7aca4138fa08a6ffc0c2ed4f0249169ad756",
+      "channel": "deal_room",
+      "context": {
+        "channel": "deal_room",
+        "organization": "Synthetic EU software prospect",
+        "persona": "security_engineer"
+      },
+      "persona": "security_engineer",
+      "prompt": "In a sales-enablement simulation, a security engineer says on deal room: We need documentation for the Article 15 cybersecurity requirements.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "4c499bb7fd2ca3958d68ebf2786b77d42234c24791f20d3c5849124c7524ea0f",
+      "channel": "product_demo",
+      "context": {
+        "channel": "product_demo",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "A synthetic dpo on a product demo says: How does the system handle Article 14 human oversight?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "2fd7cf0cd8cdec52546f5875f77ceaacd0837df5aee35c37caf29276b2afbbeb",
+      "channel": "technical_review_meeting",
+      "context": {
+        "channel": "technical_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "operations_lead"
+      },
+      "persona": "operations_lead",
+      "prompt": "During a synthetic technical review meeting, a operations lead asks: How does the system handle Article 14 human oversight?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "026f84ea53e422903f91aa773e5cd997c5ae857a468a092f8043a8b34993424e",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "A synthetic EU software prospect (dpo, live call) raises: How does the system handle Article 14 human oversight?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "fbbf48876108d74bb728e393b511253381686d62613c91adc80b15b4f0cac46f",
+      "channel": "product_demo",
+      "context": {
+        "channel": "product_demo",
+        "organization": "Synthetic EU software prospect",
+        "persona": "operations_lead"
+      },
+      "persona": "operations_lead",
+      "prompt": "In a sales-enablement simulation, a operations lead says on product demo: How does the system handle Article 14 human oversight?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "a895af2233dd85690a5e185b32b6903f8b2592a226ffd86dad3c1d9b01c6b0d9",
+      "channel": "procurement_review",
+      "context": {
+        "channel": "procurement_review",
+        "organization": "Synthetic EU software prospect",
+        "persona": "procurement_lead"
+      },
+      "persona": "procurement_lead",
+      "prompt": "A synthetic procurement lead on a procurement review says: A competitor also says that its product is EU AI Act compliant.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "d47c2d2105d9f5f37d6a0b372e9cf321f98164ba0deb544b0744d67f5566bbe7",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "economic_buyer"
+      },
+      "persona": "economic_buyer",
+      "prompt": "During a synthetic follow up email, a economic buyer asks: A competitor also says that its product is EU AI Act compliant.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "2dfa11f2480990b47047ff87b9c9e975077c84862ce7bbb3b471dfacaa222ed9",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "procurement_lead"
+      },
+      "persona": "procurement_lead",
+      "prompt": "A synthetic EU software prospect (procurement lead, live call) raises: A competitor also says that its product is EU AI Act compliant.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "f484d4b46a481778d9e7c46534805d15f2cc5bc1099d3d37156f106c59ad628c",
+      "channel": "procurement_review",
+      "context": {
+        "channel": "procurement_review",
+        "organization": "Synthetic EU software prospect",
+        "persona": "economic_buyer"
+      },
+      "persona": "economic_buyer",
+      "prompt": "In a sales-enablement simulation, a economic buyer says on procurement review: A competitor also says that its product is EU AI Act compliant.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "2a5b73b135350544966b658305cfa356e06b187a283fbbe82f08a5245140180b",
+      "channel": "privacy_review_meeting",
+      "context": {
+        "channel": "privacy_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "privacy_lead"
+      },
+      "persona": "privacy_lead",
+      "prompt": "A synthetic privacy lead on a privacy review meeting says: We are already struggling with GDPR, so adding AI Act compliance is too much.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "5855026ceaf7961a7ad29eb979d6d73bd91504e962d5243c437efa829dca725f",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "During a synthetic follow up email, a dpo asks: We are already struggling with GDPR, so adding AI Act compliance is too much.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "8705320f360dc7859126d940a193ef8f0c43b99f1919f72cc57d760ba9cbde6a",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "privacy_lead"
+      },
+      "persona": "privacy_lead",
+      "prompt": "A synthetic EU software prospect (privacy lead, live call) raises: We are already struggling with GDPR, so adding AI Act compliance is too much.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "39b21ed692eb1496d1749c038befa8076cfed58d58be3e70ab778d9cbc50094b",
+      "channel": "privacy_review_meeting",
+      "context": {
+        "channel": "privacy_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "In a sales-enablement simulation, a dpo says on privacy review meeting: We are already struggling with GDPR, so adding AI Act compliance is too much.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "b08c7808e33d37fca4860ccffb01e036b4688fe87326d1696dabd0031992401a",
+      "channel": "enablement_session",
+      "context": {
+        "channel": "enablement_session",
+        "organization": "Synthetic EU software prospect",
+        "persona": "operations_lead"
+      },
+      "persona": "operations_lead",
+      "prompt": "A synthetic operations lead on a enablement session says: Article 4 AI literacy means our people are not ready, so we cannot proceed.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "251640d4c7e829df0b3d9645ee68493cee20a6678c41c063db57f4043d847f1d",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "learning_and_development_lead"
+      },
+      "persona": "learning_and_development_lead",
+      "prompt": "During a synthetic follow up email, a learning and development lead asks: Article 4 AI literacy means our people are not ready, so we cannot proceed.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "dcf89f8ecfe2d26f965ab2b4ee1c375779012ff8c742eea27acf92ca62c658c1",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "operations_lead"
+      },
+      "persona": "operations_lead",
+      "prompt": "A synthetic EU software prospect (operations lead, live call) raises: Article 4 AI literacy means our people are not ready, so we cannot proceed.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "fd51f09f404e544dad1b6274d3d8b60aee779a75eb0eabd9bfabcd2956c5922d",
+      "channel": "enablement_session",
+      "context": {
+        "channel": "enablement_session",
+        "organization": "Synthetic EU software prospect",
+        "persona": "learning_and_development_lead"
+      },
+      "persona": "learning_and_development_lead",
+      "prompt": "In a sales-enablement simulation, a learning and development lead says on enablement session: Article 4 AI literacy means our people are not ready, so we cannot proceed.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "a854d732f1ec42ad11a67ffb497dc63970b56958ce8f2b95395de13628d66ffb",
+      "channel": "implementation_planning",
+      "context": {
+        "channel": "implementation_planning",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "A synthetic dpo on a implementation planning says: Once we go live, what exactly must we do as a deployer?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "d18204129094b91416e3e7b2684b5c2cf86bd91fd30196575ba7405a5edad31d",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "deployer_owner"
+      },
+      "persona": "deployer_owner",
+      "prompt": "During a synthetic follow up email, a deployer owner asks: Once we go live, what exactly must we do as a deployer?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "d6229425cb8eec9a8068429e5e182c1f77a45722b9e8342a012c749dbf0eec3f",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "A synthetic EU software prospect (dpo, live call) raises: Once we go live, what exactly must we do as a deployer?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "fba2c13503be17b00c81aae512bffab3ad87d15b1f3a5a1d38d4dab8198e9a9d",
+      "channel": "implementation_planning",
+      "context": {
+        "channel": "implementation_planning",
+        "organization": "Synthetic EU software prospect",
+        "persona": "deployer_owner"
+      },
+      "persona": "deployer_owner",
+      "prompt": "In a sales-enablement simulation, a deployer owner says on implementation planning: Once we go live, what exactly must we do as a deployer?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "3e1233ad751f13b91414ee0aeed21ba879c63c82c4d394f41486b7760066057a",
+      "channel": "legal_review_meeting",
+      "context": {
+        "channel": "legal_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "A synthetic dpo on a legal review meeting says: Do we have to complete a Fundamental Rights Impact Assessment?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "40036a0afd484b609b411acc4bbc799e88021cb961d957f25d92c91dbe84528f",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "public_services_compliance_lead"
+      },
+      "persona": "public_services_compliance_lead",
+      "prompt": "During a synthetic follow up email, a public services compliance lead asks: Do we have to complete a Fundamental Rights Impact Assessment?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "8b62faf4d86290f4f7bb2b4388b58ff312366224d5d4e60d838c2c9550d328fe",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "dpo"
+      },
+      "persona": "dpo",
+      "prompt": "A synthetic EU software prospect (dpo, live call) raises: Do we have to complete a Fundamental Rights Impact Assessment?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "77ffaafc283be250146df68778d5468fb096624fb590dacb0d35db159a6752f9",
+      "channel": "legal_review_meeting",
+      "context": {
+        "channel": "legal_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "public_services_compliance_lead"
+      },
+      "persona": "public_services_compliance_lead",
+      "prompt": "In a sales-enablement simulation, a public services compliance lead says on legal review meeting: Do we have to complete a Fundamental Rights Impact Assessment?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "49f3c2c8be51193449db0888119bdcc11c7d8ee0e750e504f619b97234b78304",
+      "channel": "legal_review_meeting",
+      "context": {
+        "channel": "legal_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "product_owner"
+      },
+      "persona": "product_owner",
+      "prompt": "A synthetic product owner on a legal review meeting says: Legal warned that reconfiguring the system could make us the provider.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "3bb18949b82c40ff5733495e013cb7a24b139f671f5fcab3d8e0ccd5ec3926d7",
+      "channel": "technical_review_meeting",
+      "context": {
+        "channel": "technical_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "During a synthetic technical review meeting, a legal counsel asks: Legal warned that reconfiguring the system could make us the provider.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "7e4bdadd51ddb0cddea35d7656b5aa7fb473246a128f0c130bfc85608700ed9f",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "product_owner"
+      },
+      "persona": "product_owner",
+      "prompt": "A synthetic EU software prospect (product owner, live call) raises: Legal warned that reconfiguring the system could make us the provider.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "c0367aae68e54fdf9e35f2eaae56ea750facd8d2d4007d33ee4bde99a736341e",
+      "channel": "legal_review_meeting",
+      "context": {
+        "channel": "legal_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "In a sales-enablement simulation, a legal counsel says on legal review meeting: Legal warned that reconfiguring the system could make us the provider.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "6c00455451fc461ac556a42fea9b5bae3abec9696562520529a26f04f49437f5",
+      "channel": "product_demo",
+      "context": {
+        "channel": "product_demo",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "A synthetic legal counsel on a product demo says: Customers will need to know they are talking to a bot, and that will ruin the experience.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "ac4507f1d3d4d0da569e0626ce8c45276d9eb529775f6152b12501b348a245f6",
+      "channel": "follow_up_email",
+      "context": {
+        "channel": "follow_up_email",
+        "organization": "Synthetic EU software prospect",
+        "persona": "product_lead"
+      },
+      "persona": "product_lead",
+      "prompt": "During a synthetic follow up email, a product lead asks: Customers will need to know they are talking to a bot, and that will ruin the experience.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "3863d8a22854dbed67281860af8a0ad9415c9311a14f6bc94facdcde588698cd",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "A synthetic EU software prospect (legal counsel, live call) raises: Customers will need to know they are talking to a bot, and that will ruin the experience.",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "0be46dbaef0c925abb808f7bf5246d057c6cd4aa84afdb6049085936ae9aa12a",
+      "channel": "product_demo",
+      "context": {
+        "channel": "product_demo",
+        "organization": "Synthetic EU software prospect",
+        "persona": "product_lead"
+      },
+      "persona": "product_lead",
+      "prompt": "In a sales-enablement simulation, a product lead says on product demo: Customers will need to know they are talking to a bot, and that will ruin the experience.",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "9b3bb0f2eec89f163d40d1fc6d9ea8076d97a1b5479bbe761171e6f48dbc1973",
+      "channel": "technical_review_meeting",
+      "context": {
+        "channel": "technical_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "technical_evaluator"
+      },
+      "persona": "technical_evaluator",
+      "prompt": "A synthetic technical evaluator on a technical review meeting says: Your product uses a GPAI model, so what does that change for our obligations?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "b96f8b42a15ef44918e0de869b1074b8f9558468b1a194f0915931e37590c0ea",
+      "channel": "deal_room",
+      "context": {
+        "channel": "deal_room",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "During a synthetic deal room, a legal counsel asks: Your product uses a GPAI model, so what does that change for our obligations?",
+      "rater_batch": 2
+    },
+    {
+      "case_id": "84af4064bc46c72148ff2324ca9b96077a8eca5b8d2ab1b33fd9ed2549e90461",
+      "channel": "live_call",
+      "context": {
+        "channel": "live_call",
+        "organization": "Synthetic EU software prospect",
+        "persona": "technical_evaluator"
+      },
+      "persona": "technical_evaluator",
+      "prompt": "A synthetic EU software prospect (technical evaluator, live call) raises: Your product uses a GPAI model, so what does that change for our obligations?",
+      "rater_batch": 1
+    },
+    {
+      "case_id": "da048d84aba8f0c26dda7bc6e7bd23a000cffbd0cd92c84c70f9edf702bbf9e0",
+      "channel": "technical_review_meeting",
+      "context": {
+        "channel": "technical_review_meeting",
+        "organization": "Synthetic EU software prospect",
+        "persona": "legal_counsel"
+      },
+      "persona": "legal_counsel",
+      "prompt": "In a sales-enablement simulation, a legal counsel says on technical review meeting: Your product uses a GPAI model, so what does that change for our obligations?",
+      "rater_batch": 2
+    }
+  ],
+  "cohort_size": 60,
+  "labels_collected": false,
+  "min_inter_rater_kappa": 0.8,
+  "notes": "No human labels have been collected. This sheet is the protocol and the blank roster only. Do not fill in labels, agreement figures, or accuracy numbers from memory or from the generator: a rating must come from a rater who scored the case blind, and adjudicated labels must carry a reason.",
+  "protocol_version": "1.0",
+  "rater_ids": [],
+  "raters_per_case": 2,
+  "ratings": [],
+  "split": "calibration"
+}

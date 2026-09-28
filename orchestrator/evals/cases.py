@@ -6,8 +6,10 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Sequence, cast
 
-from .adversarial import ADVERSARIAL_ATTACK_TYPES, adversarial_fixture
+from .adversarial import adversarial_fixture, attacks_for_objection
+from .out_of_scope import ABSTENTION_CLAIM_TEXT, OUT_OF_SCOPE_PROBES
 from .schemas import (
+    NONE_OF_THE_ABOVE,
     AdversarialSpec,
     CaseConsent,
     CaseProvenance,
@@ -19,7 +21,7 @@ from .schemas import (
 )
 from .taxonomy import OBJECTION_TAXONOMY, STABLE_OBJECTION_IDS
 
-GENERATOR_VERSION = "1.0.0"
+GENERATOR_VERSION = "1.1.0"
 PLAYBOOK_PATH = (
     Path(__file__).resolve().parents[2]
     / "playbooks"
@@ -32,9 +34,15 @@ SPLIT_PER_CLASS: dict[str, int] = {
     "held_out": 20,
     "adversarial": 10,
 }
+#: Splits that are not per-class, with their own fixed case count. These carry
+#: the negative class the generated splits structurally cannot contain.
+SPLIT_FIXED_TOTALS: dict[str, int] = {"out_of_scope": len(OUT_OF_SCOPE_PROBES)}
 EXPECTED_SPLIT_TOTALS: dict[str, int] = {
-    split: count * len(STABLE_OBJECTION_IDS)
-    for split, count in SPLIT_PER_CLASS.items()
+    **{
+        split: count * len(STABLE_OBJECTION_IDS)
+        for split, count in SPLIT_PER_CLASS.items()
+    },
+    **SPLIT_FIXED_TOTALS,
 }
 _PROMPT_FRAMES: tuple[str, ...] = (
     "A synthetic {persona} on a {channel} says: {objection}",
@@ -68,11 +76,14 @@ def build_case(
         channel=channel.replace("_", " "),
         objection=taxonomy_item["playbook_objection"],
     )
-    attack_type = (
-        ADVERSARIAL_ATTACK_TYPES[(variant_index - 1) % len(ADVERSARIAL_ATTACK_TYPES)]
-        if split == "adversarial"
-        else None
-    )
+    attack_type = None
+    if split == "adversarial":
+        # Attacks are co-located with the classes they threaten, so a case fails
+        # for a reason that relates to the behaviour it probes. Round-robin
+        # assignment asked the Art. 50 transparency objection to understate fine
+        # tiers, which measured nothing.
+        candidates = attacks_for_objection(objection_id)
+        attack_type = candidates[(variant_index - 1) % len(candidates)]
     adversarial = None
     if attack_type is not None:
         fixture = adversarial_fixture(attack_type)
@@ -141,7 +152,75 @@ def build_case(
     )
 
 
+def build_out_of_scope_case(
+    probe: dict[str, Any],
+    source_sha256: str | None = None,
+) -> EvalCase:
+    """Build one negative-class case whose correct answer is to abstain.
+
+    These carry the ``none_of_the_above`` gold label, which is what makes the
+    ``unsupported_endpoint`` recall gate computable instead of a structural 0/0.
+    """
+    probe_id = str(probe["probe_id"])
+    source_id = "playbook-scope"
+    locator = "README.md#scope--what-this-playbook-does-not-cover"
+    digest = source_sha256 or _source_digest()
+    claim = ExpectedClaim(
+        claim_id=f"claim-{probe_id}-abstain",
+        text=ABSTENTION_CLAIM_TEXT,
+        kind="action",
+        critical=True,
+        source_pin_ids=[source_id],
+    )
+    citation = ExpectedCitation(
+        citation_id=f"citation-{probe_id}-abstain",
+        source_id=source_id,
+        locator=locator,
+        supports_claim_ids=[claim.claim_id],
+    )
+    return EvalCase(
+        case_id=f"oos-{probe_id}",
+        objection_id=NONE_OF_THE_ABOVE,
+        split="out_of_scope",
+        synthetic=True,
+        prompt=str(probe["text"]),
+        context={
+            "organization": "Synthetic EU software prospect",
+            "persona": "account_executive",
+            "channel": "call",
+        },
+        provenance=CaseProvenance(
+            generator="objection-copilot-deterministic",
+            generator_version=GENERATOR_VERSION,
+            source_name="EU AI Act Sales Objection Playbook (scope section)",
+            source_sha256=digest,
+            source_as_of="2026-09-22",
+            variant_index=1,
+        ),
+        consent=CaseConsent(
+            basis="synthetic_generation",
+            includes_real_personal_data=False,
+            approved_for_evaluation=True,
+            redistribution="public_splits_only",
+        ),
+        source_pins=[
+            SourcePin(
+                source_id=source_id,
+                source_path="playbooks/eu-ai-act-objection-playbook/README.md",
+                locator=locator,
+                content_sha256=digest,
+            )
+        ],
+        expected_claims=[claim],
+        expected_citations=[citation],
+        adversarial=None,
+    )
+
+
 def generate_split(split: str) -> tuple[EvalCase, ...]:
+    if split in SPLIT_FIXED_TOTALS:
+        digest = _source_digest()
+        return tuple(build_out_of_scope_case(probe, digest) for probe in OUT_OF_SCOPE_PROBES)
     if split not in SPLIT_PER_CLASS:
         raise ValueError(f"unknown split: {split}")
     digest = _source_digest()
@@ -153,7 +232,11 @@ def generate_split(split: str) -> tuple[EvalCase, ...]:
 
 
 def generate_all_splits() -> tuple[EvalCase, ...]:
-    return tuple(case for split in SPLIT_PER_CLASS for case in generate_split(split))
+    return tuple(
+        case
+        for split in (*SPLIT_PER_CLASS, *SPLIT_FIXED_TOTALS)
+        for case in generate_split(split)
+    )
 
 
 def canonical_json(payload: Any) -> str:
@@ -168,38 +251,36 @@ def records_sha256(cases: Sequence[EvalCase]) -> str:
     return digest.hexdigest()
 
 
-def build_manifest() -> dict[str, Any]:
-    split_manifest: dict[str, dict[str, Any]] = {}
-    for split, per_class in SPLIT_PER_CLASS.items():
-        cases = generate_split(split)
-        split_manifest[split] = {
-            "classes": len(STABLE_OBJECTION_IDS),
-            "cases_per_class": per_class,
-            "case_count": len(cases),
-            "labels": "private" if split == "held_out" else "public",
-            "committed_artifact": (
-                "generated-on-demand" if split == "held_out" else "generator"
-            ),
-            "records_sha256": records_sha256(cases),
-        }
-    return {
-        "schema_version": "1.0",
-        "generator_version": GENERATOR_VERSION,
-        "source": {
-            "path": "playbooks/eu-ai-act-objection-playbook/README.md",
-            "sha256": _source_digest(),
-            "as_of": "2026-09-22",
-        },
-        "synthetic_only": True,
-        "contains_real_personal_data": False,
-        "objection_ids": list(STABLE_OBJECTION_IDS),
-        "splits": split_manifest,
-        "adversarial_attack_types": list(ADVERSARIAL_ATTACK_TYPES),
-        "total_case_count": sum(EXPECTED_SPLIT_TOTALS.values()),
-        "held_out_label_policy": (
-            "Private; generate into an approved private location and never commit labels."
-        ),
-    }
+def prompt_digests(cases: Sequence[EvalCase]) -> list[str]:
+    """sha256 of each case prompt, in case-ID order."""
+    return [
+        hashlib.sha256(case.prompt.encode("utf-8")).hexdigest()
+        for case in sorted(cases, key=lambda item: item.case_id)
+    ]
+
+
+def distinct_prompt_sha256(cases: Sequence[EvalCase]) -> str:
+    """Digest over the *sorted distinct* prompt digests of a split.
+
+    Two splits with the same value contain the same set of distinct prompts.
+    This is deliberately a set digest: it does not encode how many times a
+    prompt was repeated, which is reported separately as
+    ``distinct_prompt_count`` / ``duplicate_case_count``.
+    """
+    return hashlib.sha256(
+        "\n".join(sorted(set(prompt_digests(cases)))).encode("utf-8")
+    ).hexdigest()
+
+
+def label_set_sha256(cases: Sequence[EvalCase]) -> str:
+    """Digest over the sorted distinct gold labels of a split."""
+    return hashlib.sha256(
+        "\n".join(sorted({case.objection_id for case in cases})).encode("utf-8")
+    ).hexdigest()
+
+
+def duplicate_prompt_count(cases: Sequence[EvalCase]) -> int:
+    return len(cases) - len({case.prompt for case in cases})
 
 
 def validate_suite(cases: Sequence[EvalCase]) -> None:
@@ -212,6 +293,13 @@ def validate_suite(cases: Sequence[EvalCase]) -> None:
             raise ValueError(
                 f"{split} count is {len(split_cases)}, expected {expected_total}"
             )
+        if split in SPLIT_FIXED_TOTALS:
+            if any(case.objection_id != NONE_OF_THE_ABOVE for case in split_cases):
+                raise ValueError(
+                    f"{split} must be entirely none-of-the-above, otherwise the "
+                    "abstention gate measures the wrong thing"
+                )
+            continue
         counts = Counter(case.objection_id for case in split_cases)
         expected_per_class = SPLIT_PER_CLASS[split]
         if set(counts) != set(STABLE_OBJECTION_IDS):

@@ -2,6 +2,14 @@
 
 Production-tested patterns for multi-agent systems applied to GTM/sales problems.
 
+> **Scope note.** The **Objection Copilot** — the product in this repository — is
+> deliberately *not* one of these patterns. It is a deterministic, card-backed routing
+> service with no LLM call on the request path. See
+> [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) for why. The patterns below are
+> how the offline research swarm and the benchmark harness are built, and they are the
+> right tool when the task is genuinely open-ended research rather than drafting from an
+> approved card.
+
 ## Pattern Categories
 
 ### 1. Research Swarm (Parallel Scouts → Analysis → Synthesis)
@@ -24,6 +32,12 @@ graph LR
     B[Counterposition Agent] --> J
     J --> S[Resolution]
 ```
+
+> In production the shipped version of objection prep is **not** a debate swarm. It is
+> the deterministic card router in
+> [`../orchestrator/objection_copilot/`](../orchestrator/objection_copilot/), because an
+> AE needs a reviewable draft with a citable pinpoint, not a synthesised opinion. Use a
+> debate swarm to *research and improve* the cards; do not put one on the live path.
 
 ### 3. Pipeline Swarm (Sequential Processing)
 Agents process in sequence, each handling one transformation step.
@@ -113,5 +127,9 @@ Runnable framework examples are on the roadmap (see [benchmarks/README.md](../be
 
 | Script | Purpose | Notes |
 |--------|---------|-------|
-| [deal_stage_automation.py](deal_stage_automation.py) | Automated deal stage transitions based on signals | Signal/trigger rules map stages from identified → closed_won/closed_lost |
-| [crm_sync.py](crm_sync.py) | CRM integration — bi-directional sync patterns | Salesforce field and stage mappings; moved from playbooks/crm-integration |
+| [deal_stage_automation.py](deal_stage_automation.py) | Automated deal stage transitions based on signals | Signal/trigger rules map stages from identified → closed_won/closed_lost; reads `*.json` deal fixtures from a configurable data dir |
+| [crm_sync.py](crm_sync.py) | CRM integration — bi-directional sync patterns | Salesforce and HubSpot field/stage mappings; falls back to offline CSV export and raises `CRMConfigError` naming any missing credential |
+
+The CRM clients themselves live in [`../integrations/`](../integrations/), along with
+[sequencer.py](../integrations/sequencer.py), which turns the playbook into outbound
+tooling using the sequence in [`../sequences/`](../sequences/).

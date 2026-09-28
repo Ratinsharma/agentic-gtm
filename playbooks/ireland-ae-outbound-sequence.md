@@ -1,13 +1,14 @@
 ---
 owner: Ratin Sharma (repo owner)
-version: "1.0"
+version: "1.1"
 review_by: 2026-12-22
-status: Active
+status: Draft — NOT approved for live outreach
+counsel_status: pending
 ---
 
 # 🇮🇪 Ireland AE Outbound Sequence
 
-*Structure follows [playbooks/_TEMPLATE.md](_TEMPLATE.md). Review cadence: quarterly — last reviewed 2026-09-22, next review by 2026-12-22.*
+*Structure follows [playbooks/_TEMPLATE.md](_TEMPLATE.md). Review cadence: quarterly — last reviewed 2026-09-22, next review by 2026-12-22. Front-matter `status` is **Draft — NOT approved for live outreach** and `counsel_status` is `pending`; the word "Active" must not be used for this playbook until a counsel decision is recorded in [../legal/COUNSEL-DECISION-LOG.md](../legal/COUNSEL-DECISION-LOG.md).*
 
 ## 30-Day Multi-Channel Outreach Playbook for Ireland AI Market
 
@@ -17,20 +18,21 @@ status: Active
 
 All outbound in this sequence is subject to EU/Irish privacy and electronic-communications rules. This playbook is not a legal approval.
 
-> **NOT YET APPROVED FOR LIVE OUTREACH:** The controller identity, privacy notice, DPO designation, and electronic-communications channel rules below are assumptions and placeholders. Do not send until counsel has approved the controller, notice, channel, lawful basis, opt-out process, retention period, and suppression-list process.
+> **NOT YET APPROVED FOR LIVE OUTREACH:** The controller identity, privacy notice, DPO designation, and electronic-communications channel rules below are assumptions and placeholders. Do not send until counsel has approved the controller, notice, channel, lawful basis, opt-out process, retention period, and suppression-list process. Track that approval as `CD-002`, `CD-003`, and `CD-004` in [../legal/COUNSEL-DECISION-LOG.md](../legal/COUNSEL-DECISION-LOG.md).
 
 ### Draft GDPR position: Legitimate Interests — Art 6(1)(f) GDPR
 
 - **Purpose:** B2B prospecting of relevant sales leaders at AI/SaaS companies for a directly relevant offering. This is a proposed purpose, not an approved lawful-basis determination.
 - **Necessity:** The controller must document why the selected channel is necessary and proportionate, including the data sources, audience, and alternatives considered.
 - **Balancing:** The controller must document the expected impact on the recipient and safeguards. Re-run the LIA before launch and whenever targeting, channels, or data sources change.
+- **Where the assessment lives:** [../legal/LIA-TEMPLATE.md](../legal/LIA-TEMPLATE.md) is the blank assessment to complete. It is a DRAFT and contains no approved conclusion.
 
 ### Art 14 GDPR Privacy Notice (first contact)
 
 Every approved first-touch message must make the approved notice available (link to a full notice or include a short form):
 
-1. **Source of data:** LinkedIn (public profile) and/or the company website — not a purchased list of sensitive data. Record the source for each contact.
-2. **Purposes:** B2B outreach about sales/AI workflow services under the controller's approved lawful basis.
+1. **Source of data:** the notice must name **every** source actually used, and the record must match the tooling in [Tools & Resources](#tools--resources) below — LinkedIn (public profile and/or LinkedIn Sales Navigator search results), Apollo.io, Hunter.io, and the company website. The controller must decide, with counsel, which of these are in scope for the notice and must not describe a source as "public" merely because a tool returned it. Record the actual source for each contact; a per-contact source field is required before the first send.
+2. **Purposes:** B2B outreach about sales/AI workflow services under the controller's approved lawful basis. This is a proposed purpose until counsel approves it.
 3. **Retention period:** Prospect records kept **6 months** from last contact, then deleted (suppression-list entries kept only to honor the opt-out). This period is a proposed operating assumption and requires counsel approval.
 4. **Data-subject rights:** Right of access, rectification, erasure, restriction, objection, and complaint to the Data Protection Commission (Ireland's supervisory authority).
 5. **Controller legal name:** `[FOUNDER-CONTROLLER LEGAL NAME — PLACEHOLDER; NOT YET APPROVED]`.
@@ -38,7 +40,12 @@ Every approved first-touch message must make the approved notice available (link
 7. **Privacy contact:** `ratinsharma99@gmail.com` — privacy contact only; a Gmail address is not automatically a DPO designation.
 8. **DPO:** `[FOUNDER-CONTROLLER / APPOINTED DPO — PLACEHOLDER; NOT YET APPROVED]`. Do not describe the privacy contact as a DPO unless that appointment is confirmed in writing.
 
-Suggested first-touch line for a counsel-approved channel: *"You're receiving this because I found your professional contact information in [approved source] and believe it is relevant to your role. Here's our privacy notice: [approved link]. Not interested? One click and I won't contact you again: [unsubscribe]."*
+**Short-form notice consistency rule:** the short form, the full notice at [PRIVACY-NOTICE-DRAFT.md](PRIVACY-NOTICE-DRAFT.md), and the per-contact source record must say the same thing about sources. If the tooling changes, all three change together or none of them change.
+
+**Where the notice can fit, and where it cannot.** A 300-character LinkedIn connection request cannot carry the Art 14 information, so it does not pretend to. It points to the approved notice instead:
+
+- **Email first touch (notice fits):** *"You're receiving this because I found your professional contact information in [approved source] and believe it is relevant to your role. Here's our privacy notice: [approved link]. Not interested? One click and I won't contact you again: [unsubscribe]."*
+- **LinkedIn connection request (notice does not fit — offer it, do not compress it):** send the approved notice as the first message after acceptance, and say so in the request. A consent-request or personal-data summary that is truncated to fit 300 characters is not a compliant substitute for the notice; counsel decides whether the offer-and-send pattern is sufficient for a LinkedIn first touch, and the request must not imply that the notice has already been provided when it has not.
 
 ### Irish electronic communications — S.I. 336/2011 Reg 13
 
@@ -78,10 +85,10 @@ Regulation 13 of S.I. No. 336/2011 is the citation used for this gate.
 
 **Research Actions:**
 1. Identify VP Sales, Head of Sales, Sales Director at each account
-2. Find LinkedIn profile + email (use Apollo.io, Hunter.io, or manual search)
+2. Find LinkedIn profile + email (use Apollo.io, Hunter.io, LinkedIn Sales Navigator, or manual search — every one of these is a data source that the Art 14 notice must account for, see item 1 under [Art 14 GDPR Privacy Notice](#art-14-gdpr-privacy-notice-first-contact))
 3. Map to MEDDPICC: identify current pain points from job postings, press releases, earnings calls
 4. Score account fit (1-5) based on: AI maturity, sales team size, current tooling, funding stage
-5. **Record data source** (LinkedIn URL or company-site URL) per contact for the Art 14 notice, and check the suppression list before adding anyone — never sequence anyone already suppressed
+5. **Record the actual data source per contact** — one of LinkedIn profile, LinkedIn Sales Navigator result, Apollo.io, Hunter.io, or company website — in a per-contact field, and check the suppression list before adding anyone. Never sequence anyone already suppressed. If a contact has more than one source, record all of them.
 
 ### Day 3-4: Message Development
 
@@ -94,7 +101,10 @@ Regulation 13 of S.I. No. 336/2011 is the citation used for this gate.
 **Template variables:** `{{sender_name}}` = your name, `{{company}}` = your company — fill both at send time. The worked examples below keep names concrete so you can see the finished shape.
 
 **LinkedIn Connection Request (300 chars):**
+
 > Hi [Name], I help AI sales leaders in EMEA build agentic workflows that automate MEDDPICC qual and objection handling. Saw [company] is [specific trigger] — would love to connect and share what's working. If you'd rather not hear from me, reply "no thanks" and I won't contact you again.
+
+> **The Art 14 notice does not fit in 300 characters — do not compress it to fit.** Send the approved notice as the first message after acceptance, and tell the prospect it is coming. Do not write "see our privacy notice" and then send nothing. If counsel approves a different LinkedIn first-touch pattern, record it in [../legal/COUNSEL-DECISION-LOG.md](../legal/COUNSEL-DECISION-LOG.md) as `CD-002` before use.
 
 **Cold Email (150 words):**
 > Subject: [Company] + agentic sales workflows
@@ -160,7 +170,7 @@ Same account and trigger as the worked email, so the two touches tell one cohere
 
 > Hi [example: Aoife — VP Sales], I help AI sales leaders in EMEA build agentic workflows that automate MEDDPICC qual and objection handling. Saw [example: Irish fintech scaling to Series B] is hiring 12 AEs in Dublin — would love to connect and share what's working. If you'd rather not hear from me, reply "no thanks" and I won't contact you again.
 
-*Note: the bracketed placeholder-brand is longer than the template's `[company]`, which pushes the worked example past the 300-char ceiling. With a real company name in place, it lands back under the limit — check the final char count before sending.*
+*Note: the bracketed placeholder-brand is longer than the template's `[company]`, which pushes the worked example past the 300-char ceiling. With a real company name in place, it lands back under the limit — check the final char count before sending. The Art 14 notice still does not fit at 300 characters; the first message after acceptance carries it, as described above.*
 
 ### Day 5-7: Outreach Execution
 
@@ -180,9 +190,10 @@ Same account and trigger as the worked email, so the two touches tell one cohere
 
 **Pre-Send Compliance Check (every send, every channel):**
 1. Verify recipient is **not on the suppression list** — skip if present
-2. Confirm the Art 14 privacy notice is linked/available on first contact
+2. Confirm the Art 14 privacy notice is linked/available on first contact (email: included or linked in the message; LinkedIn: sent as the first message after acceptance)
 3. Confirm the one-click / "do not contact again" opt-out line is present
 4. Log any opt-out reply to the suppression list **within 24 hours** (email, LinkedIn, or verbal)
+5. Confirm the recorded data source for this contact matches what the notice says was used
 
 ---
 
@@ -316,6 +327,8 @@ The 25-dial calling structure is now written — see [call-block.md](call-block.
 | Notion | Suppression list + manual tracking (pipeline/referral logging is manual; sequencer/CRM integration is on the roadmap — see `workflows/crm_sync.py`) | Free |
 | LinkedIn Sales Navigator | Advanced search | $79/mo |
 
+**Data-source note:** Apollo.io, Hunter.io, and LinkedIn Sales Navigator are contact-data tools, and every record they return is a data source for the Art 14 notice. Adding or removing a tool from this table is a change to the notice — update the notice, the per-contact source field, and the LIA together, or do not change the tool. Whether using any of these tools is consistent with the approved lawful basis and the S.I. 336/2011 channel position above is a question for counsel (`CD-003`, `CD-004`), not a decision this playbook makes.
+
 ---
 
 ## Success Metrics (30-Day Example Targets)
@@ -337,4 +350,4 @@ These are example targets to tune for the pilot, not measured results or benchma
 
 *Part of the agentic-gtm toolkit. See `orchestrator/` for automation scripts.*
 
-*Privacy: outbound runs under GDPR Art 6(1)(f) legitimate interests with an Art 14 notice on first contact. Contact / privacy requests: ratinsharma99@gmail.com. Do-not-contact-again requests are honored within 24 hours.*
+*Privacy: a GDPR Art 6(1)(f) legitimate-interests position and an Art 14 notice are **proposed for this motion and are not approved** — see [../legal/LIA-TEMPLATE.md](../legal/LIA-TEMPLATE.md) and [../legal/COUNSEL-DECISION-LOG.md](../legal/COUNSEL-DECISION-LOG.md). Contact / privacy requests: ratinsharma99@gmail.com (privacy contact only; not a DPO unless appointed in writing). Do-not-contact-again requests are honored within 24 hours.*
