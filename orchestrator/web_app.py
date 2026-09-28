@@ -46,6 +46,7 @@ from orchestrator.pilot_store import PilotStore, PilotStoreConflictError
 from orchestrator.security import limits
 from orchestrator.security.client_id import client_id
 from orchestrator.security.logging import configure_stdout, log_safe_event, principal_tag
+from orchestrator.security.pilot_metrics import record_outcome
 
 logger = logging.getLogger(__name__)
 WEB_ROOT = Path(__file__).resolve().parents[1] / "web"
@@ -124,6 +125,46 @@ def _error(
     )
     response.headers["X-Request-ID"] = request_id
     return response
+
+
+def _pilot_outcome(result: Any) -> str:
+    """Map one response to its closed outcome vocabulary.
+
+    A clarify is not a failed draft: the system did the right thing by refusing
+    to guess, and the pilot question is how often that happens. It gets its own
+    outcome so "the router could not answer" is never folded into "the answer
+    was rejected", which would make the refusal rate look like a defect rate.
+    """
+    if result.clarification is not None:
+        reason = result.clarification.reason
+        return "clarify_ambiguous" if reason == "ambiguous_match" else "clarify_weak"
+    if result.status == "ready_for_ae_review":
+        return "draft_ready"
+    return "draft_blocked"
+
+
+def _log_pilot_outcome(
+    request: web.Request,
+    email: str,
+    *,
+    outcome: str,
+    objection_id: str = "none",
+    match_method: str = "none",
+) -> None:
+    """Count one outcome so Gate 6 evidence is derivable from logs.
+
+    Delegates to `orchestrator.security.pilot_metrics`, which owns the closed
+    vocabulary. The security logger is not used for this: its allowlist is
+    narrow on purpose, and widening it to carry product dimensions would trade an
+    audit property for a reporting convenience.
+    """
+    record_outcome(
+        outcome,
+        objection_id=objection_id,
+        match_method=match_method,
+        principal_tag=principal_tag(email),
+        request_id=_request_id(request),
+    )
 
 
 async def _release_idempotency(store: Any, email: str, key: str) -> None:
@@ -602,6 +643,7 @@ def create_app(
                 request_id=_request_id(request),
                 principal=principal_tag(session.email),
             )
+            _log_pilot_outcome(request, session.email, outcome="replayed")
             response = web.json_response(previous, status=202)
             response.headers["Idempotent-Replay"] = "true"
             return response
@@ -611,6 +653,7 @@ def create_app(
             # Release the claim so a corrected retry is not blocked by the
             # request that could not produce a run.
             await _release_idempotency(store, session.email, key)
+            _log_pilot_outcome(request, session.email, outcome="no_card_matched")
             return _error(
                 request,
                 422,
@@ -653,6 +696,13 @@ def create_app(
             status_code=202,
             request_id=_request_id(request),
             principal=principal_tag(session.email),
+        )
+        _log_pilot_outcome(
+            request,
+            session.email,
+            outcome=_pilot_outcome(result),
+            objection_id=result.classification.objection_id or "none",
+            match_method=result.classification.match_method,
         )
         response = web.json_response(saved, status=202)
         response.headers["Location"] = f"/v1/objections/{result.run_id}"

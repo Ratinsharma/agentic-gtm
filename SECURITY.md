@@ -60,7 +60,17 @@ Data-subject requests are served by the application itself: `GET /v1/account/exp
 
 Security scanners are development and CI tooling, not runtime dependencies. Install the bounded tool versions with `python -m pip install -e ".[security]"`; Python 3.10+ remains the minimum runtime. The pre-commit configuration and `.github/workflows/security.yml` define dependency audit, Bandit, and secret-scan policy. A report may only state that a scan passed when that scan actually ran; if a tool is unavailable, report it as not run rather than passed. Accordingly the CI gates fail loudly when a required scanner is missing rather than skipping with a warning.
 
-Two supply-chain gaps are known and accepted rather than hidden: `requirements.txt` uses version ranges rather than a hash-pinned lockfile, and GitHub Actions are referenced by tag rather than by commit SHA. Both are listed in `docs/READINESS.md` as open items for the first external release, because pinning them properly is a deliberate maintenance commitment rather than a one-line change.
+Two supply-chain controls are enforced rather than documented. `requirements.lock` is a
+hash-pinned resolution of `requirements.txt`, and a CI job both proves it resolves with
+`--require-hashes` and fails if it drifts from `requirements.txt`; `pip-audit` runs against
+it as well, because the lock is what a reproducible deploy installs. Every GitHub Action
+reference is pinned to a commit SHA, and `.github/scripts/pin_actions.py` fails the
+Security workflow if any of them is re-pointed at a tag. The major-version tag is kept in
+a trailing comment so Dependabot still tracks the dependency.
+
+One gap remains and is stated rather than hidden: the lock pins hashes for the platforms
+`pip-compile` resolved on (Linux/macOS wheels for CPython 3.11), so a Windows-only
+resolution is not covered by it.
 
 ## Honest Limitations
 

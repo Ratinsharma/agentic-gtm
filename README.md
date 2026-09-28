@@ -47,6 +47,10 @@
 | [`docs/`](./docs/) | [Architecture](./docs/ARCHITECTURE.md), [Readiness and the 10/10 rubric](./docs/READINESS.md), [Troubleshooting and keyboard reference](./docs/TROUBLESHOOTING.md). |
 | [`tests/`](./tests/) | The pytest suite: copilot routing, card content contracts, keyboard/UI behaviour, web auth and tenancy, privacy controls, CRM hardening, and the eval gates. |
 | [`render.yaml`](./render.yaml) | The private Render web service and PostgreSQL blueprint. Ships with the copilot **disabled**. |
+| [`CHANGELOG.md`](./CHANGELOG.md) | What changed and when, including superseded claims. |
+| [`SECURITY.md`](./SECURITY.md) | Reporting process, secret rotation policy, log-content policy, and the supply-chain controls CI enforces. |
+| [`ROLLOUT.md`](./ROLLOUT.md) | How the pilot is actually switched on, and which gates have to close first. |
+| [`assets/`](./assets/) | Static brand and document assets. |
 | [`AUTHOR.md`](./AUTHOR.md) | Author background and contact. |
 
 ## Quick Start

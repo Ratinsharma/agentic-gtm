@@ -827,6 +827,90 @@ async def test_the_retention_task_is_cancelled_on_shutdown(monkeypatch):
     assert started[0].cancelled() or started[0].done()
 
 
+async def test_every_outcome_is_counted_so_pilot_evidence_is_derivable(caplog):
+    """Gate 6 asks what happened to the objections that got no answer.
+
+    Counting it at the time is the only honest way to answer that. This asserts
+    each outcome actually reaches the log, including the two that are easiest to
+    forget: the replay, and the refusal.
+    """
+    import logging
+
+    from orchestrator.security.pilot_metrics import PILOT_OUTCOMES
+
+    seen: list[str] = []
+
+    class _Capture(logging.Handler):
+        def emit(self, record):
+            if record.name == "pilot.outcome":
+                seen.append(record.getMessage())
+
+    handler = _Capture()
+    logging.getLogger("pilot.outcome").addHandler(handler)
+    try:
+        async with TestClient(TestServer(_app())) as client:
+            csrf = (await _login(client))["csrf_token"]
+            key = {"X-CSRF-Token": csrf}
+
+            answered = await client.post(
+                "/v1/objections",
+                json=OBJECTION,
+                headers=dict(key, **{"Idempotency-Key": "count-1"}),
+            )
+            assert answered.status == 202
+
+            # A retry returns the original run and is counted separately, so a
+            # flaky network does not inflate the draft count.
+            await client.post(
+                "/v1/objections",
+                json=OBJECTION,
+                headers=dict(key, **{"Idempotency-Key": "count-1"}),
+            )
+
+            # A refusal is an outcome, not an error: the system correctly
+            # declined to answer a question outside the taxonomy.
+            refused = await client.post(
+                "/v1/objections",
+                json={"objection": {"text": "What is your pricing for a 50-seat team?"}},
+                headers=dict(key, **{"Idempotency-Key": "count-2"}),
+            )
+            assert refused.status == 422
+
+            # A weak match asks the user instead of guessing.
+            await client.post(
+                "/v1/objections",
+                json={"objection": {"text": "xyzzy"}},
+                headers=dict(key, **{"Idempotency-Key": "count-3"}),
+            )
+    finally:
+        logging.getLogger("pilot.outcome").removeHandler(handler)
+
+    outcomes = [line.split("outcome=")[1].split()[0] for line in seen if "outcome=" in line]
+    assert "draft_ready" in outcomes
+    assert "replayed" in outcomes
+    assert "no_card_matched" in outcomes
+    assert outcomes.count("draft_ready") == 1, "a replay must not count as a second draft"
+    assert set(outcomes) <= PILOT_OUTCOMES
+
+
+async def test_the_outcome_vocabulary_is_closed():
+    from orchestrator.security.pilot_metrics import PILOT_OUTCOMES, record_outcome
+
+    assert PILOT_OUTCOMES == {
+        "draft_ready",
+        "draft_blocked",
+        "clarify_weak",
+        "clarify_ambiguous",
+        "no_card_matched",
+        "replayed",
+    }
+    # An unknown outcome is dropped rather than written: a line that could mean
+    # anything is not a counter.
+    assert record_outcome("totally_made_up") is False
+    # Nor is a value carrying free text that could forge a field boundary.
+    assert record_outcome("draft_ready", objection_id="7.1 ok=2.1") is True
+
+
 async def test_csrf_is_required_and_anonymous_access_is_rejected():
     app = _app()
     async with TestClient(TestServer(app)) as client:

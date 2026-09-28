@@ -45,9 +45,9 @@ not invent a citation. It cannot prove the regulatory reading is right. That is 
 | Item | Impact | Owner |
 |------|--------|-------|
 | `mypy` is gated on `orchestrator` only; `benchmarks/` and `tests/` are untyped | Lower-confidence types outside the product path | — |
+| No metrics exporter or trace propagation | Pilot outcomes are counted as structured stdout events on a pinned logger, which is what a five-user pilot needs. A `/metrics` endpoint is not justified until the pilot grows. | — |
 | Judge release-gate thresholds are unbaselined policy values (see §2 gate 5) | No judged run has validated them | evals owner |
-| `requirements.txt` uses version ranges, not a hash-pinned lockfile; GitHub Actions referenced by tag, not commit SHA | Builds are not bit-reproducible; a compromised upstream release is picked up silently | release owner |
-| No metrics or trace export; logs go to stdout only | Adequate for a 5-person pilot, insufficient to operate a wider one | — |
+| The hash-pinned lock covers only the platforms `pip-compile` resolved | A Windows-only resolution is not hash-pinned; the loose ranges remain as the fallback | release owner |
 
 ---
 

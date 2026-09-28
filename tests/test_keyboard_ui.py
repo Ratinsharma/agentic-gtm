@@ -1085,6 +1085,65 @@ def test_requirements_and_pyproject_declare_the_same_runtime_dependencies():
         assert any(item.startswith(pin) for item in requirement_deps), pin
 
 
+def test_github_actions_are_pinned_to_commit_shas():
+    """A tag is a mutable name; a commit is not.
+
+    An action referenced by tag executes with this repository's token, so a
+    re-pointed or compromised upstream release is a supply-chain foothold. The
+    pin table lives in a script and is re-verified against the GitHub API when a
+    SHA changes, so this asserts the workflows are actually pinned and that the
+    script still passes on them.
+    """
+    import importlib.util
+    import re
+
+    workflows = REPO_ROOT / ".github" / "workflows"
+    references = []
+    for path in sorted(workflows.glob("*.yml")):
+        for action, ref in re.findall(r"uses:\s*([\w.-]+/[\w.-]+)@(\S+)", path.read_text(encoding="utf-8")):
+            references.append((path.name, action, ref))
+    assert references, "expected at least one action reference"
+    for filename, action, ref in references:
+        assert re.fullmatch(r"[0-9a-f]{40}", ref), (
+            f"{filename}: {action} is not pinned to a commit SHA"
+        )
+
+    spec = importlib.util.spec_from_file_location(
+        "pin_actions", REPO_ROOT / ".github" / "scripts" / "pin_actions.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.main(write=False) == 0, "pin_actions.py reports drifted references"
+    for action, (tag, sha) in module.PINNED.items():
+        assert re.fullmatch(r"[0-9a-f]{40}", sha), action
+        assert tag.startswith("v"), f"{action}: keep the major tag in the table"
+
+
+def test_the_hash_pinned_lock_covers_every_runtime_dependency():
+    """The lock is what a reproducible deploy installs, so it must be complete.
+
+    A lock that silently omits a dependency is worse than no lock: it reads as
+    reproducibility it does not deliver.
+    """
+    lock = (REPO_ROOT / "requirements.lock").read_text(encoding="utf-8")
+    requirements = (REPO_ROOT / "requirements.txt").read_text(encoding="utf-8")
+    assert "--hash=sha256:" in lock, "the lock must be hash-pinned"
+    # One pinned stanza per resolved distribution.
+    pinned = {
+        name.lower().replace("_", "-") for name in re.findall(r"^([A-Za-z0-9._-]+)==", lock, re.MULTILINE)
+    }
+    assert len(pinned) == len(re.findall(r"^([A-Za-z0-9._-]+)==", lock, re.MULTILINE)), (
+        "duplicate stanza in the lock"
+    )
+    for name in re.findall(r"^([A-Za-z0-9._-]+)[><=]", requirements, re.MULTILINE):
+        # PEP 503 normalisation: the lock may spell a project differently.
+        assert name.lower().replace("_", "-") in pinned, (
+            f"{name} is in requirements.txt but not pinned in the lock"
+        )
+    # The header records how it was produced, so a reader can reproduce it.
+    assert "pip-compile --generate-hashes" in lock
+
+
 def test_console_entry_point_is_declared():
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     scripts = pyproject.split("[project.scripts]", 1)[1].split("[tool.", 1)[0]

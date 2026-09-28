@@ -227,10 +227,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   All 15 cards are `pending` counsel review; nine amendment pinpoints are `unverified` and three are `contested`.
 - The eight judge release-gate thresholds in `orchestrator/evals/gates.py` are unbaselined
   policy values, validated only by a stub judge.
-- `requirements.txt` uses version ranges rather than a hash-pinned lockfile, and GitHub
-  Actions are referenced by tag rather than commit SHA.
-- No metrics or trace export; logs go to stdout only. Adequate for a five-person pilot,
-  insufficient to answer "how many drafts did my team actually use".
+- The hash-pinned lock covers only the platforms `pip-compile` resolved. A Windows-only
+  resolution is not covered, so the loose ranges in `requirements.txt` remain the fallback.
+- `mypy` is gated on `orchestrator` only; `benchmarks/` and `tests/` are untyped.
+
+### Moved in this cycle
+
+- **Pilot evidence is now counted, not remembered.** `orchestrator/security/pilot_metrics.py`
+  emits one structured event per outcome from a closed vocabulary — `draft_ready`,
+  `draft_blocked`, `clarify_weak`, `clarify_ambiguous`, `no_card_matched`, `replayed` — so
+  Gate 6 can be answered from logs instead of reconstructed. It is a separate emitter with
+  its own allowlist rather than an extension of the security audit trail, whose narrow field
+  set is a property worth keeping. A refusal is its own outcome: the system declining to
+  guess is correct behaviour, and folding it into a failure rate would make safety look like
+  defect. The logger's level is pinned, because a counter that silently stops counting
+  produces a gap that reads as "nobody was refused".
+- **Supply chain is pinned, not documented.** `requirements.lock` is a hash-pinned
+  resolution of `requirements.txt`; CI proves it resolves under `--require-hashes` and fails
+  if it drifts, and `pip-audit` now audits it as well as the loose ranges. Every GitHub
+  Action is pinned to a commit SHA, with the major tag kept in a trailing comment so
+  Dependabot still tracks it, and `.github/scripts/pin_actions.py` fails the Security
+  workflow if a reference is re-pointed at a tag.
+- **The wheel carries real project metadata** — keywords, classifiers marking it pre-alpha,
+  and `project.urls`. `Development Status :: 2 - Pre-Alpha` is accurate: this has never
+  been used by a customer, and the package page should not imply otherwise.
 
 ### Earlier in this cycle
 
