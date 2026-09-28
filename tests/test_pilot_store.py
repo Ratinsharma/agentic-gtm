@@ -564,19 +564,15 @@ class TestPilotStoreSql:
         assert isinstance(insert[2], datetime)
         assert insert[2].tzinfo is not None
         assert insert[2].utcoffset() == timedelta(0)
-        # A mapping, not a pre-serialised str: asyncpg json-dumps whatever it is
-        # handed for a jsonb parameter, so a str would store a JSON string.
-        assert insert[3] == saved
-        assert isinstance(insert[3], dict)
-        # The parameter must NOT carry an explicit `::jsonb` cast. A cast makes
-        # asyncpg infer the parameter as text, and its text codec rejects a dict:
-        # `invalid input for query argument $4: {...} (expected str, got dict)`.
-        # That only surfaces against a real PostgreSQL, which is why the CI
-        # postgres job exists rather than a mock.
-        statement = pool.only("INSERT INTO pilot_runs")
-        assert "::jsonb" not in statement, "an explicit cast breaks the jsonb codec"
-        assert "VALUES($1, $2, $3, $4)" in statement
-        assert "ON CONFLICT (run_id) DO UPDATE" in statement
+        # A JSON string, not a mapping. Measured against PostgreSQL 16: a dict
+        # is rejected by asyncpg's jsonb codec whether or not the parameter is
+        # cast, so every save_run against a real database failed. The cast is
+        # kept because it states the column type; Postgres then parses the text
+        # into a real jsonb document, so the column stays queryable.
+        assert json.loads(insert[3]) == saved
+        assert isinstance(insert[3], str)
+        assert "$4::jsonb" in pool.only("INSERT INTO pilot_runs")
+        assert "ON CONFLICT (run_id) DO UPDATE" in pool.only("INSERT INTO pilot_runs")
 
     async def test_get_run_binds_a_uuid_and_the_retention_cutoff(self) -> None:
         pool = RecordingPool()
@@ -608,8 +604,11 @@ class TestPilotStoreSql:
         assert all(is_uuid(value) for value in insert[:2]), "feedback_id then run_id"
         assert str(insert[0]) == feedback_id
         assert insert[2] == "ae@example.com"
-        assert insert[4] == {"rating": 5}
-        assert isinstance(insert[4], dict)
+        # A JSON string, for the same reason as save_run: asyncpg's jsonb codec
+        # rejects a mapping.
+        assert json.loads(insert[4]) == {"rating": 5}
+        assert isinstance(insert[4], str)
+        assert "$5::jsonb" in pool.only("INSERT INTO pilot_feedback")
 
     async def test_an_unparseable_run_id_never_reaches_postgres(self) -> None:
         pool = RecordingPool()

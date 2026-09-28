@@ -34,10 +34,10 @@ All methods are async. Emails are matched case-insensitively (`str.casefold()`).
 
 `run_id` and `feedback_id` are `uuid.UUID` in the SQL layer: str values are
 converted before binding, so Postgres always receives a typed uuid rather than a
-text literal. `payload` is bound as a mapping into an uncast jsonb column
-parameter, so the column holds a real JSON object and stays queryable
-(`payload->>'run_id'`); `_as_payload` still decodes the double-encoded rows
-written by earlier versions.
+text literal. `payload` is bound as a JSON string into a `::jsonb` parameter, so
+asyncpg sends text and Postgres parses it into a real JSON document; the column
+stays queryable (`payload->>'run_id'`). `_as_payload` still decodes both that and
+the double-encoded rows written by earlier versions.
 
 Schema and migrations
 ---------------------
@@ -367,7 +367,7 @@ class PilotStore(PilotStoreProtocol):
         if self.pool is not None:
             row = await self.pool.fetchrow(
                 "INSERT INTO pilot_runs(run_id, email, created_at, payload) "
-                "VALUES($1, $2, $3, $4) "
+                "VALUES($1, $2, $3, $4::jsonb) "
                 "ON CONFLICT (run_id) DO UPDATE "
                 "SET created_at = EXCLUDED.created_at, payload = EXCLUDED.payload "
                 "WHERE pilot_runs.email = EXCLUDED.email "
@@ -606,7 +606,7 @@ class PilotStore(PilotStoreProtocol):
                 raise KeyError(key)
             await self.pool.execute(
                 "INSERT INTO pilot_feedback(feedback_id, run_id, email, created_at, payload) "
-                "VALUES($1, $2, $3, $4, $5)",
+                "VALUES($1, $2, $3, $4, $5::jsonb)",
                 _to_uuid(feedback_id, "feedback_id"),
                 target,
                 normalized_email,
@@ -831,22 +831,23 @@ def _as_payload(raw: Any) -> dict[str, Any]:
     return decoded
 
 
-def _jsonb_argument(payload: dict[str, Any]) -> dict[str, Any]:
+def _jsonb_argument(payload: dict[str, Any]) -> str:
     """Value bound to a jsonb column parameter.
 
-    asyncpg runs `json.dumps` over whatever it is handed for a jsonb parameter,
-    so the mapping itself is bound: passing a pre-serialised string would store a
-    JSON string instead of a JSON object and break any direct `payload->>'field'`
-    or containment query against the column.
+    A JSON **string**, because that is what asyncpg's jsonb codec accepts.
+    Measured against PostgreSQL 16 with the pinned asyncpg:
 
-    The INSERT statements therefore pass the parameter *uncast* (`$4`, not
-    `$4::jsonb`). An explicit cast makes asyncpg infer the parameter as text, and
-    its text codec rejects a dict outright:
-    `invalid input for query argument $4: {...} (expected str, got dict)`. That
-    failure only appears against a real PostgreSQL, which is why the CI
-    `postgres` job exists.
+    * ``dict`` bound to ``$1``       -> ``DataError: expected str, got dict``
+    * ``dict`` bound to ``$1::jsonb`` -> ``DataError: expected str, got dict``
+
+    The cast makes no difference; the codec rejects the mapping either way. The
+    explicit ``::jsonb`` is kept because it states the intended column type at
+    the call site, and because with a string argument Postgres parses the text
+    into a real JSON document, so the column stays queryable
+    (``payload->>'run_id'``). Rows written by any earlier revision are read back
+    by ``_as_payload``, which accepts a decoded object or a JSON string.
     """
-    return payload
+    return json.dumps(payload, ensure_ascii=True, sort_keys=True, default=str)
 
 
 def _payload_from_row(row: Any) -> dict[str, Any]:
