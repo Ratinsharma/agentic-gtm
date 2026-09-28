@@ -57,7 +57,15 @@ def _split_prefix(split: str) -> str:
 
 
 def _source_digest() -> str:
-    return hashlib.sha256(PLAYBOOK_PATH.read_bytes()).hexdigest()
+    """Digest of the playbook, normalised so the digest is platform-independent.
+
+    Raw working-tree bytes differ between a Windows checkout (CRLF) and a Linux
+    runner (LF), which made a manifest generated on one platform fail
+    verification on the other with nothing having changed.
+    """
+    from .manifest import sha256_file
+
+    return sha256_file(PLAYBOOK_PATH)
 
 
 def build_case(

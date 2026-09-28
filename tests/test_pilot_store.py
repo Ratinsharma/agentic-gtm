@@ -568,8 +568,15 @@ class TestPilotStoreSql:
         # handed for a jsonb parameter, so a str would store a JSON string.
         assert insert[3] == saved
         assert isinstance(insert[3], dict)
-        assert "$4::jsonb" in pool.only("INSERT INTO pilot_runs")
-        assert "ON CONFLICT (run_id) DO UPDATE" in pool.only("INSERT INTO pilot_runs")
+        # The parameter must NOT carry an explicit `::jsonb` cast. A cast makes
+        # asyncpg infer the parameter as text, and its text codec rejects a dict:
+        # `invalid input for query argument $4: {...} (expected str, got dict)`.
+        # That only surfaces against a real PostgreSQL, which is why the CI
+        # postgres job exists rather than a mock.
+        statement = pool.only("INSERT INTO pilot_runs")
+        assert "::jsonb" not in statement, "an explicit cast breaks the jsonb codec"
+        assert "VALUES($1, $2, $3, $4)" in statement
+        assert "ON CONFLICT (run_id) DO UPDATE" in statement
 
     async def test_get_run_binds_a_uuid_and_the_retention_cutoff(self) -> None:
         pool = RecordingPool()
@@ -762,6 +769,11 @@ class TestPilotStorePostgres:
                 "SELECT confdeltype FROM pg_constraint "
                 "WHERE conname = 'pilot_feedback_run_id_fkey'"
             )
+            # asyncpg hands back a `char` column as bytes, so decode before
+            # comparing. This assertion only ever ran against a real database,
+            # which is why it is in the CI postgres job.
+            if isinstance(delete_rule, bytes):
+                delete_rule = delete_rule.decode("ascii")
 
         assert {"pilot_runs", "pilot_feedback", "pilot_idempotency", "pilot_schema_migrations"} <= tables
         assert "pilot_runs_email_created_at_idx" in indexes

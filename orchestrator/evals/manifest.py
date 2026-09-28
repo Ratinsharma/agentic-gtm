@@ -71,7 +71,25 @@ class ManifestDriftError(AssertionError):
 
 
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Digest a source file's *content*, independent of the checkout platform.
+
+    Hashing raw working-tree bytes made the manifest platform-dependent: a
+    Windows checkout has CRLF line endings, a Linux runner has LF, so a manifest
+    generated on one platform failed `verify_manifest` on the other even though
+    nothing had changed. Normalising CRLF to LF makes the digest a property of
+    the text, which is what the manifest is claiming to pin.
+    """
+    return hashlib.sha256(_normalised_bytes(path)).hexdigest()
+
+
+def _normalised_bytes(path: Path) -> bytes:
+    raw = path.read_bytes()
+    # Only text is normalised. A binary source would be corrupted by this, and
+    # none is hashed today; the guard makes that a failure rather than a silent
+    # corruption if one is added later.
+    if b"\x00" in raw:
+        return raw
+    return raw.replace(b"\r\n", b"\n")
 
 
 def body_sha256(manifest: dict[str, Any]) -> str:

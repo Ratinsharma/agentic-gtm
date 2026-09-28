@@ -126,6 +126,35 @@ def test_every_playbook_locator_actually_covers_its_objection() -> None:
         assert len(section.split()) > 40, item["objection_id"]
 
 
+def test_source_digests_are_platform_independent(tmp_path):
+    """A manifest generated on Windows must verify on a Linux runner.
+
+    Hashing raw working-tree bytes made every digest depend on the checkout's
+    line endings, so a manifest produced on Windows failed `verify_manifest` in
+    CI with nothing having changed. This is the failure the normalisation in
+    `sha256_file` exists to prevent.
+    """
+    from orchestrator.evals.manifest import _normalised_bytes, sha256_file
+
+    lf = tmp_path / "lf.txt"
+    lf.write_bytes(b"line one\nline two\n")
+    crlf = tmp_path / "crlf.txt"
+    crlf.write_bytes(b"line one\r\nline two\r\n")
+    assert sha256_file(lf) == sha256_file(crlf)
+    assert _normalised_bytes(crlf) == b"line one\nline two\n"
+
+    # Binary content must be hashed untouched, not newline-mangled.
+    binary = tmp_path / "blob.bin"
+    payload = b"\x00\x01\r\n\xff"
+    binary.write_bytes(payload)
+    assert _normalised_bytes(binary) == payload
+
+
+def test_committed_manifest_verifies_against_normalised_sources() -> None:
+    """The drift check the CI `evals` job runs, asserted in the suite too."""
+    verify_manifest(MANIFEST_PATH)
+
+
 def test_generated_prompts_contain_no_real_pii() -> None:
     email_pattern = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
     for case in generate_all_splits():
