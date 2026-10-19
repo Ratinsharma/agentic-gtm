@@ -37,6 +37,12 @@ from .cases import (
     label_set_sha256,
     records_sha256,
 )
+from .internal_bank import (
+    TEMPLATE_PATH as INTERNAL_BANK_TEMPLATE_PATH,
+)
+from .internal_bank import (
+    TEMPLATE_RELPATH as INTERNAL_BANK_TEMPLATE_RELPATH,
+)
 from .metrics import label_space
 from .schemas import CRITICAL_ERROR_CODES, JUDGE_CONTRACT_VERSION, NONE_OF_THE_ABOVE
 from .taxonomy import STABLE_OBJECTION_IDS
@@ -60,6 +66,7 @@ MANIFEST_INPUTS: dict[str, Path] = {
     "orchestrator/evals/out_of_scope_probes.json": Path(__file__).with_name(
         "out_of_scope_probes.json"
     ),
+    INTERNAL_BANK_TEMPLATE_RELPATH: INTERNAL_BANK_TEMPLATE_PATH,
 }
 
 #: Field excluded from the self-digest (it cannot contain its own digest).
@@ -194,6 +201,18 @@ def build_manifest() -> dict[str, Any]:
             "protocol": (
                 "Double-scored by two independent raters with a third-rater "
                 "adjudication queue; see orchestrator/evals/calibration.py."
+            ),
+        },
+        "internal_bank": {
+            "status": "not_collected",
+            "case_count": 0,
+            "template": INTERNAL_BANK_TEMPLATE_RELPATH,
+            "template_sha256": sha256_file(INTERNAL_BANK_TEMPLATE_PATH),
+            "note": (
+                "No internal redacted cases are committed. The template ships "
+                "empty on purpose: an internal bank is evidence only when real, "
+                "redacted AE-drafted cases arrive through validation, and it "
+                "must never be used to tune keywords, thresholds, or cards."
             ),
         },
         "execution": {

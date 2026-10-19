@@ -1,9 +1,10 @@
 """Golden regulatory tests for EU AI Act facts (agent A18).
 
-Golden truth values live here. ``orchestrator/compliance_checker.py`` (owned by
-agent A17) must match them — if a value test fails, A17's current values are
-wrong and need to be brought in line with these assertions (see EUR-Lex and
-Reg (EU) 2026/1744).
+Disputed article attributions live in `legal/ai-act-excerpts.json`, not here.
+`orchestrator/compliance_checker.py` (owned by agent A17) must match that file;
+these tests assert the code agrees with one dated, counsel-pending record, so a
+legal correction is a single edit rather than a code change that can silently
+diverge. A green suite is agreement with the record, not legal verification.
 
 Playbook tests read ``playbooks/eu-ai-act-objection-playbook/README.md`` as
 plain text and assert banned marketing claims / disclaimer presence.
@@ -49,8 +50,8 @@ GOLDEN_ARTICLES = {
 
 # Art 99 fine tiers: (amount_eur, pct_of_turnover).
 GOLDEN_FINE_TIERS = {
-    "prohibited": (35_000_000, 0.07),  # Art 99(4): Art 5 violations only
-    "high_risk": (15_000_000, 0.03),   # Art 99(3): other obligations
+    "prohibited": (35_000_000, 0.07),  # Art 99(3): Art 5 violations only
+    "high_risk": (15_000_000, 0.03),   # Art 99(4): other obligations
 }
 
 BANNED_PHRASES = ("near-zero", "already aligned", "AI Office of Ireland")

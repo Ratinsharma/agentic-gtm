@@ -104,7 +104,7 @@ Copilot uses:
 | `SESSION_SECRET` | yes | HMAC key for the session cookie. Use a long random value. |
 | `PILOT_EMAILS` | recommended | Comma-separated allowlist. Empty disables the check — fine locally, wrong for a pilot. |
 | `DATABASE_URL` | no | Postgres for `pilot_store`. Omit for in-memory. |
-| `PILOT_RETENTION_DAYS` | no | Retention purge window. Default 30. |
+| `PILOT_RETENTION_DAYS` | no | Retention purge window. Default 30. **Raise above 35 before a pilot window opens** — the four-week window plus its seven-day verification is 35 days, and a day-1 event is purged at day 30 otherwise. |
 | `PILOT_TRUSTED_PROXY_CIDRS` | behind a proxy | CIDRs of a proxy you control whose `X-Forwarded-For` is trusted for login rate limiting. Empty means the header is ignored. |
 | `OBJECTION_COPILOT_ENABLED` | yes | Kill switch. `false` by default. |
 

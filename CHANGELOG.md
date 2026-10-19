@@ -253,6 +253,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The wheel carries real project metadata** — keywords, classifiers marking it pre-alpha,
   and `project.urls`. `Development Status :: 2 - Pre-Alpha` is accurate: this has never
   been used by a customer, and the package page should not imply otherwise.
+- **Realism work is separated from regression work.** A held-out internal redacted
+  objection bank now has an intake format, redaction and no-tuning rules, and its own
+  measurement (`orchestrator/evals/internal_bank.py`, template at
+  `benchmarks/objection-copilot/internal-objection-bank.TEMPLATE.json`). No internal cases
+  are committed, so its status is `not_collected`; an empty bank fails closed. A counsel
+  review bundle can be built outside the repository
+  (`benchmarks/objection-copilot/build_counsel_package.py`). `counsel.py` refuses an
+  `approved` status that no `Decided` row approves, matching material by whole
+  identifier — an `open`, `rejected`, or `superseded` row approves nothing, a decision
+  about card `11.1` does not approve `1.1`, and a source pin needs a decision naming the
+  pin rather than the card it hangs from. Internal rehearsal summaries count correction
+  burden from stored runs and feedback without quoting content
+  (`python -m orchestrator.pilot_analysis --ae <email>`). None of this closes Gate 1,
+  Gate 5, or Gate 6, and the counsel gate is enforced by the test suite, not yet on the
+  serving path.
+- **The held-out bank can now fail a build.** `measure_routing.py --internal-bank`
+  previously printed the result and exited 0 whatever it found; a bank scoring 7.7%
+  accuracy was a passing run. Bank accuracy and safe rate are now gates
+  (`INTERNAL_BANK_MIN_CASES`, `INTERNAL_BANK_MIN_RATE`), a bank too small to score
+  reports as below the minimum rather than as a rate, and a bank rejected for a redaction
+  or retention violation exits non-zero as `rejected` instead of being rendered
+  `not_collected` alongside a genuinely uncollected one.
+- **Redaction covers every free-text field, and says so.** The loader scanned the
+  objection text only, so a customer email in `notes` loaded and the report then emitted
+  `contains_personal_data: false` beside it. All free-text fields are scanned now,
+  validation errors no longer echo the offending value into logs, `redacted_on` is a real
+  date, and a case cannot declare a longer retention than the bank containing it.
+- **The pilot plan records that it cannot run.** `pilot-analysis-plan.md` opens with its
+  four unmet preconditions. Its headline estimand has no capture path anywhere in the
+  system, so a report produced today would describe a study nothing instrumented.
+  `PILOT_RETENTION_DAYS` moved to 90 in `.env.example` and `render.yaml` because the
+  default 30 purges day-1 events before their seven-day verification closes.
 
 ### Earlier in this cycle
 

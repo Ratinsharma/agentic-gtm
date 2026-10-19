@@ -60,7 +60,8 @@ services:
       - key: HOST
         value: 0.0.0.0
       - key: PILOT_RETENTION_DAYS
-        value: "30"
+        # Must exceed the pilot window plus its verification window (35 days).
+        value: "90"
       - key: PILOT_MAINTENANCE_INTERVAL_SECONDS
         value: "21600"
       - key: PILOT_LOGIN_CEILING_LIMIT

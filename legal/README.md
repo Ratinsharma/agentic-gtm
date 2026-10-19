@@ -31,3 +31,4 @@ These are drafting templates and registers. They exist so that counsel has a str
 - `orchestrator/compliance_checker.py` — emits `legal_notice`, `as_of`, `counsel_status`, `sources`, and `requires_counsel_review`, and never returns a compliance verdict.
 - `orchestrator/ireland_ai_act.py` — provisional authority roster; no entry is verified as a designated authority.
 - [../enablement/certification/live-drill-rubric.md](../enablement/certification/live-drill-rubric.md) — drills responses, not legal correctness; a passing drill is never evidence of counsel approval.
+- `python benchmarks/objection-copilot/build_counsel_package.py --output <dir-outside-the-repo>` — builds the per-card review bundle (exact claims, transcribed excerpts, open counsel rows, claim register) outside the repository. It approves nothing; approval is recorded only in the decision log.

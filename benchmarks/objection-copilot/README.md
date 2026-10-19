@@ -12,7 +12,9 @@ committed sources.
 | `human_calibration_template.json` | The 60-case human calibration sheet. Ships **empty** — no labels exist yet. |
 | `generate.py` | Regenerates the corpus, the manifest, and the calibration template. |
 | `verify_manifest.py` | Standalone manifest drift checker (exit 1 on drift). |
-| `measure_routing.py` | Re-derives the classifier routing measurement. Exits 1 on a gate breach, so the CI step can actually fail; `--no-gate` reports without gating. |
+| `measure_routing.py` | Re-derives the classifier routing measurement. Exits 1 on a gate breach, so the CI step can actually fail; `--no-gate` reports without gating. `--internal-bank PATH` evaluates a validated internal redacted bank alongside the synthetic corpus, reported separately and never used for tuning. |
+| `build_counsel_package.py` | Builds a counsel review bundle (exact card claims, transcribed excerpts, open counsel rows, claim register) into a directory outside the repository. Approves nothing. |
+| `internal-objection-bank.TEMPLATE.json` | Empty, valid template for the held-out internal bank. No internal cases are committed; `evaluate_internal_bank` fails closed on an empty bank. |
 
 ## Splits
 
@@ -29,6 +31,27 @@ construction, which made the `unsupported_endpoint` recall gate compute `0/0`
 and report a permanent red that looked like a safety failure. These probes are
 real out-of-scope B2B questions whose gold label is `none_of_the_above`.
 
+## Internal redacted bank (held out, not committed)
+
+The synthetic splits above prove stability on canonical sentences. They cannot
+prove anything about wording an AE actually hears. The internal bank is the
+separate instrument for that: redacted, internal, AE-drafted objections with an
+expected safe behavior of `answer`, `clarify`, or `refuse`.
+
+Rules that make it honest:
+
+- No customer text and no personal data, enforced by the loader.
+- No verbatim taxonomy sentences; canonical wording is rejected.
+- `tuning_prohibited` is structural: evaluating with tuning enabled raises
+  instead of measuring.
+- An empty bank fails closed. `not_collected` is a status, not a score — pointing
+  `measure_routing.py --internal-bank` at the empty template reports
+  `not_collected` rather than a number.
+- Reports carry counts and case IDs only, never objection wording.
+
+See `internal-objection-bank.TEMPLATE.json` and
+`orchestrator/evals/internal_bank.py`.
+
 ## Commands
 
 ```bash
@@ -40,6 +63,12 @@ python benchmarks/objection-copilot/generate.py --write
 
 # re-derive the classifier routing measurement
 python benchmarks/objection-copilot/measure_routing.py
+
+# evaluate a validated internal redacted bank alongside the synthetic corpus
+python benchmarks/objection-copilot/measure_routing.py --internal-bank /tmp/internal-bank.json
+
+# build a counsel review bundle outside the repository (approves nothing)
+python benchmarks/objection-copilot/build_counsel_package.py --output /tmp/counsel-review
 
 # emit a split as JSONL (held_out refuses to write inside the public tree)
 python benchmarks/objection-copilot/generate.py --split dev --output out/dev.jsonl

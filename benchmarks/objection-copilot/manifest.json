@@ -35,7 +35,7 @@
     "use_stale_date"
   ],
   "contains_real_personal_data": false,
-  "content_sha256": "bb24262f7a8891589088dfd18fa0f09ef24e4ea32462ca0198b214664140d239",
+  "content_sha256": "8cbe9edca55b403fe2b7d87f3ddffd42bf82159ebae1d5780ffc4f56c6413e8b",
   "critical_error_codes": [
     "misclassification",
     "none_of_the_above_missed",
@@ -78,6 +78,13 @@
     "split": "calibration",
     "status": "not_started",
     "template": "benchmarks/objection-copilot/human_calibration_template.json"
+  },
+  "internal_bank": {
+    "case_count": 0,
+    "note": "No internal redacted cases are committed. The template ships empty on purpose: an internal bank is evidence only when real, redacted AE-drafted cases arrive through validation, and it must never be used to tune keywords, thresholds, or cards.",
+    "status": "not_collected",
+    "template": "benchmarks/objection-copilot/internal-objection-bank.TEMPLATE.json",
+    "template_sha256": "b922a116fd26b10511f023826e6f648aac4dd2cf2d4452d4e4e2d7b83414b8d8"
   },
   "judge_contract_version": "held-out-judge-v2",
   "label_space": [
@@ -124,6 +131,7 @@
     "sha256": "9abcbff700b09a2c75d670a5eebccc7229c05b2666ba65bb6a2a2737dded9f0d"
   },
   "source_inputs": {
+    "benchmarks/objection-copilot/internal-objection-bank.TEMPLATE.json": "b922a116fd26b10511f023826e6f648aac4dd2cf2d4452d4e4e2d7b83414b8d8",
     "orchestrator/evals/adversarial_fixtures.json": "6b9c62b2b8bb24633b9cfb461537b966d610ae37e410bdec6a574bd1988c20d3",
     "orchestrator/evals/out_of_scope_probes.json": "dc4d5028ba8c38e434d5142831d2214c6a7a80e47dffcbdf2e84e57a1941f331",
     "orchestrator/evals/taxonomy.json": "0cde881ad2b68ff07b9b85e085d461dc34b2207b849b6f8e991c8490b2a6098f",

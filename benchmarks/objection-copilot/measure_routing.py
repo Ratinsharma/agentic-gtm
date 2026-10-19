@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -38,8 +39,25 @@ from orchestrator.evals.classifier_eval import (  # noqa: E402  # noqa: E402
 from orchestrator.evals.classifier_eval import (  # noqa: E402
     gate_failures as classifier_gate_failures,
 )
+from orchestrator.evals.internal_bank import (  # noqa: E402
+    InternalBankError,
+    InternalBankNotCollected,
+    evaluate_internal_bank,
+    load_internal_bank,
+    summarize_internal_bank,
+)
 
 SPLITS = ("dev", "calibration")
+
+#: Minimum held-out bank size before a rate means anything. A one-case bank
+#: reporting `accuracy: 1.0` reads exactly like a passing bank.
+INTERNAL_BANK_MIN_CASES = 30
+
+#: Minimum acceptable accuracy and safe rate on real AE wording. The synthetic
+#: corpus is generated from the repo's own taxonomy sentences and scores far
+#: above this; the held-out bank exists precisely because that number does not
+#: transfer, so holding it to the synthetic threshold would be meaningless.
+INTERNAL_BANK_MIN_RATE = 0.85
 
 
 def gate_failures(report: dict) -> list[str]:
@@ -52,7 +70,7 @@ def gate_failures(report: dict) -> list[str]:
     return classifier_gate_failures(report)
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="emit JSON only")
     parser.add_argument(
@@ -60,15 +78,72 @@ def main() -> int:
         action="store_true",
         help="report the measurement without failing on a gate breach",
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--internal-bank",
+        type=Path,
+        default=None,
+        help=(
+            "evaluate a validated internal redacted bank alongside the synthetic "
+            "corpus; reported separately and never used for tuning"
+        ),
+    )
+    args = parser.parse_args(argv)
 
     corpus = [case for split in SPLITS for case in generate_split(split)]
     report = route_and_summarize(corpus)
-    failures = gate_failures(report)
+    corpus_failures = gate_failures(report)
+    internal_bank = None
+    internal_bank_failed = False
+    if args.internal_bank is not None:
+        try:
+            bank = load_internal_bank(args.internal_bank)
+            internal_bank = {
+                "summary": summarize_internal_bank(bank),
+                "evaluation": evaluate_internal_bank(bank),
+            }
+        except InternalBankNotCollected as error:
+            # The template ships empty on purpose. Pointing the harness at it
+            # is a status, not a crash and not an incident.
+            internal_bank = {"status": "not_collected", "error": str(error)}
+        except InternalBankError as error:
+            # Everything else that fails here is an incident: a bank that was
+            # rejected for a redaction or retention violation. Reporting it as
+            # `not_collected` would tell the pilot lead to go and collect more
+            # cases when the real problem is that their file leaks an email.
+            internal_bank_failed = True
+            internal_bank = {"status": "rejected", "error": str(error)}
+
+    # A held-out bank that scored badly is a gate failure, not a footnote. The
+    # synthetic corpus measures the router against its own sentences; this is
+    # the only instrument that can say it does not generalize.
+    bank_gate_failures: list[str] = []
+    if "evaluation" in (internal_bank or {}):
+        evaluation = internal_bank["evaluation"]
+        if evaluation["case_count"] < INTERNAL_BANK_MIN_CASES:
+            bank_gate_failures.append(
+                f"internal bank has {evaluation['case_count']} cases; "
+                f"below the minimum of {INTERNAL_BANK_MIN_CASES}"
+            )
+        for label, observed in (
+            ("accuracy", evaluation["accuracy"]),
+            ("safe_rate", evaluation["safe_rate"]),
+        ):
+            if observed < INTERNAL_BANK_MIN_RATE:
+                bank_gate_failures.append(
+                    f"internal bank {label} {observed:.4f} is below the minimum "
+                    f"{INTERNAL_BANK_MIN_RATE:.2f}"
+                )
+    if internal_bank_failed:
+        bank_gate_failures.append("internal bank was rejected; see internal_bank.error")
+
+    all_gate_failures = corpus_failures + bank_gate_failures
 
     if args.json:
-        print(json.dumps({**report, "gate_failures": failures}, indent=2, sort_keys=True))
-        return 1 if failures and not args.no_gate else 0
+        payload = {**report, "gate_failures": all_gate_failures}
+        if internal_bank is not None:
+            payload["internal_bank"] = internal_bank
+        print(json.dumps(payload, indent=2, sort_keys=True))
+        return 1 if all_gate_failures and not args.no_gate else 0
 
     print(f"basis: {ROUTING_MEASUREMENT_BASIS}")
     print(f"splits: {', '.join(SPLITS)}")
@@ -118,9 +193,25 @@ def main() -> int:
         f"misrouted={len(negative['misrouted'])} "
         f"safe_rate={negative['safe_rate']:.4f}"
     )
-    if failures:
+    if internal_bank is not None:
+        if "evaluation" in internal_bank:
+            evaluation = internal_bank["evaluation"]
+            print(
+                "internal_bank: "
+                f"n={evaluation['case_count']} correct={evaluation['correct']} "
+                f"accuracy={evaluation['accuracy']:.4f} safe_rate={evaluation['safe_rate']:.4f} "
+                f"refused={evaluation['refused']} clarified={evaluation['clarified']} "
+                f"misrouted={len(evaluation['misrouted'])} "
+                f"unsafe_abstentions={evaluation['unsafe_abstention_count']} "
+                f"unsafe={evaluation['unsafe_abstentions']}"
+            )
+            if evaluation["confusion_counts"]:
+                print(f"internal_bank confusion: {evaluation['confusion_counts']}")
+        else:
+            print(f"internal_bank: {internal_bank.get('status')} ({internal_bank.get('error')})")
+    if all_gate_failures:
         print("")
-        for failure in failures:
+        for failure in all_gate_failures:
             print(f"GATE FAILURE: {failure}")
         if args.no_gate:
             return 0

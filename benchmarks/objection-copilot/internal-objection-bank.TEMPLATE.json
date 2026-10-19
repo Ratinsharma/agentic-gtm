@@ -1,0 +1,10 @@
+{
+  "bank_version": "1.0",
+  "origin": "internal_redacted_rehearsal",
+  "real_customer_text": false,
+  "contains_personal_data": false,
+  "tuning_prohibited": true,
+  "redaction_standard": "Replace every person, company, deal, email, phone, URL, and account identifier with a neutral placeholder before the case enters this file. Keep the objection's regulatory substance and its ambiguity. Record who redacted it and when on every case. Do not paste prospect or customer text here under any circumstances; customer text requires a controller, lawful basis, published notice, and counsel approval, none of which exists. Cases must not be verbatim taxonomy playbook_objection sentences, and this file must never be used to tune keywords, thresholds, or card text.",
+  "retention_days": 30,
+  "cases": []
+}

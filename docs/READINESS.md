@@ -1,6 +1,6 @@
 # Readiness
 
-> As-of: 2026-09-27. Two things are tracked here: an internal **10/10 rubric** for
+> As-of: 2026-09-28. Two things are tracked here: an internal **10/10 rubric** for
 > whether the code is a credible artefact, and the **external evidence gates** that
 > this repository cannot close by itself.
 >
@@ -58,7 +58,7 @@ repository is deliberately shipped with the copilot switched off.
 
 | # | Gate | What "closed" requires | Who closes it | Current state |
 |---|------|------------------------|---------------|---------------|
-| **1** | **Counsel approval of the cards and claims** | Every card's legal position reviewed and signed; `counsel_status` moved from `pending` to `approved` per card, each with a `CD-###` row in [`legal/COUNSEL-DECISION-LOG.md`](../legal/COUNSEL-DECISION-LOG.md) | Qualified counsel | **Open.** All 15 cards are `pending`. Nine amendment pinpoints are `unverified` and three are `contested` (found wrong by review, corrected, correction unconfirmed). |
+| **1** | **Counsel approval of the cards and claims** | Every card's legal position reviewed and signed; `counsel_status` moved from `pending` to `approved` per card, each with a `CD-###` row in [`legal/COUNSEL-DECISION-LOG.md`](../legal/COUNSEL-DECISION-LOG.md) | Qualified counsel | **Open.** All 15 cards are `pending`. Nine amendment pinpoints are `unverified` and three are `contested` (found wrong by review, corrected, correction unconfirmed). A per-card review bundle can be generated with `python benchmarks/objection-copilot/build_counsel_package.py --output <dir-outside-the-repo>`; it assembles what counsel needs to read and approves nothing. Only a lawyer signing a row closes this gate. |
 | **2** | **Controller identity and lawful basis** | Named controller, documented lawful basis per processing purpose, DPO sign-off | Controller + counsel | **Open.** A draft exists at [`legal/DPIA-ASSESSMENT.md`](../legal/DPIA-ASSESSMENT.md); it is a draft. |
 | **3** | **Privacy notice and terms published** | [`playbooks/PRIVACY-NOTICE-DRAFT.md`](../playbooks/PRIVACY-NOTICE-DRAFT.md) and [`playbooks/PILOT-TERMS-DRAFT.md`](../playbooks/PILOT-TERMS-DRAFT.md) reviewed, finalised, and actually published to users | Counsel | **Open.** Both are drafts. |
 | **4** | **Article 30 record of processing** | The record of processing activities is complete and matches what the app actually stores | Controller + DPO | **Open.** Draft at [`legal/ART-30-RECORD.md`](../legal/ART-30-RECORD.md). |
@@ -85,7 +85,26 @@ unapproved draft (gate 1). The number says the router is stable and reproducible
 on its own corpus. It says nothing about the law, and nothing about whether an AE
 would send the answer.
 
-| **6** | **Human-subject evidence** | Observed pilot outcomes from named users: objection → next-step rate, correction rate, time-to-draft | Pilot | **Open.** No pilot has run. No deal-cycle or outcome claim may be made until it has. |
+A separate held-out instrument exists for internal redacted objections
+(`orchestrator/evals/internal_bank.py`, template at
+`benchmarks/objection-copilot/internal-objection-bank.TEMPLATE.json`). No
+internal cases are committed, so its status is `not_collected`, and evaluating
+an empty bank fails closed. When validated internal cases arrive they are
+reported separately from the synthetic corpus and must never be used for tuning.
+`benchmarks/objection-copilot/measure_routing.py --internal-bank <file>` is the
+only way to run it, and its result is a gate: below `INTERNAL_BANK_MIN_CASES`
+cases, or below `INTERNAL_BANK_MIN_RATE` accuracy or safe rate, the harness
+exits non-zero. Until a real bank exists this gate is unexercised — CI does not
+pass the flag, so nothing has yet proven the router handles wording the
+taxonomy did not generate.
+
+The pilot analysis plan itself is **blocked**
+([`enablement/certification/pilot-analysis-plan.md`](../enablement/certification/pilot-analysis-plan.md)),
+on Gates 1–3 above and on a fourth precondition of its own: nothing in the
+system records a verified next step, so its headline estimand has no capture
+path. `PILOT_RETENTION_DAYS` is 90 in `.env.example` for this reason.
+
+| **6** | **Human-subject evidence** | Observed pilot outcomes from named users: objection → next-step rate, correction rate, time-to-draft | Pilot | **Open.** No pilot has run, and the plan is blocked: Gates 1–3 are open and there is no capture path for a verified next step. No deal-cycle or outcome claim may be made until it has. |
 
 ### What is deliberately *not* a gate
 
