@@ -144,6 +144,7 @@ async def test_readyz_reports_healthy_when_everything_is_configured():
             "auth_configured": True,
             "copilot_enabled": True,
             "store_reachable": True,
+            "counsel_status_backed": True,
         }
 
 

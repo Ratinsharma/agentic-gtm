@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The counsel gate is on the serving path.** When `OBJECTION_COPILOT_ENABLED` is true,
+  `web_app` evaluates `assert_counsel_status_gate` once per process: any card or source
+  pin marked `approved` without a backing `Decided` row in the counsel decision log —
+  or a log the process cannot read — refuses drafts with reason `counsel_gate_failed`,
+  fails `/readyz` with its own `counsel_status_backed` check, and 503s the legacy health
+  endpoint. The feature flag is left alone, so an operator can tell "flag off" from
+  "gate failed" in every response. Previously this existed only in the test suite, so an
+  unbacked approval could have been served. The decision log now ships as package data
+  so a non-editable install can verify approvals at all.
 - **Objection Copilot — rewritten approved cards.** All 15 cards now carry a genuinely
   usable payload instead of the taxonomy's claim list: a **spoken script of 25–40 words
   making at most two claims**, a **written follow-up of 90–220 words**, one discovery
@@ -103,6 +112,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The routing harness says what a pass means.** `measure_routing.py` labels the
+  splits line as a regression gate over synthetic canonical frames and states in the
+  closing gates line that passing proves stability on the corpus's own sentences, not
+  real AE wording. The number was always this; the output no longer lets a reader
+  quote `recall=1.0000` as a quality claim.
+- **`architectures/` moved to `experiments/architectures/`.** The system-design
+  diagrams are designs, not results; they no longer sit at the top level alongside the
+  product. `research-swarm/` stays where it is — it is the swarm's runtime home and is
+  referenced by code.
+- **README cut roughly in half.** The copilot is the lead; swarm, CRM integrations and
+  enablement are one paragraph of context tagged as designs, not results. AUTHOR.md is
+  one paragraph and a contact block; the self-reported numbers table is gone.
 - `Classification.confidence` is **gone**. It is replaced by `match_score` plus
   `score_is_calibrated: false`, a `score_basis` that spells out the raw weighted
   evidence, and an `unverified pinpoints` advisory. The UI renders
@@ -153,7 +174,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The advertised **Ctrl+Enter** shortcut did nothing; it is now implemented and tested.
+- **`requirements.lock` was stale and the CI packaging job was red on `main`:**
+  `pip-compile` reuses an existing lock's pins unless `--upgrade` is passed, so new
+  releases had silently drifted past seven pinned versions (`aiohttp`, `asyncpg`,
+  `certifi`, `multidict`, `pydantic`, `pydantic-core`, `python-dotenv`). Recompiled
+  with a fresh resolve; the lock-check job compares requirement lines only, so a re-run
+  must now converge.- The advertised **Ctrl+Enter** shortcut did nothing; it is now implemented and tested.
 - The category override control did not exist; the copilot had no way to accept an
   explicit category, so a wrong automatic match could not be corrected.
 - The `channel` field was accepted and then ignored: both formats were always returned and

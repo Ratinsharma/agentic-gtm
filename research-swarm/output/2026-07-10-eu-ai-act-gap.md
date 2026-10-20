@@ -113,7 +113,7 @@ Ratin's repo occupies this exact intersection.
 | No multi-agent system maintains compliance content | Research swarm with EU AI Act monitor scout + objection collector + response updater | `research-swarm/` |
 | No one shows how compliance fits into MEDDPICC | Full MEDDPICC + EU AI Act integration matrix | `playbooks/eu-ai-act-objection-playbook/README.md` |
 | This scan did not identify a public GTM-native agent pattern set | 6 workflow patterns with GTM-specific examples | `workflows/` |
-| This scan did not identify a public set of compliance architecture diagrams | 4 system designs with Mermaid diagrams | `architectures/` |
+| This scan did not identify a public set of compliance architecture diagrams | 4 system designs with Mermaid diagrams | `experiments/architectures/` |
 | No one bridges AE credentials + AI architect + compliance | The README itself — this is the positioning play | `README.md` |
 
 ---

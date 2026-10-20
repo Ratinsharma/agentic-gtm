@@ -93,8 +93,12 @@ web = ["index.html", "app.js", "styles.css"]
 # adversarial fixtures and the out-of-taxonomy probes. Without these, `import
 # orchestrator` fails in a wheel install.
 "orchestrator.evals" = ["*.json"]
-# Read at import time by orchestrator/compliance_checker.py.
-legal = ["*.json"]
+# Read at import time by orchestrator/compliance_checker.py. The decision log
+# ships too: it is read by the serving-path counsel gate
+# (orchestrator/web_app.py -> orchestrator/objection_copilot/counsel.py), and
+# without it a non-editable install cannot verify any approval at all, so the
+# gate would fail closed even for an approval a recorded decision does back.
+legal = ["*.json", "COUNSEL-DECISION-LOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

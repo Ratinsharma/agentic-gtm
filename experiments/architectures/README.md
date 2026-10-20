@@ -5,7 +5,7 @@ This section documents the system architectures behind the multi-agent workflows
 ## Key Architectures
 
 ### 1. Research Swarm Architecture
-The full research swarm that powers this repo. See [full architecture](../research-swarm/README.md).
+The full research swarm that powers this repo. See [full architecture](../../research-swarm/README.md).
 
 The diagram below mirrors the implemented pipeline in `orchestrator/run_swarm.py`: 11 agents per run across 6 waves (4 scouts + 2 analysts + 2 critics + synthesizer + GTM translator + evaluator).
 
@@ -68,7 +68,7 @@ graph TD
     classDef out fill:#F3F4F6,stroke:#4B5563,color:#1F2937
 ```
 
-**Legend:** blue = Scouts · purple = Analysts · amber = Critics · green = Synthesizer · teal = GTM Translator · rose = Evaluator · grey = Orchestrator / terminal · dashed arrow = designed gate loop-back (not yet wired in `run_swarm.py`). Planned roles (X/Twitter + LinkedIn scouts, Adoption Analyst, Compliance Critic, Distribution) extend this pipeline — see the [full architecture](../research-swarm/README.md).
+**Legend:** blue = Scouts · purple = Analysts · amber = Critics · green = Synthesizer · teal = GTM Translator · rose = Evaluator · grey = Orchestrator / terminal · dashed arrow = designed gate loop-back (not yet wired in `run_swarm.py`). Planned roles (X/Twitter + LinkedIn scouts, Adoption Analyst, Compliance Critic, Distribution) extend this pipeline — see the [full architecture](../../research-swarm/README.md).
 
 ### 2. Sales Pipeline Orchestrator
 A multi-agent system that handles the full sales pipeline from inbound to close.
@@ -179,5 +179,5 @@ Legend: blue = Scouts · purple = Analysts · amber = Critics · green = Synthes
 1. **Cheap scouts, strong synthesizers** — Scouts only need to find and summarize. Synthesizers need deep reasoning.
 2. **Quality gates over volume** — An evaluator agent prevents published garbage.
 3. **GTM translation layer** — Every technical output passes through a GTM translator before publishing.
-4. **Cost visibility** — The research swarm ships a full cost model (see [research-swarm README](../research-swarm/README.md)); other architectures document cost where applicable.
+4. **Cost visibility** — The research swarm ships a full cost model (see [research-swarm README](../../research-swarm/README.md)); other architectures document cost where applicable.
 5. **Human-in-the-loop** — For sales workflows, agents prepare; humans decide on deals > $X.

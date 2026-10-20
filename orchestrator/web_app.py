@@ -4,8 +4,14 @@ Runtime contract
 ----------------
 * **Liveness vs readiness.** ``/healthz`` is liveness only (always 200, no
   dependency checks). ``/readyz`` is readiness: it fails when authentication is
-  unconfigured, the copilot feature flag is off, or the store cannot be reached.
-  ``/v1/health`` keeps its legacy shape and status.
+  unconfigured, the copilot feature flag is off, the counsel gate fails, or the
+  store cannot be reached. ``/v1/health`` keeps its legacy shape and status.
+* **The counsel gate sits on the serving path.** When the feature flag is on,
+  every ``approved`` status in the card set must be named by a ``Decided`` row
+  in ``legal/COUNSEL-DECISION-LOG.md``. An unbacked approval — or a log the
+  server cannot read — disables the copilot the same way the feature flag
+  does: fail closed, readiness reports it, drafts are refused. See
+  :func:`counsel.assert_counsel_status_gate`.
 * **One request id.** Computed once per request, stored on the request, and
   reused in both the JSON body and the ``X-Request-ID`` response header.
 * **Safe logging.** Every security-relevant event goes through
@@ -35,6 +41,7 @@ from orchestrator.objection_copilot import (
     ObjectionRequest,
     UnsupportedObjectionError,
 )
+from orchestrator.objection_copilot.counsel import assert_counsel_status_gate
 from orchestrator.pilot_auth import (
     LoginRateLimiter,
     PilotAuth,
@@ -272,6 +279,24 @@ def _enabled() -> bool:
     return env_flag("OBJECTION_COPILOT_ENABLED", False)
 
 
+def _counsel_gate_block() -> str | None:
+    """Serve-path check on counsel approval, evaluated once at startup.
+
+    Returns ``None`` when nothing is approved or every approval is named by a
+    ``Decided`` row; a short reason code when the copilot must not serve. Failure
+    is fail-closed rather than advisory, so the reasons are closed vocabulary:
+    a log the process cannot read and an approval no recorded decision names.
+    Reason codes never carry card text or log content.
+    """
+    try:
+        assert_counsel_status_gate()
+    except (FileNotFoundError, NotADirectoryError, PermissionError):
+        return "counsel_log_unreadable"
+    except ValueError:
+        return "unbacked_counsel_approval"
+    return None
+
+
 async def _store_ready(store: PilotStore) -> bool:
     """Readiness of the persistence layer (never raises)."""
     ping = getattr(store, "ping", None)
@@ -329,6 +354,19 @@ def create_app(
     login_ceiling = limits.from_env("PILOT_LOGIN_CEILING", 50, 600)
     write_budget = limits.from_env("PILOT_WRITE_BUDGET", 120, 3600)
     copilot_enabled = _enabled() if enabled is None else bool(enabled)
+    # Evaluated once per process. A gate that re-reads the decision log on
+    # every request would turn a filesystem hiccup into a 503 storm; the log
+    # has to be edited and the process restarted (or redeployed) for the
+    # approval state to change anyway.
+    counsel_block: str | None = _counsel_gate_block() if copilot_enabled else None
+    if counsel_block:
+        log_safe_event(
+            logger,
+            logging.WARNING,
+            "counsel_gate_blocked",
+            status_code=503,
+            reason=counsel_block,
+        )
 
     @web.middleware
     async def security_middleware(request: web.Request, handler: Any) -> web.StreamResponse:
@@ -357,7 +395,7 @@ def create_app(
 
     async def legacy_health(request: web.Request) -> web.Response:
         """Kept for existing uptime checks: reports the feature flag."""
-        if not copilot_enabled:
+        if counsel_block or not copilot_enabled:
             return web.json_response(
                 {"status": "disabled", "service": SERVICE_NAME},
                 status=503,
@@ -373,6 +411,7 @@ def create_app(
             "auth_configured": auth_ready,
             "copilot_enabled": copilot_ready,
             "store_reachable": store_ready,
+            "counsel_status_backed": not bool(counsel_block),
         }
         ready = all(checks.values())
         if not ready:
@@ -526,6 +565,17 @@ def create_app(
         return web.json_response({"cards": copilot.catalog()})
 
     async def create_objection(request: web.Request) -> web.Response:
+        # The counsel gate outranks the feature flag: an operator who enabled
+        # the copilot while an approval is unbacked must see the real reason.
+        if counsel_block:
+            return _error(
+                request,
+                503,
+                "COPILOT_DISABLED",
+                "The copilot is disabled until counsel approval is recorded",
+                event="copilot_disabled",
+                reason="counsel_gate_failed",
+            )
         if not copilot_enabled:
             return _error(
                 request,

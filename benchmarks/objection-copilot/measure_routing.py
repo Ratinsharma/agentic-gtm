@@ -146,7 +146,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1 if all_gate_failures and not args.no_gate else 0
 
     print(f"basis: {ROUTING_MEASUREMENT_BASIS}")
-    print(f"splits: {', '.join(SPLITS)}")
+    print(f"splits: {', '.join(SPLITS)} (synthetic canonical frames — a regression gate, not a generalization claim)")
     print(
         f"rows={report['case_count']} deduplicated={report['deduplicated_case_count']} "
         f"duplicates={report['duplicate_case_count']}"
@@ -216,7 +216,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.no_gate:
             return 0
         return 1
-    print("gates: routing accuracy at or above floor, abstention within ceiling")
+    print(
+        "gates: routing accuracy at or above floor, abstention within ceiling "
+        "(passing proves stability on the corpus's own canonical sentences; "
+        "it does not measure real AE wording — see internal_bank)"
+    )
     return 0
 
 
