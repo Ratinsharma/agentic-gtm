@@ -51,7 +51,7 @@ dev = [
     "pytest-asyncio>=0.23,<2",
     "pytest-cov>=5.0,<8",
     "ruff>=0.4,<1",
-    "mypy>=1.8,<2",
+    "mypy>=1.8,<3",
     "types-PyYAML>=6.0,<7",
     # `python -m build --wheel` is the documented packaging check and the CI
     # packaging job runs it, so the tool has to be installable from the extra
