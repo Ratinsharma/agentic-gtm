@@ -20,7 +20,8 @@ Prospect text, objection text, page text, and draft text are not attributes.
 `agentic_gtm.prospect.sha256`, `agentic_gtm.input.sha256`, and
 `agentic_gtm.tool_args.sha256` are SHA-256 digests instead.
 
-The console exporter writes to stderr unless `OTEL_EXPORTER_OTLP_ENDPOINT` is
-set, in which case the exporter is OTLP/HTTP. `AGTM_OTEL=0` turns spans off
-even when the extra is installed. Tests set that variable so the suite does
-not print a span per call.
+Spans are opt-in. A plain CLI run prints no span JSON. Set `AGTM_OTEL=1` to
+write spans to stderr with the console exporter, or set
+`OTEL_EXPORTER_OTLP_ENDPOINT` to send them over OTLP/HTTP. `AGTM_OTEL=0`
+turns spans off even when an endpoint is set. Tests set that variable so the
+suite does not print a span per call.

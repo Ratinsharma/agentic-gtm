@@ -142,3 +142,29 @@ def test_otel_off_skips_the_sdk(monkeypatch):
 
     monkeypatch.setattr(otel_genai, "_load_sdk", boom)
     assert otel_genai._tracer() is None
+
+
+def test_spans_are_opt_in(monkeypatch):
+    monkeypatch.delenv("AGTM_OTEL", raising=False)
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    assert otel_genai._enabled() is False
+    monkeypatch.setenv("AGTM_OTEL", "1")
+    assert otel_genai._enabled() is True
+    monkeypatch.setenv("AGTM_OTEL", "0")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:4318")
+    assert otel_genai._enabled() is False
+    monkeypatch.delenv("AGTM_OTEL", raising=False)
+    assert otel_genai._enabled() is True
+
+
+def test_plain_run_skips_the_sdk_by_default(monkeypatch):
+    monkeypatch.delenv("AGTM_OTEL", raising=False)
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    monkeypatch.setattr(otel_genai, "_INSTALLED", False)
+    monkeypatch.setattr(otel_genai, "_TRACER", None)
+
+    def boom():
+        raise AssertionError("the SDK must not load on a plain run")
+
+    monkeypatch.setattr(otel_genai, "_load_sdk", boom)
+    assert otel_genai._tracer() is None
