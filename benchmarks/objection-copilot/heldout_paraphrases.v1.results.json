@@ -1,0 +1,57 @@
+{
+  "authored_by": "grok (xAI coding agent)",
+  "cards_py_sha256": "871ce3a6f25ddda3af774ec6968781337ff09b3ec6a5c32639ba5043c07a5634",
+  "command": "python benchmarks/objection-copilot/measure_heldout.py --date 2026-12-20",
+  "corpus": "benchmarks/objection-copilot/heldout_paraphrases.v1.json",
+  "corpus_sha256": "3bb5630f11b2a4ca60c405b12ab1e3d0f72ba5accfe563b9485136fed4d68cef",
+  "git_dirty": true,
+  "git_sha": "41953a0ae22d81cfbaaf79ba74d7796590a4a7c1",
+  "measured_on": "2026-12-20",
+  "metrics": {
+    "clarify_rate": 0.21666666666666667,
+    "counts": {
+      "clarify": 26,
+      "in_scope_refuse": 93,
+      "negative_refuse": 24,
+      "top1": 1,
+      "wrong_card": 0
+    },
+    "in_scope": 120,
+    "in_scope_refusal_rate": 0.775,
+    "negative_refusal_rate": 1.0,
+    "out_of_scope": 24,
+    "per_category_recall": {
+      "Competitive / Trust": 0.0,
+      "Deployer Obligations": 0.0,
+      "GDPR Intersection": 0.0,
+      "GPAI & Foundation Models": 0.0,
+      "Penalties & Risk": 0.0,
+      "Risk Classification": 0.0,
+      "Technical Compliance": 0.0625,
+      "Transparency in Production": 0.0,
+      "We need to wait": 0.0,
+      "Who Is the Provider?": 0.0
+    },
+    "per_objection_id_recall": {
+      "1.1": 0.0,
+      "1.2": 0.0,
+      "10.1": 0.0,
+      "2.1": 0.0,
+      "2.2": 0.0,
+      "3.1": 0.0,
+      "4.1": 0.125,
+      "4.2": 0.0,
+      "5.1": 0.0,
+      "6.1": 0.0,
+      "7.1": 0.0,
+      "7.2": 0.0,
+      "7.3": 0.0,
+      "8.1": 0.0,
+      "9.1": 0.0
+    },
+    "top1": 0.008333333333333333,
+    "wrong_card_rate": 0.0
+  },
+  "reviewed_by": "pending (repo owner)",
+  "service_py_sha256": "02b0711235eacb23835cc4af0f374b81538d5787bee7e5c604fe20fabac3e6b8"
+}
