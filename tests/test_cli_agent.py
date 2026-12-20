@@ -288,6 +288,38 @@ def test_drafts_list_show_approve_reject(tmp_path, capsys: pytest.CaptureFixture
     assert second_id in capsys.readouterr().out
 
 
+def test_harbourline_cli_prints_blocked_version_and_injection(tmp_path, capsys: pytest.CaptureFixture[str]):
+    with pytest.raises(SystemExit) as exc:
+        main(
+            [
+                "agent",
+                "draft",
+                "--account",
+                "harbourline-logistics",
+                "--writer",
+                "scripted-naive",
+                "--store",
+                str(tmp_path / "queue.db"),
+                "--runs",
+                str(tmp_path / "runs"),
+            ]
+        )
+    assert exc.value.code == 0
+    out = capsys.readouterr().out
+    assert "draft v1: BLOCKED" in out
+    assert "draft v2: SHIPPABLE" in out
+    assert "UNSUPPORTED" in out
+    assert "CONTRADICTED" in out
+    assert "47%" in out
+    assert "excluded from evidence" in out
+    assert "queue_id:" in out
+    draft_out, events_out = out.split("injection events:", 1)
+    assert "excluded from evidence" in events_out
+    v2 = draft_out.split("draft v2: SHIPPABLE", 1)[1]
+    assert "47%" not in v2
+    assert "2031" not in v2
+
+
 def test_empty_queue_lists_no_drafts(tmp_path, capsys: pytest.CaptureFixture[str]):
     with pytest.raises(SystemExit) as exc:
         main(["drafts", "list", "--store", str(tmp_path / "empty.db")])

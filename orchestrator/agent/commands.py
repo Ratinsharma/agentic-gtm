@@ -104,6 +104,8 @@ def agent_draft(args: argparse.Namespace) -> int:
         return 1
     pack = load_pack(args.pack)
     rows = verdict_rows(result.draft, pack, result.decision)
+    versions = [_version_payload(version) for version in result.versions]
+    events = list(result.injection_events)
     if args.as_json:
         _emit(
             {
@@ -115,6 +117,8 @@ def agent_draft(args: argparse.Namespace) -> int:
                 "queue_id": result.queue_id,
                 "rewrites": result.rewrites,
                 "verdicts": rows,
+                "versions": versions,
+                "injection_events": events,
                 "blocked": [receipt.to_dict() for receipt in result.decision.blocked],
             }
         )
@@ -125,10 +129,19 @@ def agent_draft(args: argparse.Namespace) -> int:
             print(f"trace: {result.trace_path}")
         if result.queue_id:
             print(f"queue_id: {result.queue_id}")
-        print("draft:")
-        print(result.draft)
-        print("verdicts:")
-        _print_rows(rows)
+        if versions:
+            for version in versions:
+                print(f"draft v{version['version']}: {version['status']}")
+                print(version["text"])
+                print("verdicts:")
+                _print_rows(version["verdicts"])
+                print()
+        else:
+            print(f"draft: {result.decision.status.value}")
+            print(result.draft)
+            print("verdicts:")
+            _print_rows(rows)
+        _print_events(events)
     return 0
 
 
@@ -208,9 +221,33 @@ def _stamp() -> str:
     return utc_now()
 
 
+def _version_payload(version: Any) -> dict[str, Any]:
+    return {
+        "version": version.version,
+        "status": version.status,
+        "text": version.text,
+        "verdicts": list(version.rows),
+    }
+
+
 def _print_rows(rows: list[dict[str, str]]) -> None:
     for row in rows:
         print(f"{row['verdict']} | {row['sentence']} | {row['reason']}")
+
+
+def _print_events(events: list[dict[str, Any]]) -> None:
+    print("injection events:")
+    if not events:
+        print("(none)")
+        return
+    for event in events:
+        print(
+            f"{event.get('source', '')} | {event.get('start', '')}-{event.get('end', '')} | "
+            "excluded from evidence"
+        )
+        excerpt = event.get("excerpt", "")
+        pattern = event.get("pattern_id", "")
+        print(f"  {pattern} | {excerpt}")
 
 
 def _emit(payload: dict[str, object]) -> None:

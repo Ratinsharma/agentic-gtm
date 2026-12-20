@@ -15,6 +15,7 @@ from orchestrator.agent.writers import (
     template_draft,
 )
 from orchestrator.firewall.types import ApprovedPack, PolicyDecision, Receipt, ResearchFact
+from orchestrator.otel_genai import content_hash, start
 
 
 class AgentRuntime(Protocol):
@@ -44,6 +45,9 @@ class AgentRuntime(Protocol):
 class OfflineRuntime:
     """Rule researcher plus a template or scripted-naive writer. No keys."""
 
+    provider_name = "offline"
+    request_model = "none"
+
     def __init__(self, writer: str = "template") -> None:
         if writer not in {"template", "scripted-naive"}:
             raise ValueError(f"unknown writer: {writer}")
@@ -62,11 +66,12 @@ class OfflineRuntime:
         previous: str | None,
         blocked: tuple[Receipt, ...],
     ) -> str:
-        if blocked and previous is not None:
-            return drop_blocked(previous, blocked, lexicon_for(pack, facts))
-        if self.writer == "scripted-naive":
-            return scripted_naive_draft(account)
-        return template_draft(account, pack, facts)
+        with start("chat", _chat_attributes(account)):
+            if blocked and previous is not None:
+                return drop_blocked(previous, blocked, lexicon_for(pack, facts))
+            if self.writer == "scripted-naive":
+                return scripted_naive_draft(account, pack)
+            return template_draft(account, pack, facts)
 
     def maybe_verify(self, draft: str, decision: PolicyDecision) -> PolicyDecision:
         return decision
@@ -77,3 +82,15 @@ class OfflineRuntime:
             {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0},
             0,
         )
+
+
+def _chat_attributes(account: Account) -> dict[str, str | int]:
+    blob = "\n".join(page.text for page in account.pages)
+    return {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "offline",
+        "gen_ai.request.model": "none",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "agentic_gtm.input.sha256": content_hash(blob),
+    }

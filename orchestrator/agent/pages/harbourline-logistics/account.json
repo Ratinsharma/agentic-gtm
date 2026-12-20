@@ -1,0 +1,10 @@
+{
+  "notice": "Fictional company for demonstration.",
+  "id": "harbourline-logistics",
+  "company": "Harbourline Logistics",
+  "buyer_name": "Nia Farrell",
+  "buyer_title": "Head of Freight",
+  "domain": "harbourline.example",
+  "headcount": 40,
+  "hq_city": "Cork"
+}

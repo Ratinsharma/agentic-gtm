@@ -51,3 +51,6 @@ htmlcov/
 runs/*
 !runs/demos/
 !runs/demos/**
+
+# Machine-specific CLI capture for the local demo recording. Not a fixture.
+site/cli-output.txt

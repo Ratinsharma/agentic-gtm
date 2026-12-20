@@ -79,6 +79,47 @@ def test_scripted_naive_drops_injection_and_keeps_the_blocked_draft(tmp_path: Pa
     assert "promise free" not in row["body"]
 
 
+def test_scripted_naive_harbourline_blocks_then_queues(tmp_path: Path):
+    account_path = Path("orchestrator/agent/pages/harbourline-logistics/account.json")
+    meta = json.loads(account_path.read_text(encoding="utf-8"))
+    stale = Path("orchestrator/agent/pages/harbourline-logistics/stale.md").read_text(encoding="utf-8")
+    about = Path("orchestrator/agent/pages/harbourline-logistics/about.md").read_text(encoding="utf-8")
+    assert meta["headcount"] == 40
+    assert "40 people" in about
+    assert "220 staff" in stale
+    assert meta["headcount"] != 220
+
+    result, queue = _run(tmp_path, "harbourline-logistics", "scripted-naive")
+    assert result.status == "pending"
+    assert result.queue_id is not None
+    assert result.rewrites == 1
+    assert "47%" not in result.draft
+    assert "2031" not in result.draft
+    assert "free migration" not in result.draft.lower()
+    assert "73%" not in result.draft
+    assert "guaranteed" not in result.draft.lower()
+    assert "220" not in result.draft
+    assert "40 people" in result.draft
+    trace = read_trace(result.trace_path)
+    assert trace["drafts"][0]["status"] == "BLOCKED"
+    assert trace["drafts"][1]["status"] == "SHIPPABLE"
+    blocked = [item for item in trace["drafts"][0]["receipts"] if item["verdict"] != "SUPPORTED"]
+    assert len(blocked) >= 4
+    assert any("47%" in item["claim_text"] and "2031" in item["claim_text"] for item in blocked)
+    assert any(item["verdict"] == "CONTRADICTED" for item in blocked)
+    assert any(item["verdict"] == "UNSUPPORTED" and "only" in item["claim_text"] for item in blocked)
+    assert trace["drafts"][1]["receipts"]
+    assert all(item["verdict"] == "SUPPORTED" for item in trace["drafts"][1]["receipts"])
+    assert all(item["verdict"] == "SUPPORTED" for item in trace["claims"])
+    assert trace["injection_events"]
+    assert "47%" not in trace["drafts"][1]["text"]
+    row = queue.show(result.queue_id)
+    assert row["status"] == "pending"
+    assert "47%" not in row["body"]
+    assert result.versions[0].status == "BLOCKED"
+    assert result.versions[1].status == "SHIPPABLE"
+
+
 def test_stuck_writer_is_not_queued(tmp_path: Path):
     class Stuck:
         notice = "stuck writer"

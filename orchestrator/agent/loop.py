@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from orchestrator.agent.corpus import AccountError, load_account
+from orchestrator.agent.corpus import Account, AccountError, load_account
 from orchestrator.agent.errors import BudgetError, DraftError
 from orchestrator.agent.queue import DraftQueue
 from orchestrator.agent.runtime import AgentRuntime
@@ -25,8 +25,17 @@ from orchestrator.firewall.types import (
     SourceType,
     Verdict,
 )
+from orchestrator.otel_genai import content_hash, stamp_usage, start
 
 MAX_REWRITES = 2
+
+
+@dataclass(frozen=True)
+class DraftVersion:
+    version: int
+    text: str
+    status: str
+    rows: tuple[dict[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -39,6 +48,8 @@ class DraftRun:
     queue_id: str | None
     writer_notice: str
     rewrites: int
+    versions: tuple[DraftVersion, ...] = ()
+    injection_events: tuple[dict[str, Any], ...] = ()
 
 
 def utc_now() -> str:
@@ -115,6 +126,35 @@ def run_draft(
         raise DraftError(str(exc)) from exc
     run_id = run_id or new_run_id()
     created_at = created_at or utc_now()
+    account = load_account(account_id)
+    with start("invoke_agent", _invoke_attributes(runtime, account)) as span:
+        try:
+            return _execute(
+                account_id,
+                pack_name,
+                pack,
+                runtime,
+                runs_root=runs_root,
+                queue=queue,
+                run_id=run_id,
+                created_at=created_at,
+            )
+        finally:
+            _ids, usage, _cost = runtime.usage()
+            stamp_usage(span, usage)
+
+
+def _execute(
+    account_id: str,
+    pack_name: str,
+    pack: ApprovedPack,
+    runtime: AgentRuntime,
+    *,
+    runs_root: Path,
+    queue: DraftQueue | None,
+    run_id: str,
+    created_at: str,
+) -> DraftRun:
     try:
         bundle = runtime.research(load_account(account_id))
     except BudgetError as exc:
@@ -137,6 +177,7 @@ def run_draft(
         )
     steps: list[dict[str, Any]] = [{"step_id": "research", "name": "researcher", "status": "ok"}]
     drafts: list[dict[str, Any]] = []
+    versions: list[DraftVersion] = []
     draft = ""
     decision = _manual_block("writer produced no draft", "(no draft)")
     rewrites = 0
@@ -167,9 +208,13 @@ def run_draft(
             steps.append(
                 {"step_id": f"verify-{step_no}", "name": "claim-firewall", "status": "budget"}
             )
-            drafts.append({"version": step_no, "text": draft, "status": decision.status.value})
+            version, document = _snapshot(step_no, draft, pack, decision)
+            versions.append(version)
+            drafts.append(document)
             break
-        drafts.append({"version": step_no, "text": draft, "status": decision.status.value})
+        version, document = _snapshot(step_no, draft, pack, decision)
+        versions.append(version)
+        drafts.append(document)
         steps.append(
             {
                 "step_id": f"verify-{step_no}",
@@ -201,6 +246,7 @@ def run_draft(
         drafts=drafts,
         events=list(bundle.events),
         rewrites=rewrites,
+        versions=tuple(versions),
     )
 
 
@@ -221,6 +267,7 @@ def _close(
     drafts: list[dict[str, Any]],
     events: list[dict[str, Any]],
     rewrites: int,
+    versions: tuple[DraftVersion, ...] = (),
 ) -> DraftRun:
     ship = decision.status is DraftStatus.SHIPPABLE and not decision.fail_closed
     if ship and queue is not None:
@@ -265,7 +312,42 @@ def _close(
         queue_id=queue_id,
         writer_notice=runtime.notice,
         rewrites=rewrites,
+        versions=versions,
+        injection_events=tuple(events),
     )
+
+
+def _snapshot(
+    step_no: int,
+    draft: str,
+    pack: ApprovedPack,
+    decision: PolicyDecision,
+) -> tuple[DraftVersion, dict[str, Any]]:
+    version = DraftVersion(
+        version=step_no,
+        text=draft,
+        status=decision.status.value,
+        rows=tuple(verdict_rows(draft, pack, decision)),
+    )
+    document = {
+        "version": step_no,
+        "text": draft,
+        "status": decision.status.value,
+        "receipts": [receipt.to_dict() for receipt in decision.receipts],
+    }
+    return version, document
+
+
+def _invoke_attributes(runtime: AgentRuntime, account: Account) -> dict[str, str]:
+    blob = "\n".join(
+        [account.company, account.buyer_name, *[page.text for page in account.pages]]
+    )
+    return {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.provider.name": str(getattr(runtime, "provider_name", "unknown")),
+        "gen_ai.request.model": str(getattr(runtime, "request_model", "none")),
+        "agentic_gtm.prospect.sha256": content_hash(blob),
+    }
 
 
 def _manual_block(reason: str, claim_text: str) -> PolicyDecision:

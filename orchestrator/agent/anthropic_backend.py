@@ -32,6 +32,7 @@ from orchestrator.agent.research import (
 )
 from orchestrator.firewall.facts import research_fact_from_page
 from orchestrator.firewall.types import ApprovedPack, PolicyDecision, Receipt, ResearchFact
+from orchestrator.otel_genai import content_hash, start
 
 WRITER_MODEL = "claude-sonnet-5-5"
 RESEARCHER_MODEL = "claude-haiku-5-5"
@@ -299,6 +300,9 @@ def parse_block_list(raw: str) -> tuple[str, ...]:
 class AnthropicRuntime:
     """Researcher and writer over Messages tool-use. Firewall stays the blocker."""
 
+    provider_name = "anthropic"
+    request_model = WRITER_MODEL
+
     def __init__(
         self,
         *,
@@ -411,13 +415,26 @@ class AnthropicRuntime:
         return dict(self.model_ids), self.budget.token_usage(), self.budget.cost
 
     def _create(self, model_id: str, payload: dict[str, Any]) -> Any:
-        self.budget.before_call(model_id)
-        response = self.creator(payload)
-        input_tokens, output_tokens, cache_read = _usage_tuple(response)
-        self.budget.add(
-            model_id,
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-            cache_read_tokens=cache_read,
-        )
-        return response
+        encoded = json.dumps(payload, default=str, sort_keys=True)
+        with start(
+            "chat",
+            {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "anthropic",
+                "gen_ai.request.model": model_id,
+                "agentic_gtm.input.sha256": content_hash(encoded),
+            },
+        ) as span:
+            self.budget.before_call(model_id)
+            response = self.creator(payload)
+            input_tokens, output_tokens, cache_read = _usage_tuple(response)
+            self.budget.add(
+                model_id,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+                cache_read_tokens=cache_read,
+            )
+            if span is not None:
+                span.set_attribute("gen_ai.usage.input_tokens", input_tokens)
+                span.set_attribute("gen_ai.usage.output_tokens", output_tokens)
+            return response

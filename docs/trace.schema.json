@@ -104,7 +104,11 @@
       "properties": {
         "version": {"type": "integer", "minimum": 1},
         "text": {"type": "string"},
-        "status": {"type": "string", "enum": ["SHIPPABLE", "BLOCKED", "draft"]}
+        "status": {"type": "string", "enum": ["SHIPPABLE", "BLOCKED", "draft"]},
+        "receipts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/receipt"}
+        }
       }
     },
     "receipt": {

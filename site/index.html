@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+  <title>agentic-gtm trace viewer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <p class="banner">Synthetic data. Scripted writer for demonstration. Not legal advice.</p>
+  <header class="top">
+    <h1>agentic-gtm</h1>
+    <p class="one-liner">Evidence or silence. Every claim cites an approved source or a verbatim quote, or the draft is blocked. A human sends.</p>
+  </header>
+  <nav class="tabs" aria-label="Viewer sections">
+    <button type="button" id="tab-traces" class="tab is-on">Traces</button>
+    <button type="button" id="tab-cards" class="tab">Cards</button>
+    <button type="button" id="tab-cli" class="tab">CLI</button>
+  </nav>
+  <main>
+    <section id="panel-traces">
+      <div class="toolbar">
+        <label>Trace <select id="trace-select"></select></label>
+        <p id="approval" class="approval">approval: …</p>
+      </div>
+      <div id="version-bar" class="version-bar"></div>
+      <div class="split">
+        <div>
+          <h2>Draft</h2>
+          <div id="draft" class="draft"></div>
+        </div>
+        <div>
+          <h2>Receipt</h2>
+          <div id="receipt" class="receipt">Select a sentence.</div>
+        </div>
+      </div>
+      <h2>Injection events</h2>
+      <div id="injection" class="injection"></div>
+    </section>
+    <section id="panel-cards" hidden>
+      <h2>Approved cards</h2>
+      <p class="note">Shown as exported. This page does not route an objection.</p>
+      <div id="cards"></div>
+    </section>
+    <section id="panel-cli" hidden>
+      <h2>CLI</h2>
+      <pre id="cli-output" class="cli"></pre>
+    </section>
+  </main>
+  <p id="walkthrough-caption" class="caption"></p>
+  <script src="app.js"></script>
+</body>
+</html>

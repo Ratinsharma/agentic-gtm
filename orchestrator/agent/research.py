@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse
@@ -18,6 +18,7 @@ from orchestrator.agent.injection import fact_overlaps_hit, scan_untrusted, wrap
 from orchestrator.firewall.extract import extract_draft
 from orchestrator.firewall.facts import research_fact_from_page
 from orchestrator.firewall.types import ResearchFact, SentenceKind
+from orchestrator.otel_genai import start
 
 MAX_PAGE_CHARS = 100_000
 
@@ -44,7 +45,17 @@ class ResearchBundle:
     tool_calls: tuple[dict[str, Any], ...]
 
 
-def args_hash(payload: dict[str, object]) -> str:
+def _tool_attributes(name: str, arguments: Mapping[str, object]) -> dict[str, str]:
+    return {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.provider.name": "offline",
+        "gen_ai.request.model": "none",
+        "gen_ai.tool.name": name,
+        "agentic_gtm.tool_args.sha256": args_hash(arguments),
+    }
+
+
+def args_hash(payload: Mapping[str, object]) -> str:
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -98,26 +109,30 @@ def tool_specs() -> tuple[dict[str, object], ...]:
 def research_local(account: Account) -> ResearchBundle:
     """Extract prospect facts from local pages. Skips injection-flagged spans."""
 
-    calls: list[dict[str, Any]] = [
-        {
-            "tool": "list_pages",
-            "status": "ok",
-            "args_sha256": args_hash({"account_id": account.id}),
-        }
-    ]
+    calls: list[dict[str, Any]] = []
     facts: list[ResearchFact] = []
     events: list[dict[str, Any]] = []
-    for page in account.pages:
+    with start("execute_tool", _tool_attributes("list_pages", {"account_id": account.id})):
         calls.append(
             {
-                "tool": "read_local_page",
+                "tool": "list_pages",
                 "status": "ok",
-                "args_sha256": args_hash({"account_id": account.id, "page": page.name}),
+                "args_sha256": args_hash({"account_id": account.id}),
             }
         )
-        page_facts, page_events = facts_from_page(account, page)
-        facts.extend(page_facts)
-        events.extend(page_events)
+    for page in account.pages:
+        tool_args = {"account_id": account.id, "page": page.name}
+        with start("execute_tool", _tool_attributes("read_local_page", tool_args)):
+            calls.append(
+                {
+                    "tool": "read_local_page",
+                    "status": "ok",
+                    "args_sha256": args_hash(tool_args),
+                }
+            )
+            page_facts, page_events = facts_from_page(account, page)
+            facts.extend(page_facts)
+            events.extend(page_events)
     return ResearchBundle(facts=tuple(facts), events=tuple(events), tool_calls=tuple(calls))
 
 
@@ -156,6 +171,29 @@ def dispatch_tool(
 ) -> ToolOutcome:
     """Run one read-only tool. Unknown names and write attempts are refused."""
 
+    with start(
+        "execute_tool",
+        _tool_attributes(name, {str(key): value for key, value in arguments.items()}),
+    ):
+        return _dispatch_tool(
+            name,
+            arguments,
+            allow_web=allow_web,
+            allow_domains=allow_domains,
+            getter=getter,
+            account_root=account_root,
+        )
+
+
+def _dispatch_tool(
+    name: str,
+    arguments: dict[str, Any],
+    *,
+    allow_web: bool,
+    allow_domains: Sequence[str],
+    getter: Callable[..., str] | None,
+    account_root: Any,
+) -> ToolOutcome:
     if name == "list_pages":
         account = load_account(str(arguments.get("account_id", "")), root=account_root)
         payload = {"pages": [page.name for page in account.pages]}

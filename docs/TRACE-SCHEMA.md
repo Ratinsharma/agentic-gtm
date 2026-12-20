@@ -17,7 +17,7 @@ would leave the runs directory.
 | `steps` | Ordered steps: `step_id`, `name`, `status` |
 | `tool_calls` | Read-only tool name, status, optional `args_sha256` |
 | `facts` | Research facts: id, quote, source URL, SHA-256 of the page, optional entity, attribute, quote span, injection flag |
-| `drafts` | Draft versions: `version`, `text`, `status` (`draft`, `SHIPPABLE`, or `BLOCKED`) |
+| `drafts` | Draft versions: `version`, `text`, `status` (`draft`, `SHIPPABLE`, or `BLOCKED`), and `receipts` for that version (same shape as `claims`) |
 | `claims` | One Claim Firewall receipt per claim sentence. Shape in the schema `$defs/receipt` |
 | `injection_events` | Hits from the injection guard: pattern id, span, excerpt, source, optional `decoded_from` |
 | `approval_state` | `not_queued`, `pending`, `approved`, `rejected`, or `blocked` |

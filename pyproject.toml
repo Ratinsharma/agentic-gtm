@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-gtm"
-version = "0.1.0"
+version = "0.2.0"
 description = "EU AI Act Objection Copilot for AEs, with the offline research-swarm toolkit"
 readme = "README.md"
 license = { text = "MIT" }
@@ -60,12 +60,21 @@ dev = [
     # MCP tests import the server. The extra below is the same pin for a
     # user who wants the server without the rest of the dev tools.
     "mcp>=2.3,<3",
+    # Span-name tests import the SDK. The [otel] extra is the same pin.
+    "opentelemetry-api>=1.27,<2",
+    "opentelemetry-sdk>=1.27,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.27,<2",
 ]
 mcp = [
     "mcp>=2.3,<3",
 ]
 agent = [
     "anthropic>=0.40,<1",
+]
+otel = [
+    "opentelemetry-api>=1.27,<2",
+    "opentelemetry-sdk>=1.27,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.27,<2",
 ]
 security = [
     "bandit>=1.7,<2",

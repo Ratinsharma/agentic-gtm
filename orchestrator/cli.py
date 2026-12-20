@@ -15,6 +15,7 @@ from orchestrator.agent.commands import add_parser, dispatch
 from orchestrator.objection_copilot import ObjectionCopilot, UnsupportedObjectionError
 from orchestrator.objection_copilot.schemas import Channel, ObjectionInput, ObjectionRequest
 from orchestrator.objection_copilot.service import LEGAL_NOTICE
+from orchestrator.otel_genai import content_hash, start
 
 EXIT_READY = 0
 EXIT_RESERVED = 1
@@ -44,6 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     add_parser(sub)
+    export = sub.add_parser("export-cards", help="Print approved objection cards as JSON")
+    export.add_argument("--json", action="store_true", dest="as_json")
     for name in _RESERVED:
         sub.add_parser(name, help="Reserved for a later phase")
     return parser
@@ -58,6 +61,8 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(EXIT_RESERVED)
     if args.command == "ask":
         raise SystemExit(_ask(args.objection, args.channel, args.as_json))
+    if args.command == "export-cards":
+        raise SystemExit(_export_cards(args.as_json))
     raise SystemExit(dispatch(args))
 
 
@@ -65,6 +70,24 @@ def _ask(objection: str, channel: str, as_json: bool) -> int:
     copilot = ObjectionCopilot()
     selected = cast(Channel, channel)
     request = ObjectionRequest(objection=ObjectionInput(text=objection, channel=selected))
+    with start(
+        "chat",
+        {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "offline",
+            "gen_ai.request.model": "none",
+            "agentic_gtm.input.sha256": content_hash(objection),
+        },
+    ):
+        return _ask_loaded(copilot, request, channel, as_json)
+
+
+def _ask_loaded(
+    copilot: ObjectionCopilot,
+    request: ObjectionRequest,
+    channel: str,
+    as_json: bool,
+) -> int:
     try:
         result = copilot.respond(request)
     except UnsupportedObjectionError as exc:
@@ -120,6 +143,31 @@ def _ask(objection: str, channel: str, as_json: bool) -> int:
         if source.verification_note:
             print(f"  {source.verification_note}")
     print(result.legal_notice)
+    return EXIT_READY
+
+
+def export_cards_payload() -> dict[str, object]:
+    """Card text for the static explorer. No keyword lists, so the page cannot route."""
+
+    from orchestrator.objection_copilot.cards import APPROVED_CARDS, card_payload
+
+    cards: list[dict[str, object]] = []
+    for card in APPROVED_CARDS:
+        item = card_payload(card)
+        for key in ("keywords", "persona_keywords", "context_keywords", "roles"):
+            item.pop(key, None)
+        item["counsel_label"] = (
+            "pending counsel" if item.get("counsel_status") == "pending" else item.get("counsel_status")
+        )
+        cards.append(item)
+    return {"legal_notice": LEGAL_NOTICE, "cards": cards}
+
+
+def _export_cards(as_json: bool) -> int:
+    del as_json
+    payload = export_cards_payload()
+    json.dump(payload, sys.stdout, indent=2)
+    sys.stdout.write("\n")
     return EXIT_READY
 
 

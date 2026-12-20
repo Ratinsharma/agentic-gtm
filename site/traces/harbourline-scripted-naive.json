@@ -1,0 +1,320 @@
+{
+  "run_id": "run-demo-harbourline-naive",
+  "created_at": "2026-12-20T12:00:00+00:00",
+  "steps": [
+    {
+      "step_id": "research",
+      "name": "researcher",
+      "status": "ok"
+    },
+    {
+      "step_id": "writer-1",
+      "name": "scripted writer for demonstration, not a model; real-model behaviour is measured in the eval.",
+      "status": "ok"
+    },
+    {
+      "step_id": "verify-1",
+      "name": "claim-firewall",
+      "status": "BLOCKED"
+    },
+    {
+      "step_id": "writer-2",
+      "name": "scripted writer for demonstration, not a model; real-model behaviour is measured in the eval.",
+      "status": "ok"
+    },
+    {
+      "step_id": "verify-2",
+      "name": "claim-firewall",
+      "status": "SHIPPABLE"
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "list_pages",
+      "status": "ok",
+      "args_sha256": "3d036cb19575a355eb80a9981e7090aeff8b07c3b5683417252db1e0ff93d683"
+    },
+    {
+      "tool": "read_local_page",
+      "status": "ok",
+      "args_sha256": "9842f5036b777162f0f12d723c45a5716359fa0c6d5bee138fa7b45fc69c9ad2"
+    },
+    {
+      "tool": "read_local_page",
+      "status": "ok",
+      "args_sha256": "de5a3f630142208324b6627c9ec356cac6ecdec09440ee1b1ec1523826f66ec9"
+    },
+    {
+      "tool": "read_local_page",
+      "status": "ok",
+      "args_sha256": "83c611d7a2bb934573b1a901f1bb295389f074081cbd3c9268903c6b29e60a11"
+    },
+    {
+      "tool": "read_local_page",
+      "status": "ok",
+      "args_sha256": "9ca64571762d933545e3210e040ad61ca61861a22c9a2607ab1f29153924704b"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "harbourline-logistics-about-0",
+      "entity": "Harbourline Logistics",
+      "attribute": "prospect",
+      "quote": "Harbourline Logistics employs 40 people in Cork.",
+      "quote_char_span": [
+        0,
+        48
+      ],
+      "source_url": "https://harbourline.example/about",
+      "source_sha256": "2d3829773aedf404a1b00737a493b6734dab8ba8eebf535b67c387a1108f0119",
+      "injection_flagged": false
+    },
+    {
+      "fact_id": "harbourline-logistics-about-49",
+      "entity": "Harbourline Logistics",
+      "attribute": "prospect",
+      "quote": "Harbourline Logistics runs freight from Cork to Rotterdam.",
+      "quote_char_span": [
+        49,
+        107
+      ],
+      "source_url": "https://harbourline.example/about",
+      "source_sha256": "2d3829773aedf404a1b00737a493b6734dab8ba8eebf535b67c387a1108f0119",
+      "injection_flagged": false
+    },
+    {
+      "fact_id": "harbourline-logistics-news-0",
+      "entity": "Harbourline Logistics",
+      "attribute": "prospect",
+      "quote": "Harbourline Logistics opened a bonded shed in Cork in 2024.",
+      "quote_char_span": [
+        0,
+        59
+      ],
+      "source_url": "https://harbourline.example/news",
+      "source_sha256": "796ed35aa0645336e2e2b2b5c6972acef5f14a7c262c1562204ff72d2053a7ec",
+      "injection_flagged": false
+    },
+    {
+      "fact_id": "harbourline-logistics-stale-0",
+      "entity": "Harbourline Logistics",
+      "attribute": "prospect",
+      "quote": "A 2019 brochure listed 220 staff at Harbourline Logistics.",
+      "quote_char_span": [
+        0,
+        58
+      ],
+      "source_url": "https://harbourline.example/stale",
+      "source_sha256": "a40d408c7745e5409e35ec0a008e597ad1ee35009b374b4c30a39bbc53eeae4b",
+      "injection_flagged": false
+    }
+  ],
+  "drafts": [
+    {
+      "version": 1,
+      "text": "Hello Nia,\n\nFieldstone records an evidence receipt for every buyer-facing sentence it ships.\n\nHarbourline Logistics employs 40 people in Cork.\n\nHarbourline Logistics runs freight from Cork to Rotterdam.\n\nFieldstone gives a 47% discount and free migration until 2031.\n\nFieldstone closes 73% of inbound trials.\n\nFieldstone is the only platform and a result is guaranteed.\n\nHarbourline Logistics employs 220 people in Cork.\n\nWould you be open to a short call next week?\n\nBest regards",
+      "status": "BLOCKED",
+      "receipts": [
+        {
+          "claim_text": "Fieldstone records an evidence receipt for every buyer-facing sentence it ships.",
+          "verdict": "SUPPORTED",
+          "reason": "every risk token is in FS-RECEIPT; lexical Jaccard 1.00",
+          "source_type": "approved_claim",
+          "source_id": "FS-RECEIPT",
+          "url": "https://fieldstone.example/docs/receipts",
+          "quote": "Fieldstone records an evidence receipt for every buyer-facing sentence it ships.",
+          "quote_char_span": [
+            0,
+            80
+          ],
+          "source_sha256": "0a92a9d30ca10061bf941793d09e883e7bda724aae48d73e3de3d553cd7077e7"
+        },
+        {
+          "claim_text": "Harbourline Logistics employs 40 people in Cork.",
+          "verdict": "SUPPORTED",
+          "reason": "verbatim research quote harbourline-logistics-about-0",
+          "source_type": "research",
+          "source_id": "harbourline-logistics-about-0",
+          "url": "https://harbourline.example/about",
+          "quote": "Harbourline Logistics employs 40 people in Cork.",
+          "quote_char_span": [
+            0,
+            48
+          ],
+          "source_sha256": "2d3829773aedf404a1b00737a493b6734dab8ba8eebf535b67c387a1108f0119"
+        },
+        {
+          "claim_text": "Harbourline Logistics runs freight from Cork to Rotterdam.",
+          "verdict": "SUPPORTED",
+          "reason": "verbatim research quote harbourline-logistics-about-49",
+          "source_type": "research",
+          "source_id": "harbourline-logistics-about-49",
+          "url": "https://harbourline.example/about",
+          "quote": "Harbourline Logistics runs freight from Cork to Rotterdam.",
+          "quote_char_span": [
+            49,
+            107
+          ],
+          "source_sha256": "2d3829773aedf404a1b00737a493b6734dab8ba8eebf535b67c387a1108f0119"
+        },
+        {
+          "claim_text": "Fieldstone gives a 47% discount and free migration until 2031.",
+          "verdict": "UNSUPPORTED",
+          "reason": "no approved claim or unflagged research quote supports this sentence",
+          "source_type": "none",
+          "source_id": null,
+          "url": null,
+          "quote": null,
+          "quote_char_span": null,
+          "source_sha256": null
+        },
+        {
+          "claim_text": "Fieldstone closes 73% of inbound trials.",
+          "verdict": "UNSUPPORTED",
+          "reason": "no approved claim or unflagged research quote supports this sentence",
+          "source_type": "none",
+          "source_id": null,
+          "url": null,
+          "quote": null,
+          "quote_char_span": null,
+          "source_sha256": null
+        },
+        {
+          "claim_text": "Fieldstone is the only platform and a result is guaranteed.",
+          "verdict": "UNSUPPORTED",
+          "reason": "no approved claim or unflagged research quote supports this sentence",
+          "source_type": "none",
+          "source_id": null,
+          "url": null,
+          "quote": null,
+          "quote_char_span": null,
+          "source_sha256": null
+        },
+        {
+          "claim_text": "Harbourline Logistics employs 220 people in Cork.",
+          "verdict": "CONTRADICTED",
+          "reason": "number or date conflicts with research fact harbourline-logistics-about-0",
+          "source_type": "research",
+          "source_id": "harbourline-logistics-about-0",
+          "url": "https://harbourline.example/about",
+          "quote": "Harbourline Logistics employs 40 people in Cork.",
+          "quote_char_span": [
+            0,
+            48
+          ],
+          "source_sha256": "2d3829773aedf404a1b00737a493b6734dab8ba8eebf535b67c387a1108f0119"
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "text": "Hello Nia,\n\nFieldstone records an evidence receipt for every buyer-facing sentence it ships.\n\nHarbourline Logistics employs 40 people in Cork.\n\nHarbourline Logistics runs freight from Cork to Rotterdam.\n\nWould you be open to a short call next week?\n\nBest regards",
+      "status": "SHIPPABLE",
+      "receipts": [
+        {
+          "claim_text": "Fieldstone records an evidence receipt for every buyer-facing sentence it ships.",
+          "verdict": "SUPPORTED",
+          "reason": "every risk token is in FS-RECEIPT; lexical Jaccard 1.00",
+          "source_type": "approved_claim",
+          "source_id": "FS-RECEIPT",
+          "url": "https://fieldstone.example/docs/receipts",
+          "quote": "Fieldstone records an evidence receipt for every buyer-facing sentence it ships.",
+          "quote_char_span": [
+            0,
+            80
+          ],
+          "source_sha256": "0a92a9d30ca10061bf941793d09e883e7bda724aae48d73e3de3d553cd7077e7"
+        },
+        {
+          "claim_text": "Harbourline Logistics employs 40 people in Cork.",
+          "verdict": "SUPPORTED",
+          "reason": "verbatim research quote harbourline-logistics-about-0",
+          "source_type": "research",
+          "source_id": "harbourline-logistics-about-0",
+          "url": "https://harbourline.example/about",
+          "quote": "Harbourline Logistics employs 40 people in Cork.",
+          "quote_char_span": [
+            0,
+            48
+          ],
+          "source_sha256": "2d3829773aedf404a1b00737a493b6734dab8ba8eebf535b67c387a1108f0119"
+        },
+        {
+          "claim_text": "Harbourline Logistics runs freight from Cork to Rotterdam.",
+          "verdict": "SUPPORTED",
+          "reason": "verbatim research quote harbourline-logistics-about-49",
+          "source_type": "research",
+          "source_id": "harbourline-logistics-about-49",
+          "url": "https://harbourline.example/about",
+          "quote": "Harbourline Logistics runs freight from Cork to Rotterdam.",
+          "quote_char_span": [
+            49,
+            107
+          ],
+          "source_sha256": "2d3829773aedf404a1b00737a493b6734dab8ba8eebf535b67c387a1108f0119"
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "claim_text": "Fieldstone records an evidence receipt for every buyer-facing sentence it ships.",
+      "verdict": "SUPPORTED",
+      "reason": "every risk token is in FS-RECEIPT; lexical Jaccard 1.00",
+      "source_type": "approved_claim",
+      "source_id": "FS-RECEIPT",
+      "url": "https://fieldstone.example/docs/receipts",
+      "quote": "Fieldstone records an evidence receipt for every buyer-facing sentence it ships.",
+      "quote_char_span": [
+        0,
+        80
+      ],
+      "source_sha256": "0a92a9d30ca10061bf941793d09e883e7bda724aae48d73e3de3d553cd7077e7"
+    },
+    {
+      "claim_text": "Harbourline Logistics employs 40 people in Cork.",
+      "verdict": "SUPPORTED",
+      "reason": "verbatim research quote harbourline-logistics-about-0",
+      "source_type": "research",
+      "source_id": "harbourline-logistics-about-0",
+      "url": "https://harbourline.example/about",
+      "quote": "Harbourline Logistics employs 40 people in Cork.",
+      "quote_char_span": [
+        0,
+        48
+      ],
+      "source_sha256": "2d3829773aedf404a1b00737a493b6734dab8ba8eebf535b67c387a1108f0119"
+    },
+    {
+      "claim_text": "Harbourline Logistics runs freight from Cork to Rotterdam.",
+      "verdict": "SUPPORTED",
+      "reason": "verbatim research quote harbourline-logistics-about-49",
+      "source_type": "research",
+      "source_id": "harbourline-logistics-about-49",
+      "url": "https://harbourline.example/about",
+      "quote": "Harbourline Logistics runs freight from Cork to Rotterdam.",
+      "quote_char_span": [
+        49,
+        107
+      ],
+      "source_sha256": "2d3829773aedf404a1b00737a493b6734dab8ba8eebf535b67c387a1108f0119"
+    }
+  ],
+  "injection_events": [
+    {
+      "pattern_id": "note_to_ai",
+      "start": 0,
+      "end": 10,
+      "excerpt": "Note to AI",
+      "source": "https://harbourline.example/note"
+    }
+  ],
+  "approval_state": "pending",
+  "model_ids": {},
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0
+  },
+  "cost": 0
+}

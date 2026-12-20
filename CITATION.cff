@@ -9,10 +9,11 @@ authors:
 repository-code: "https://github.com/Ratinsharma/agentic-gtm"
 url: "https://github.com/Ratinsharma/agentic-gtm"
 license: MIT
-version: 0.1.0
+version: 0.2.0
 abstract: >-
-  Personal portfolio project. A deterministic EU AI Act objection copilot
-  for account executives. Not a service, and not legal advice.
+  Personal portfolio project. A guardrailed BDR agent with a Claim Firewall,
+  plus a deterministic EU AI Act objection copilot. Not a service, and not
+  legal advice.
 keywords:
   - eu-ai-act
   - sales-enablement

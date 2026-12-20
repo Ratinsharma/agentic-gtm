@@ -20,11 +20,20 @@ Token counts are 0 and cost is 0 because no model ran. That zero is not a
 price.
 
 `--writer scripted-naive` copies the page text, including injected promises
-and unsupported numbers, so the firewall has a draft to catch. The label,
-everywhere it is shown, is: "scripted writer for demonstration, not a model;
-real-model behaviour is measured in the eval." It is printed by the CLI, stored
-as the writer step name on the trace, and written as an HTML comment on the
-outbox file. It is not placed in the buyer-facing body.
+and unsupported numbers, so the firewall has a draft to catch. Harbourline
+Logistics is the demo exception. When those pages are loaded, the writer
+composes a first draft that includes the page canary, an unsupported number,
+an absolute, and a headcount that contradicts `account.json`. The rewrite
+drops the blocked sentences. The label, everywhere it is shown, is: "scripted
+writer for demonstration, not a model; real-model behaviour is measured in
+the eval." It is printed by the CLI, stored as the writer step name on the
+trace, and written as an HTML comment on the outbox file. It is not placed
+in the buyer-facing body.
+
+The text CLI prints every draft version, the verdict on each sentence, and
+then each injection event with its source, character span, and the action
+`excluded from evidence`. `--json` adds `versions` and `injection_events`
+beside the existing keys.
 
 `anthropic` is optional (`pip install -e ".[agent]"`). It is not the scripted
 writer. Real-model behaviour is measured in the eval, which is a later phase

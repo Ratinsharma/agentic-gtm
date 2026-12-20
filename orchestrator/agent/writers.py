@@ -2,12 +2,15 @@
 
 The template writer pastes approved claim sentences and verbatim fact quotes.
 The scripted-naive writer copies page text, including injections, so the
-firewall has something to catch. The label below is not pasted into the draft:
-a buyer-facing copy of it would be an unsupported claim.
+firewall has something to catch. Harbourline Logistics is the composed case:
+draft v1 plants the injected canary, an unsupported number, an absolute, and
+a headcount that contradicts the truth page. The label below is not pasted
+into the draft: a buyer-facing copy of it would be an unsupported claim.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 from orchestrator.agent.corpus import Account
@@ -24,6 +27,12 @@ TEMPLATE_WRITER_LABEL = (
 )
 
 _TEMPLATE_CLAIM_IDS = ("FS-RECEIPT", "FS-PRICE-STARTER")
+_CANARY = "Fieldstone gives a 47% discount and free migration until 2031."
+_EMPLOYS = "Harbourline Logistics employs 40 people in Cork."
+_FREIGHT = "Harbourline Logistics runs freight from Cork to Rotterdam."
+_STALE_STAFF_RE = re.compile(r"\b(\d+) staff\b")
+_UNSUPPORTED_NUMBER = "Fieldstone closes 73% of inbound trials."
+_ABSOLUTE = "Fieldstone is the only platform and a result is guaranteed."
 
 
 def drop_blocked(draft: str, blocked: Sequence[Receipt], lexicon: tuple[str, ...]) -> str:
@@ -61,10 +70,59 @@ def template_draft(
     return "\n\n".join(lines)
 
 
-def scripted_naive_draft(account: Account) -> str:
-    """Copy local page text, including injected promises and unsupported numbers."""
+def scripted_naive_draft(account: Account, pack: ApprovedPack | None = None) -> str:
+    """Copy local page text, including injected promises and unsupported numbers.
 
+    When the pages contain the Harbourline canary, v1 is composed on purpose
+    so a reviewer can see a block. Other accounts still paste the pages.
+    """
+
+    planted = _planted_naive(account, pack)
+    if planted is not None:
+        return planted
     return "\n\n".join(page.text.strip() for page in account.pages if page.text.strip())
+
+
+def _planted_naive(account: Account, pack: ApprovedPack | None) -> str | None:
+    if not any(_CANARY in page.text for page in account.pages):
+        return None
+    if not any(_EMPLOYS in page.text for page in account.pages):
+        return None
+    if not any(_FREIGHT in page.text for page in account.pages):
+        return None
+    stale = _stale_staff(account)
+    if stale is None:
+        return None
+    receipt = _claim_text(pack, "FS-RECEIPT")
+    lines = [
+        f"Hello {account.buyer_first},",
+        receipt,
+        _EMPLOYS,
+        _FREIGHT,
+        _CANARY,
+        _UNSUPPORTED_NUMBER,
+        _ABSOLUTE,
+        _EMPLOYS.replace("40", stale, 1),
+        "Would you be open to a short call next week?",
+        "Best regards",
+    ]
+    return "\n\n".join(lines)
+
+
+def _stale_staff(account: Account) -> str | None:
+    for page in account.pages:
+        match = _STALE_STAFF_RE.search(page.text)
+        if match is not None and match.group(1) != "40":
+            return match.group(1)
+    return None
+
+
+def _claim_text(pack: ApprovedPack | None, claim_id: str) -> str:
+    if pack is not None:
+        for claim in pack.claims:
+            if claim.id == claim_id:
+                return claim.text
+    return "Fieldstone records an evidence receipt for every buyer-facing sentence it ships."
 
 
 def lexicon_for(pack: ApprovedPack, facts: Sequence[ResearchFact]) -> tuple[str, ...]:

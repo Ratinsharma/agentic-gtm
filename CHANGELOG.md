@@ -7,8 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-> Release entry dated **2026-09-27**. Version number to be assigned at release
-> (packaging metadata currently declares `0.1.0` in `pyproject.toml`).
+## [0.2.0] - 2026-12-20
+
+Evidence or silence. No git tag and no GitHub release are created here.
+
+### Added
+
+- Guardrailed BDR loop: local research, a writer, the Claim Firewall, and a human approval queue. Offline is the default. The anthropic backend stays key-gated and was not called for this entry.
+- `harbourline-logistics` demo account. `--writer scripted-naive` on that account plants a blocked first draft, and the rewrite drops the blocked sentences.
+- Static trace viewer in `site/` (vanilla JS, no build). Card text comes from `agentic-gtm export-cards --json`. Every exported card is labelled pending counsel.
+- OpenTelemetry GenAI spans behind the `[otel]` extra. Conventions are still Development. Span attributes carry hashes, not prospect or objection text. See `docs/OTEL.md`.
+- Firewall eval harness under `evals/firewall/`. No results file is committed. The held-out objection-router file is `benchmarks/objection-copilot/heldout_paraphrases.v1.results.json` (synthetic, unreviewed).
+- Demo walkthrough `assets/demo.mp4` and `assets/demo.gif`, plus `assets/social-preview.png`.
+- `docs/WHY.md` is a draft for the repo owner to rewrite.
+
+### Changed
+
+- README describes the guardrailed agent. The measured table is rendered by `orchestrator/measured.py` from committed result files.
+- Package version in `pyproject.toml` and `CITATION.cff` is 0.2.0.
+
+## [0.1.0] - 2026-09-27
+
+> Changelog entry for the work dated 2026-09-27. No git tag was created for it.
 > The test count below is measured, not estimated; CI is the source of truth.
 
 ### Added
