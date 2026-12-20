@@ -1,11 +1,6 @@
 # About the Author
 
-This repo was designed by a Senior Account Executive who self-reports $1.7M+ in career
-revenue across US, EMEA, and the Middle East, 150% quota attainment, and a $540K ARR
-program built from zero — verified on
-[LinkedIn](https://www.linkedin.com/in/ratin-sharma-ae). The motivation is simple: most
-"AI for sales" content is toy demos or hype threads with no revenue behind it. This repo
-is the work sample — systems actually shipped, actually tested, and open-sourced.
+Built by Ratin Sharma, a B2B sales professional in Dublin. US$1.5M+ closed across three B2B sales roles, at 120–150% of quota. At Brand Bing: US$300K booked in one year (US$540K annual contract value), 10–12 meetings a month.
 
 India-born, Dublin-based (MBA, Griffith College Dublin). Currently targeting Senior AE /
 Founding AE roles at AI startups.

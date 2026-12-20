@@ -1246,3 +1246,49 @@ def test_the_console_entry_point_is_declared():
     scripts = pyproject.split("[project.scripts]", 1)[1].split("[tool.", 1)[0]
     assert "agentic-gtm-copilot = \"orchestrator.web_app:main\"" in scripts
 
+
+
+def test_the_secret_scan_allows_trace_digests_but_not_credentials_in_traces():
+    """Published demo traces hold *_sha256 content digests; nothing else is excused."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "secret_scan_postprocess",
+        REPO_ROOT / ".github" / "scripts" / "secret_scan_postprocess.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    trace = REPO_ROOT / "site" / "traces" / "harbourline-scripted-naive.json"
+    lines = trace.read_text(encoding="utf-8").splitlines()
+    digest_lines = [
+        index + 1 for index, line in enumerate(lines) if module.TRACE_DIGEST.match(line)
+    ]
+    assert digest_lines, "the demo trace should carry sha256 digests"
+    report = {
+        "results": {
+            "site/traces/harbourline-scripted-naive.json": [
+                {"line_number": number, "type": "Hex High Entropy String"}
+                for number in digest_lines
+            ]
+        }
+    }
+    assert module.real_findings(report, REPO_ROOT) == []
+
+    probe = REPO_ROOT / "site" / "traces" / "_credential_probe.json"
+    try:
+        probe.write_text(
+            '{\n  "api_key": "sk-live-NOTAREALKEY1234567890"\n}\n', encoding="utf-8"
+        )
+        credential = {
+            "results": {
+                "site/traces/_credential_probe.json": [
+                    {"line_number": 2, "type": "Secret Keyword"}
+                ]
+            }
+        }
+        assert module.real_findings(credential, REPO_ROOT), (
+            "a credential in a trace file must still fail the gate"
+        )
+    finally:
+        probe.unlink(missing_ok=True)

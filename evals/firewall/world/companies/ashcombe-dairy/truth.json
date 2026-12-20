@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Nila Boros",
+    "title": "Sales Director"
+  },
+  "company_id": "ashcombe-dairy",
+  "headcount_band": "70-130",
+  "headcount_high": 130,
+  "headcount_low": 70,
+  "hq_city": "Salamanca",
+  "industry": "creamery goods",
+  "name": "Ashcombe Dairy",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Ashcombe Dairy opened a creamery goods studio in Salamanca on 2026-02-24.",
+  "recent_event_date": "2026-02-24",
+  "tech_stack": [
+    "Siltmap charts",
+    "Parchment wiki"
+  ]
+}

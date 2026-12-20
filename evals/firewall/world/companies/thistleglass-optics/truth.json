@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Aino Korpi",
+    "title": "Head of Revenue Operations"
+  },
+  "company_id": "thistleglass-optics",
+  "headcount_band": "100-140",
+  "headcount_high": 140,
+  "headcount_low": 100,
+  "hq_city": "Turku",
+  "industry": "lens grinding",
+  "name": "Thistleglass Optics",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Thistleglass Optics opened a lens grinding studio in Turku on 2026-08-19.",
+  "recent_event_date": "2026-08-19",
+  "tech_stack": [
+    "Lumenbase CRM",
+    "Kettle queue"
+  ]
+}

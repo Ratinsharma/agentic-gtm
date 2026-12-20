@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Peder Holm",
+    "title": "Commercial Lead"
+  },
+  "company_id": "quillhaven-counsel",
+  "headcount_band": "55-95",
+  "headcount_high": 95,
+  "headcount_low": 55,
+  "hq_city": "Utrecht",
+  "industry": "contract drafting rooms",
+  "name": "Quillhaven Counsel",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Quillhaven Counsel opened a contract drafting rooms studio in Utrecht on 2026-05-16.",
+  "recent_event_date": "2026-05-16",
+  "tech_stack": [
+    "Kettle queue",
+    "Lumenbase CRM"
+  ]
+}

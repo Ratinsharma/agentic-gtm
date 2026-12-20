@@ -5,15 +5,16 @@ Runs the same prompt through the full pipeline under different model routing
 strategies, then reports latency / cost / quality per strategy via the
 deterministic SwarmEvaluator (APPROVED / RETURN / REJECT):
 
-    default     — repo default routing: groq scouts, gemini analysts/critics,
-                  anthropic synthesizer/translator (the README hypothesis
-                  configuration)
-    all-cheap   — groq gpt-oss-20b for every role
-    all-mid     — gemini-2.5-flash for every role
-    all-strong  — claude-sonnet-4-20250514 for every role
+    default     — repo default routing: anthropic claude-haiku-5-5 scouts,
+                  gemini analysts/critics, anthropic claude-sonnet-5-5
+                  synthesizer/translator
+    all-cheap   — groq openai/gpt-oss-20b for every role (optional Groq
+                  baseline; not DEFAULT_CONFIG's cheap tier)
+    all-mid     — gemini-2.5-flash for every role (the mid default)
+    all-strong  — claude-sonnet-5-5 for every role (the strong default)
 
-The model ids above are the ones the repo's DEFAULT_CONFIG already uses —
-none are invented for this benchmark.
+``all-cheap`` is the verified Groq model id, not the cheap default. The cheap
+default is ``claude-haiku-5-5``. ``all-mid`` still uses the mid default.
 
 Honesty rules:
 - A strategy only runs if every provider it uses has its key set; strategies
@@ -62,13 +63,13 @@ PROVIDER_ENV_VARS = ("GROQ_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY")
 _STRATEGY_MODELS: dict[str, dict[str, dict[str, str]]] = {
     "default": {},
     "all-cheap": {
-        tier: {"provider": "groq", "model": "gpt-oss-20b"} for tier in PIPELINE_TIERS
+        tier: {"provider": "groq", "model": "openai/gpt-oss-20b"} for tier in PIPELINE_TIERS
     },
     "all-mid": {
         tier: {"provider": "gemini", "model": "gemini-2.5-flash"} for tier in PIPELINE_TIERS
     },
     "all-strong": {
-        tier: {"provider": "anthropic", "model": "claude-sonnet-4-20250514"}
+        tier: {"provider": "anthropic", "model": "claude-sonnet-5-5"}
         for tier in PIPELINE_TIERS
     },
 }

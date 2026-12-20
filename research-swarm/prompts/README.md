@@ -99,7 +99,7 @@ client = anthropic.Anthropic()
 
 # Each agent = one API call with the system prompt
 response = client.messages.create(
-    model="claude-sonnet-4-20250514",
+    model="claude-sonnet-5-5",
     system=SCOUT_AGENT_PROMPT,
     messages=[{"role": "user", "content": research_query}]
 )

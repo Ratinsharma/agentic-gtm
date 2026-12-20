@@ -2,8 +2,8 @@
 
 DealIntelligence scores accounts only from AccountSignal objects added
 manually via add_signal(); it has no live data sources (no hiring/funding/
-intent ingestion). The __main__ block uses hardcoded demo signals (Intercom,
-Shopify). The scoring math (multi-signal + recency bonuses) is real; the
+intent ingestion). The __main__ block uses hardcoded demo signals (Acme Analytics,
+Northwind Robotics). The scoring math (multi-signal + recency bonuses) is real; the
 inputs are fixtures.
 """
 from dataclasses import dataclass, field
@@ -75,26 +75,26 @@ if __name__ == "__main__":
 
     # Add some signals
     intel.add_signal(AccountSignal(
-        account_name="Intercom",
+        account_name="Acme Analytics",
         signal_type="hiring",
         strength=0.8,
-        source="LinkedIn",
+        source="public profile",
         details="Hiring 5 AEs for Dublin office"
     ))
 
     intel.add_signal(AccountSignal(
-        account_name="Intercom",
+        account_name="Acme Analytics",
         signal_type="expansion",
         strength=0.9,
-        source="Press Release",
+        source="press wire",
         details="Expanding EMEA sales team"
     ))
 
     intel.add_signal(AccountSignal(
-        account_name="Shopify",
+        account_name="Northwind Robotics",
         signal_type="tech_stack",
         strength=0.6,
-        source="G2",
+        source="directory listing",
         details="Using AI sales tools"
     ))
 

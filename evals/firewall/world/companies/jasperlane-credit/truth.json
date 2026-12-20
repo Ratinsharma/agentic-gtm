@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Pavel Ruzek",
+    "title": "Director of Sales"
+  },
+  "company_id": "jasperlane-credit",
+  "headcount_band": "100-160",
+  "headcount_high": 160,
+  "headcount_low": 100,
+  "hq_city": "Coimbra",
+  "industry": "trade credit",
+  "name": "Jasperlane Credit",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Jasperlane Credit opened a trade credit studio in Coimbra on 2026-11-06.",
+  "recent_event_date": "2026-11-06",
+  "tech_stack": [
+    "Parchment wiki",
+    "Siltmap charts"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Ned Harwick",
+    "title": "Commercial Lead"
+  },
+  "company_id": "elmwick-robotics",
+  "headcount_band": "85-125",
+  "headcount_high": 125,
+  "headcount_low": 85,
+  "hq_city": "Belfast",
+  "industry": "orchard robotics",
+  "name": "Elmwick Robotics",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Elmwick Robotics opened a orchard robotics studio in Belfast on 2026-04-04.",
+  "recent_event_date": "2026-04-04",
+  "tech_stack": [
+    "Kettle queue",
+    "Lumenbase CRM"
+  ]
+}

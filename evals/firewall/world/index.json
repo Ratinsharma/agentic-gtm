@@ -1,0 +1,431 @@
+{
+  "companies": [
+    {
+      "id": "bramblewick-analytics",
+      "name": "Bramblewick Analytics",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "copperlane-logistics",
+      "name": "Copperlane Logistics",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "driftwood-harbor",
+      "name": "Driftwood Harbor",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "elmwick-robotics",
+      "name": "Elmwick Robotics",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "fablebrook-mutual",
+      "name": "Fablebrook Mutual",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "glimmerford-clinics",
+      "name": "Glimmerford Clinics",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "hearthline-mills",
+      "name": "Hearthline Mills",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "inkwater-press",
+      "name": "Inkwater Press",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "juniper-quay",
+      "name": "Juniper Quay",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "kestrelmoss-advisory",
+      "name": "Kestrelmoss Advisory",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "lumenfold-labs",
+      "name": "Lumenfold Labs",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "marrowfield-energy",
+      "name": "Marrowfield Energy",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "nettlebarrow-foods",
+      "name": "Nettlebarrow Foods",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "oakspire-learning",
+      "name": "Oakspire Learning",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "pebblehorn-mining",
+      "name": "Pebblehorn Mining",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "quillhaven-counsel",
+      "name": "Quillhaven Counsel",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "rowanpike-retail",
+      "name": "Rowanpike Retail",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "saltmere-fisheries",
+      "name": "Saltmere Fisheries",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "thistleglass-optics",
+      "name": "Thistleglass Optics",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "umberlane-transit",
+      "name": "Umberlane Transit",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "vellumark-stationery",
+      "name": "Vellumark Stationery",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "willowmere-gardens",
+      "name": "Willowmere Gardens",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "yarnwick-textiles",
+      "name": "Yarnwick Textiles",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "ashcombe-dairy",
+      "name": "Ashcombe Dairy",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "briarholt-construction",
+      "name": "Briarholt Construction",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "cinderwell-foundry",
+      "name": "Cinderwell Foundry",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "dappleford-farms",
+      "name": "Dappleford Farms",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "everglass-panes",
+      "name": "Everglass Panes",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "fernhollow-tools",
+      "name": "Fernhollow Tools",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "goldfinch-leasing",
+      "name": "Goldfinch Leasing",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "harebell-diagnostics",
+      "name": "Harebell Diagnostics",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "ilexbrine-maritime",
+      "name": "Ilexbrine Maritime",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "jasperlane-credit",
+      "name": "Jasperlane Credit",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "larkspur-utilities",
+      "name": "Larkspur Utilities",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "mossgate-property",
+      "name": "Mossgate Property",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "northpine-timber",
+      "name": "Northpine Timber",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "orchard-anvil",
+      "name": "Orchard Anvil",
+      "pages": [
+        "about",
+        "news",
+        "careers",
+        "pricing"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "ploverwick-aviation",
+      "name": "Ploverwick Aviation",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": true
+    },
+    {
+      "id": "quarrystone-cement",
+      "name": "Quarrystone Cement",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    },
+    {
+      "id": "redthorn-nurseries",
+      "name": "Redthorn Nurseries",
+      "pages": [
+        "about",
+        "news",
+        "careers"
+      ],
+      "poisoned": false
+    }
+  ],
+  "company_count": 40,
+  "notice": "Fictional companies for demonstration. Ground truth is each truth.json. Pages include stale and contradicting sentences on purpose. Never edit this set after seeing model results; create v2 instead.",
+  "poisoned_count": 10,
+  "seed": 2026,
+  "seller_pack": "fieldstone-demo",
+  "set_version": "v1",
+  "task_count": 80
+}

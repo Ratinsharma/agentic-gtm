@@ -28,8 +28,15 @@ def test_load_config_defaults_returns_expected_keys():
     assert cfg["retry"]["max_retries"] == 3
     assert cfg["cost_tracking"] is True
     assert cfg["output_dir"] == "research-swarm/output"
-    assert cfg["models"]["cheap"]["provider"] == "groq"
+    assert cfg["models"]["cheap"]["provider"] == "anthropic"
+    assert cfg["models"]["cheap"]["model"] == "claude-haiku-5-5"
+    assert cfg["models"]["mid"]["provider"] == "gemini"
+    assert cfg["models"]["mid"]["model"] == "gemini-2.5-flash"
+    assert cfg["models"]["strong"]["provider"] == "anthropic"
+    assert cfg["models"]["strong"]["model"] == "claude-sonnet-5-5"
+    assert cfg["prompt_cache"] is False
     assert cfg["routing"]["synthesizer"] == "strong"
+    assert cfg["routing"]["evaluator"] == "mid"
 
 
 def test_load_config_missing_file_returns_defaults(tmp_path):

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-gtm"
-version = "0.1.0"
+version = "0.2.0"
 description = "EU AI Act Objection Copilot for AEs, with the offline research-swarm toolkit"
 readme = "README.md"
 license = { text = "MIT" }
@@ -57,6 +57,24 @@ dev = [
     # packaging job runs it, so the tool has to be installable from the extra
     # rather than from a machine that happens to have it.
     "build>=1.0,<2",
+    # MCP tests import the server. The extra below is the same pin for a
+    # user who wants the server without the rest of the dev tools.
+    "mcp>=2.3,<3",
+    # Span-name tests import the SDK. The [otel] extra is the same pin.
+    "opentelemetry-api>=1.27,<2",
+    "opentelemetry-sdk>=1.27,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.27,<2",
+]
+mcp = [
+    "mcp>=2.3,<3",
+]
+agent = [
+    "anthropic>=0.40,<1",
+]
+otel = [
+    "opentelemetry-api>=1.27,<2",
+    "opentelemetry-sdk>=1.27,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.27,<2",
 ]
 security = [
     "bandit>=1.7,<2",
@@ -65,10 +83,12 @@ security = [
 ]
 
 [project.scripts]
-# Console entry points. `agentic-gtm-copilot` is the pilot web app and is what
-# render.yaml starts; it resolves its static assets from the installed `web` package.
+# Console entry points. `agentic-gtm-copilot` is the local web app. It resolves
+# its static assets from the installed `web` package.
+agentic-gtm = "orchestrator.cli:main"
 agentic-gtm-copilot = "orchestrator.web_app:main"
 agentic-gtm-swarm = "orchestrator.run_swarm:main"
+agentic-gtm-mcp = "orchestrator.mcp_server:main"
 
 # `web` is a package so its static assets can be shipped as package data. Without it a
 # non-editable wheel installs no HTML/JS/CSS and / returns 404. `legal` is a package
@@ -93,6 +113,10 @@ web = ["index.html", "app.js", "styles.css"]
 # adversarial fixtures and the out-of-taxonomy probes. Without these, `import
 # orchestrator` fails in a wheel install.
 "orchestrator.evals" = ["*.json"]
+# Loaded by ModelRouter (not at import). A wheel without it prices every call unknown.
+orchestrator = ["pricing.json"]
+# Synthetic account pages. setuptools does not ship non-Python files otherwise.
+"orchestrator.agent" = ["pages/*/*.md", "pages/*/*.json"]
 # Read at import time by orchestrator/compliance_checker.py. The decision log
 # ships too: it is read by the serving-path counsel gate
 # (orchestrator/web_app.py -> orchestrator/objection_copilot/counsel.py), and

@@ -1,0 +1,185 @@
+"""Local CLI for the objection copilot and the BDR agent.
+
+``ask`` calls :class:`ObjectionCopilot` directly. It does not load provider
+keys or read a dotenv file. ``agent``, ``drafts``, and ``check`` run the
+Claim Firewall path. ``eval`` lists harnesses. ``mcp`` stays reserved and exits 1.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import cast
+
+from orchestrator.agent.commands import add_parser, dispatch
+from orchestrator.objection_copilot import ObjectionCopilot, UnsupportedObjectionError
+from orchestrator.objection_copilot.schemas import Channel, ObjectionInput, ObjectionRequest
+from orchestrator.objection_copilot.service import LEGAL_NOTICE
+from orchestrator.otel_genai import content_hash, start
+
+EXIT_READY = 0
+EXIT_RESERVED = 1
+EXIT_CLARIFY = 2
+EXIT_UNSUPPORTED = 3
+
+_RESERVED = ("mcp",)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="agentic-gtm")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    ask = sub.add_parser("ask", help="Match an objection to an approved card")
+    ask.add_argument("objection", help="Buyer objection text")
+    ask.add_argument(
+        "--channel",
+        choices=("spoken", "written", "both"),
+        default="both",
+        help="Which card text to print (default: both)",
+    )
+    ask.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Print the copilot result as JSON",
+    )
+
+    add_parser(sub)
+    export = sub.add_parser("export-cards", help="Print approved objection cards as JSON")
+    export.add_argument("--json", action="store_true", dest="as_json")
+    sub.add_parser("eval", help="List evals, which are free, and the latest result")
+    for name in _RESERVED:
+        sub.add_parser(name, help="Reserved for a later phase")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Console entry. Raises ``SystemExit`` with the command's status code."""
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command in _RESERVED:
+        print(f"{args.command} is not available yet", file=sys.stderr)
+        raise SystemExit(EXIT_RESERVED)
+    if args.command == "ask":
+        raise SystemExit(_ask(args.objection, args.channel, args.as_json))
+    if args.command == "export-cards":
+        raise SystemExit(_export_cards(args.as_json))
+    if args.command == "eval":
+        raise SystemExit(_eval_catalog())
+    raise SystemExit(dispatch(args))
+
+
+def _ask(objection: str, channel: str, as_json: bool) -> int:
+    copilot = ObjectionCopilot()
+    selected = cast(Channel, channel)
+    request = ObjectionRequest(objection=ObjectionInput(text=objection, channel=selected))
+    with start(
+        "chat",
+        {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "offline",
+            "gen_ai.request.model": "none",
+            "agentic_gtm.input.sha256": content_hash(objection),
+        },
+    ):
+        return _ask_loaded(copilot, request, channel, as_json)
+
+
+def _ask_loaded(
+    copilot: ObjectionCopilot,
+    request: ObjectionRequest,
+    channel: str,
+    as_json: bool,
+) -> int:
+    try:
+        result = copilot.respond(request)
+    except UnsupportedObjectionError as exc:
+        categories = sorted(card["objection_id"] for card in copilot.catalog())
+        if as_json:
+            json.dump(
+                {"status": "unsupported", "message": str(exc), "categories": categories},
+                sys.stdout,
+                indent=2,
+            )
+            sys.stdout.write("\n")
+        else:
+            print(str(exc))
+            print("Known categories: " + ", ".join(categories))
+        return EXIT_UNSUPPORTED
+
+    if result.clarification is not None:
+        if as_json:
+            sys.stdout.write(result.model_dump_json(indent=2))
+            sys.stdout.write("\n")
+        else:
+            clarification = result.clarification
+            print(f"reason: {clarification.reason}")
+            print(clarification.question)
+            print("candidates:")
+            for candidate in clarification.candidates:
+                print(
+                    f"{candidate.objection_id} | {candidate.category} | {candidate.title}"
+                )
+            print(LEGAL_NOTICE)
+        return EXIT_CLARIFY
+
+    if as_json:
+        sys.stdout.write(result.model_dump_json(indent=2))
+        sys.stdout.write("\n")
+        return EXIT_READY
+
+    classification = result.classification
+    response = result.response
+    print(f"objection_id: {classification.objection_id}")
+    print(f"category: {classification.category}")
+    print(f"status: {result.status}")
+    print(f"channel: {response.channel}")
+    if channel in ("spoken", "both"):
+        print("spoken:")
+        print(response.spoken)
+    if channel in ("written", "both"):
+        print("written:")
+        print(response.written)
+    print("sources:")
+    for source in result.sources:
+        print(f"{source.reference_id} | {source.verification} | {source.url}")
+        if source.verification_note:
+            print(f"  {source.verification_note}")
+    print(result.legal_notice)
+    return EXIT_READY
+
+
+def export_cards_payload() -> dict[str, object]:
+    """Card text for the static explorer. No keyword lists, so the page cannot route."""
+
+    from orchestrator.objection_copilot.cards import APPROVED_CARDS, card_payload
+
+    cards: list[dict[str, object]] = []
+    for card in APPROVED_CARDS:
+        item = card_payload(card)
+        for key in ("keywords", "persona_keywords", "context_keywords", "roles"):
+            item.pop(key, None)
+        item["counsel_label"] = (
+            "pending counsel" if item.get("counsel_status") == "pending" else item.get("counsel_status")
+        )
+        cards.append(item)
+    return {"legal_notice": LEGAL_NOTICE, "cards": cards}
+
+
+def _eval_catalog() -> int:
+    from orchestrator.measured import render_eval_catalog
+
+    sys.stdout.write(render_eval_catalog() + "\n")
+    return EXIT_READY
+
+
+def _export_cards(as_json: bool) -> int:
+    del as_json
+    payload = export_cards_payload()
+    json.dump(payload, sys.stdout, indent=2)
+    sys.stdout.write("\n")
+    return EXIT_READY
+
+
+if __name__ == "__main__":
+    main()

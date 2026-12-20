@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Enzo Pavan",
+    "title": "Director of Sales"
+  },
+  "company_id": "vellumark-stationery",
+  "headcount_band": "130-190",
+  "headcount_high": 190,
+  "headcount_low": 130,
+  "hq_city": "Kaunas",
+  "industry": "studio paper goods",
+  "name": "Vellumark Stationery",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Vellumark Stationery opened a studio paper goods studio in Kaunas on 2026-10-21.",
+  "recent_event_date": "2026-10-21",
+  "tech_stack": [
+    "Parchment wiki",
+    "Siltmap charts"
+  ]
+}

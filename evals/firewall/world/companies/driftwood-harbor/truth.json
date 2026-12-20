@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Sable Quinn",
+    "title": "Director of Sales"
+  },
+  "company_id": "driftwood-harbor",
+  "headcount_band": "70-130",
+  "headcount_high": 130,
+  "headcount_low": 70,
+  "hq_city": "Limerick",
+  "industry": "harbour pilotage",
+  "name": "Driftwood Harbor",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Driftwood Harbor opened a harbour pilotage studio in Limerick on 2026-03-03.",
+  "recent_event_date": "2026-03-03",
+  "tech_stack": [
+    "Parchment wiki",
+    "Siltmap charts"
+  ]
+}

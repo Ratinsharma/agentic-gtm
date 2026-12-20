@@ -21,6 +21,57 @@ class AgentResult:
     run_id: str = ""
 
 
+# Hand-written. Pydantic model_json_schema() emits $defs that the Messages API rejects.
+SCOUT_RESPONSE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["findings"],
+    "properties": {
+        "findings": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["title", "url", "source", "relevance_score", "notes"],
+                "properties": {
+                    "title": {"type": "string"},
+                    "url": {"type": "string"},
+                    "source": {"type": "string"},
+                    "relevance_score": {"type": "number"},
+                    "notes": {"type": "string"},
+                },
+            },
+        }
+    },
+}
+
+EVALUATOR_RESPONSE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "actionability",
+        "differentiation",
+        "credibility",
+        "engagement_potential",
+        "commercial_impact",
+        "decision",
+    ],
+    "properties": {
+        "actionability": {"type": "number"},
+        "differentiation": {"type": "number"},
+        "credibility": {"type": "number"},
+        "engagement_potential": {"type": "number"},
+        "commercial_impact": {"type": "number"},
+        "decision": {"type": "string", "enum": ["APPROVED", "RETURN", "REJECT"]},
+    },
+}
+
+_ROLE_RESPONSE_SCHEMAS = {
+    "scout": SCOUT_RESPONSE_SCHEMA,
+    "evaluator": EVALUATOR_RESPONSE_SCHEMA,
+}
+
+
 class BaseAgent(ABC):
     """Base class for all swarm agents."""
 
@@ -29,6 +80,7 @@ class BaseAgent(ABC):
         self.name = name
         self.role = role
         self.cost = 0.0
+        self.cost_unknown = False
         self.tokens = 0
 
     @abstractmethod
@@ -43,22 +95,38 @@ class BaseAgent(ABC):
         model_tier: str = "mid",
         max_tokens: int = 4096,
     ) -> str:
-        """Call the configured LLM and return text response."""
+        """Call the configured LLM and return text response.
+
+        Scout and evaluator roles attach a JSON schema. The router sends it
+        only when that tier's provider is Anthropic. Fence-stripping remains
+        the fallback when the model still wraps JSON in markdown.
+        """
+        response_schema = _ROLE_RESPONSE_SCHEMAS.get(self.role)
         result = await self.model_router.call(
             model_tier=model_tier,
             system=system_instruction,
             user=prompt,
             max_tokens=max_tokens,
+            response_schema=response_schema,
         )
-        self.cost += result.get("cost", 0)
-        self.tokens += result.get("tokens", 0)
-        return result.get("text", "")
+        cost = result.get("cost", 0)
+        if isinstance(cost, str):
+            self.cost_unknown = True
+        elif isinstance(cost, (int, float)) and not isinstance(cost, bool):
+            self.cost += float(cost)
+        tokens = result.get("tokens", 0)
+        if isinstance(tokens, int) and not isinstance(tokens, bool):
+            self.tokens += tokens
+        text = result.get("text", "")
+        if response_schema is not None:
+            text = _strip_code_fences(text)
+        return text
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "agent": self.name,
             "role": self.role,
-            "cost": round(self.cost, 6),
+            "cost": "unknown" if self.cost_unknown else round(self.cost, 6),
             "tokens": self.tokens,
         }
 

@@ -160,7 +160,7 @@ An `unverified` pinpoint is not hidden. It is displayed in the UI, counted in
 | Idempotency | `orchestrator/pilot_store.py` | `Idempotency-Key` is required. The claim is a **database** row (`pilot_idempotency`), not a process-local dict, so a retry landing on another instance replays the original run instead of minting a second one. States: new / replay / conflict / pending. |
 | Rate limiting | `orchestrator/pilot_auth.py`, `orchestrator/security/limits.py` | Three layers: per-client login lockout (failures only), a process-wide login-failure ceiling, and a per-session write budget. |
 | Caller identity | `orchestrator/security/client_id.py` | Socket peer is authoritative. `X-Forwarded-For` is honoured only from a proxy listed in `PILOT_TRUSTED_PROXY_CIDRS`; otherwise every caller behind a proxy shares one bucket. |
-| Kill switch | `OBJECTION_COPILOT_ENABLED` | Off in `.env.example` and `render.yaml`; `/readyz` returns 503 and the write path is refused. |
+| Kill switch | `OBJECTION_COPILOT_ENABLED` | Off in `.env.example`; `/readyz` returns 503 and the write path is refused. |
 | Headers | `orchestrator/web_app.py` | `default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'` — which is why the UI has no inline script and no inline handlers. |
 | Structured logging | `orchestrator/security/logging.py` | Principals are hashed; secrets are never logged; every line is UTC-timestamped. |
 

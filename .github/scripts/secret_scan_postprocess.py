@@ -38,6 +38,13 @@ ACTION_PIN = re.compile(
 )
 ACTION_PIN_FILE_SUFFIX = ".github/scripts/pin_actions.py"
 
+# A published demo trace stores content digests (args_sha256, source_sha256) as
+# evidence receipts. A 64-hex digest under a *_sha256 key is exactly the shape the
+# scanner flags and it is not a secret. Scoped to the line shape and to the
+# site/traces/ directory, not to the whole file.
+TRACE_DIGEST = re.compile(r'^\s*"[a-z_]*sha256"\s*:\s*"[0-9a-f]{64}",?\s*$')
+TRACE_DIGEST_PATH_PREFIX = "site/traces/"
+
 
 def real_findings(report: dict, root: Path) -> list[tuple[str, int | None, str | None]]:
     """Return the findings that are not one of the two sanctioned shapes."""
@@ -46,8 +53,10 @@ def real_findings(report: dict, root: Path) -> list[tuple[str, int | None, str |
     for filename, matches in results.items():
         normalized = filename.replace("\\", "/")
         source: list[str] | None = None
-        if normalized.endswith(ENV_NAME_FILE_SUFFIX) or normalized.endswith(
-            ACTION_PIN_FILE_SUFFIX
+        if (
+            normalized.endswith(ENV_NAME_FILE_SUFFIX)
+            or normalized.endswith(ACTION_PIN_FILE_SUFFIX)
+            or normalized.startswith(TRACE_DIGEST_PATH_PREFIX)
         ):
             path = root / normalized
             if path.is_file():
@@ -56,7 +65,14 @@ def real_findings(report: dict, root: Path) -> list[tuple[str, int | None, str |
             line_number = match.get("line_number")
             if source is not None and isinstance(line_number, int):
                 line = source[line_number - 1]
-                if ENV_NAME_REFERENCE.match(line) or ACTION_PIN.match(line):
+                if (
+                    ENV_NAME_REFERENCE.match(line)
+                    or ACTION_PIN.match(line)
+                    or (
+                        normalized.startswith(TRACE_DIGEST_PATH_PREFIX)
+                        and TRACE_DIGEST.match(line)
+                    )
+                ):
                     continue
             real.append((normalized, line_number, match.get("type")))
     return real

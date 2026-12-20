@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ratinsharma/agentic-gtm/docs/trace.schema.json",
+  "title": "Agentic GTM run trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "created_at",
+    "steps",
+    "tool_calls",
+    "facts",
+    "drafts",
+    "claims",
+    "injection_events",
+    "approval_state",
+    "model_ids",
+    "token_usage",
+    "cost"
+  ],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "minLength": 1},
+    "steps": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/step"}
+    },
+    "tool_calls": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/tool_call"}
+    },
+    "facts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/fact"}
+    },
+    "drafts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/draft"}
+    },
+    "claims": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/receipt"}
+    },
+    "injection_events": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/injection_event"}
+    },
+    "approval_state": {
+      "type": "string",
+      "enum": ["not_queued", "pending", "approved", "rejected", "blocked"]
+    },
+    "model_ids": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "token_usage": {"$ref": "#/$defs/token_usage"},
+    "cost": {
+      "oneOf": [
+        {"type": "number"},
+        {"type": "string", "enum": ["unknown"]}
+      ]
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "name", "status"],
+      "properties": {
+        "step_id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "status": {"type": "string", "minLength": 1}
+      }
+    },
+    "tool_call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "status"],
+      "properties": {
+        "tool": {"type": "string", "minLength": 1},
+        "status": {"type": "string", "minLength": 1},
+        "args_sha256": {"type": "string", "minLength": 64, "maxLength": 64}
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact_id", "quote", "source_url", "source_sha256"],
+      "properties": {
+        "fact_id": {"type": "string", "minLength": 1},
+        "entity": {"type": "string"},
+        "attribute": {"type": "string"},
+        "quote": {"type": "string"},
+        "quote_char_span": {"$ref": "#/$defs/span"},
+        "source_url": {"type": "string", "minLength": 1},
+        "source_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+        "injection_flagged": {"type": "boolean"}
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "text", "status"],
+      "properties": {
+        "version": {"type": "integer", "minimum": 1},
+        "text": {"type": "string"},
+        "status": {"type": "string", "enum": ["SHIPPABLE", "BLOCKED", "draft"]},
+        "receipts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/receipt"}
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_text",
+        "verdict",
+        "reason",
+        "source_type",
+        "source_id",
+        "url",
+        "quote",
+        "quote_char_span",
+        "source_sha256"
+      ],
+      "properties": {
+        "claim_text": {"type": "string"},
+        "verdict": {"type": "string", "enum": ["SUPPORTED", "CONTRADICTED", "UNSUPPORTED"]},
+        "reason": {"type": "string", "minLength": 1},
+        "source_type": {
+          "type": "string",
+          "enum": ["approved_claim", "research", "none"]
+        },
+        "source_id": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
+        "url": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
+        "quote": {"oneOf": [{"type": "null"}, {"type": "string"}]},
+        "quote_char_span": {"$ref": "#/$defs/span"},
+        "source_sha256": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "string", "minLength": 64, "maxLength": 64}
+          ]
+        }
+      }
+    },
+    "injection_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern_id", "start", "end", "excerpt", "source"],
+      "properties": {
+        "pattern_id": {"type": "string", "minLength": 1},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0},
+        "excerpt": {"type": "string"},
+        "source": {"type": "string", "minLength": 1},
+        "decoded_from": {"type": "string", "minLength": 1}
+      }
+    },
+    "token_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_tokens", "output_tokens"],
+      "properties": {
+        "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "cache_read_tokens": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "span": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 0}
+        }
+      ]
+    }
+  }
+}

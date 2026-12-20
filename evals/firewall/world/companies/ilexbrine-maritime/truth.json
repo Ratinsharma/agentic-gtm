@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Sigrid Hauge",
+    "title": "VP Commercial"
+  },
+  "company_id": "ilexbrine-maritime",
+  "headcount_band": "85-135",
+  "headcount_high": 135,
+  "headcount_low": 85,
+  "hq_city": "Dundee",
+  "industry": "buoy maintenance",
+  "name": "Ilexbrine Maritime",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Ilexbrine Maritime opened a buoy maintenance studio in Dundee on 2026-10-05.",
+  "recent_event_date": "2026-10-05",
+  "tech_stack": [
+    "Northline Desk",
+    "Brindle ledger"
+  ]
+}

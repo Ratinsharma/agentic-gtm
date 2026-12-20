@@ -47,6 +47,17 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from .schemas import NONE_OF_THE_ABOVE
 from .taxonomy import OBJECTION_TAXONOMY, STABLE_OBJECTION_IDS
 
+
+def retention_today() -> date:
+    """Wall clock for the retention expiry check.
+
+    Production uses ``date.today``. Tests may replace this function. The
+    comparison stays ``expires_on < retention_today()``; the retention length
+    itself does not change.
+    """
+    return date.today()
+
+
 BANK_VERSION: Literal["1.0"] = "1.0"
 BANK_ORIGIN: Literal["internal_redacted_rehearsal"] = "internal_redacted_rehearsal"
 
@@ -230,13 +241,15 @@ class InternalBank(BaseModel):
         declare 365 days inside a 7-day bank, which is how a "retention-aware"
         bank quietly keeps data nobody meant it to keep.
         """
+        today = retention_today()
         for case in self.cases:
             if case.retention_days > self.retention_days:
                 raise ValueError(
                     f"{case.case_id}: retention_days {case.retention_days} exceeds "
                     f"the bank's {self.retention_days}"
                 )
-            if case.expires_on < date.today():
+            # Strict `<`: a case is still inside the window on its expiry date.
+            if case.expires_on < today:
                 raise ValueError(
                     f"{case.case_id}: retention expired on {case.expires_on.isoformat()}"
                 )

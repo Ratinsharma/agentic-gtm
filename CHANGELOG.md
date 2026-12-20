@@ -7,8 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-> Release entry dated **2026-09-27**. Version number to be assigned at release
-> (packaging metadata currently declares `0.1.0` in `pyproject.toml`).
+### Added
+
+- Held-out metric `clarify_gold_category_rate` (clarify outcomes whose category equals `gold_category`, over in-scope items). Cards, keywords, and thresholds unchanged.
+- Key-gated LLM normalizer eval (`benchmarks/objection-copilot/llm_normalizer_eval.py`): Haiku 5.5 structured output goes only to `class_override`. No key prints `not run` and writes nothing.
+- `scripts/run_paid_evals.ps1` and `scripts/run_paid_evals.sh` run the firewall eval (arms A, B, C, k=3) and the normalizer eval under one `--max-usd` cap (default 40).
+- `agentic-gtm eval` lists free and key-gated evals and the latest result.
+
+## [0.2.0] - 2026-12-20
+
+Evidence or silence. No git tag and no GitHub release are created here.
+
+### Added
+
+- Guardrailed BDR loop: local research, a writer, the Claim Firewall, and a human approval queue. Offline is the default. The anthropic backend stays key-gated and was not called for this entry.
+- `harbourline-logistics` demo account. `--writer scripted-naive` on that account plants a blocked first draft, and the rewrite drops the blocked sentences.
+- Static trace viewer in `site/` (vanilla JS, no build). Card text comes from `agentic-gtm export-cards --json`. Every exported card is labelled pending counsel.
+- OpenTelemetry GenAI spans behind the `[otel]` extra. Conventions are still Development. Span attributes carry hashes, not prospect or objection text. See `docs/OTEL.md`.
+- Firewall eval harness under `evals/firewall/`. No results file is committed. The held-out objection-router file is `benchmarks/objection-copilot/heldout_paraphrases.v1.results.json` (synthetic, unreviewed).
+- Demo walkthrough `assets/demo.mp4` and `assets/demo.gif`, plus `assets/social-preview.png`.
+- `docs/WHY.md` is a draft for the repo owner to rewrite.
+
+### Changed
+
+- README describes the guardrailed agent. The measured table is rendered by `orchestrator/measured.py` from committed result files.
+- Package version in `pyproject.toml` and `CITATION.cff` is 0.2.0.
+
+## [0.1.0] - 2026-09-27
+
+> Changelog entry for the work dated 2026-09-27. No git tag was created for it.
 > The test count below is measured, not estimated; CI is the source of truth.
 
 ### Added

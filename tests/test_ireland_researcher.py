@@ -58,9 +58,9 @@ def test_researcher_run_returns_fixture_structure_and_values():
     assert market["tech_hub"] == "Dublin"
     assert market["competent_authorities"] == 15
     assert market["regulatory_framework"] == "EU AI Act"
-    assert "Google" in market["major_tech_companies"]
-    assert "HubSpot" in market["major_tech_companies"]
-    assert "Intercom" in market["ai_startups"]
+    assert "Northwind Robotics" in market["major_tech_companies"]
+    assert "Acme Analytics" in market["major_tech_companies"]
+    assert "Fieldstone Labs" in market["ai_startups"]
 
     findings = result["findings"]
     assert findings["market_size"] == "€2.1B AI market in Ireland (2026)"
@@ -111,7 +111,7 @@ def test_outbound_run_returns_canned_sequence_with_defaults():
 
 def test_outbound_run_passes_account_and_persona_through():
     agent = IrelandAEOutbound(_StubRouter())
-    account = {"name": "Intercom", "domain": "intercom.com"}
+    account = {"name": "Acme Analytics", "domain": "acme-analytics.example"}
 
     result = asyncio.run(agent.run({"account": account, "persona": "VP Engineering"}))
 

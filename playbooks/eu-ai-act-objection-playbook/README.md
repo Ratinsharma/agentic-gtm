@@ -2,7 +2,7 @@
 
 > This playbook covers EU AI Act × MEDDPICC sales motions, combining regulatory reading, MEDDPICC methodology, and multi-agent AI workflows.
 >
-> Author-reported background: the author reports closing $1.7M+ in revenue and building an EU AI Act compliance SaaS on the Claude API. These are author-reported examples, not independently verified product or market evidence.
+> Author-reported background: US$1.5M+ closed across three B2B sales roles, at 120–150% of quota. At Brand Bing: US$300K booked in one year (US$540K annual contract value), 10–12 meetings a month. These are author-reported examples, not independently verified product or market evidence.
 
 > **As-of: 2026-09-22 | Source: EUR-Lex 32024/1689 as amended by 32026R1744**
 
@@ -384,8 +384,7 @@ MIT — use this playbook in your own sales cycles. Just don't claim you wrote i
 
 **Ratin Sharma** — Senior Account Executive, Certified AI Agent Architect (Anthropic), ex-EY Senior Auditor.
 
-- $1.7M+ career revenue closed | 150% quota attainment | $540K ARR from $0
-- Founder of GuardianAI (EU AI Act compliance SaaS) and Aurantis AI (AI implementation agency)
+- US$1.5M+ closed across three B2B sales roles, at 120–150% of quota. At Brand Bing: US$300K booked in one year (US$540K annual contract value), 10–12 meetings a month.
 - MBA International Business, Griffith College Dublin
 - Based in Dublin, Ireland
 

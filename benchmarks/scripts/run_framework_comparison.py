@@ -7,8 +7,8 @@ comparison against LangGraph, CrewAI, and AutoGen is explicitly OUT OF SCOPE:
 those frameworks are not installed here and the research-swarm pattern has
 not been reimplemented in them. This script therefore measures what is
 actually measurable today: one full pipeline run with per-wave wall time
-(time.perf_counter), token, and cost accounting (ModelRouter cost tracking —
-flat-rate ``cost_per_1m`` estimates, not provider billing), scored with the
+(time.perf_counter), token, and cost accounting (ModelRouter cost tracking from
+``orchestrator/pricing.json``; unverified prices are ``unknown``, not zero), scored with the
 deterministic SwarmEvaluator.
 
 The methodology's developer-experience and maintainability dimensions remain

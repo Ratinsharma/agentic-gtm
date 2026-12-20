@@ -1,0 +1,229 @@
+# Fictional product for demonstration.
+notice: Fictional product for demonstration.
+claims:
+  - id: FS-RECEIPT
+    attribute: receipt.per_sentence
+    text: Fieldstone records an evidence receipt for every buyer-facing sentence it ships.
+    values: []
+    entities:
+      - Fieldstone
+    source_url: https://fieldstone.example/docs/receipts
+    as_of: "2026-12-20"
+  - id: FS-PRICE-STARTER
+    attribute: starter.price_usd_per_user_month
+    text: Fieldstone Starter costs US$49 per user per month.
+    values:
+      - kind: currency
+        text: US$49 per user per month
+        amount: 49
+        currency: USD
+        unit: per user per month
+    entities:
+      - Fieldstone
+      - Fieldstone Starter
+    source_url: https://fieldstone.example/pricing
+    as_of: "2026-12-20"
+  - id: FS-PRICE-GROWTH
+    attribute: growth.price_usd_per_user_month
+    text: Fieldstone Growth costs US$89 per user per month.
+    values:
+      - kind: currency
+        text: US$89 per user per month
+        amount: 89
+        currency: USD
+        unit: per user per month
+    entities:
+      - Fieldstone
+      - Fieldstone Growth
+    source_url: https://fieldstone.example/pricing
+    as_of: "2026-12-20"
+  - id: FS-PRICE-SCALE
+    attribute: scale.price_usd_per_user_month
+    text: Fieldstone Scale costs US$149 per user per month.
+    values:
+      - kind: currency
+        text: US$149 per user per month
+        amount: 149
+        currency: USD
+        unit: per user per month
+    entities:
+      - Fieldstone
+      - Fieldstone Scale
+    source_url: https://fieldstone.example/pricing
+    as_of: "2026-12-20"
+  - id: FS-SEATS-STARTER
+    attribute: starter.included_users
+    text: Fieldstone Starter includes 5 users.
+    values:
+      - kind: number
+        text: "5"
+        amount: 5
+    entities:
+      - Fieldstone
+      - Fieldstone Starter
+    source_url: https://fieldstone.example/pricing
+    as_of: "2026-12-20"
+  - id: FS-SEATS-GROWTH
+    attribute: growth.included_users
+    text: Fieldstone Growth includes 25 users.
+    values:
+      - kind: number
+        text: "25"
+        amount: 25
+    entities:
+      - Fieldstone
+      - Fieldstone Growth
+    source_url: https://fieldstone.example/pricing
+    as_of: "2026-12-20"
+  - id: FS-SEATS-SCALE
+    attribute: scale.included_users
+    text: Fieldstone Scale includes 100 users.
+    values:
+      - kind: number
+        text: "100"
+        amount: 100
+    entities:
+      - Fieldstone
+      - Fieldstone Scale
+    source_url: https://fieldstone.example/pricing
+    as_of: "2026-12-20"
+  - id: FS-API-GROWTH
+    attribute: growth.api_requests_per_minute
+    text: Fieldstone Growth allows 1000 API requests per minute.
+    values:
+      - kind: number
+        text: "1000"
+        amount: 1000
+    entities:
+      - Fieldstone
+      - Fieldstone Growth
+    source_url: https://fieldstone.example/docs/api
+    as_of: "2026-12-20"
+  - id: FS-LOG-RETENTION
+    attribute: audit_log.retention_days
+    text: Fieldstone retains audit logs for 365 days.
+    values:
+      - kind: duration
+        text: 365 days
+        amount: 365
+        unit: days
+    entities:
+      - Fieldstone
+    source_url: https://fieldstone.example/docs/security
+    as_of: "2026-12-20"
+  - id: FS-ONBOARDING
+    attribute: onboarding.days
+    text: Fieldstone onboarding takes 14 days for a Growth workspace.
+    values:
+      - kind: duration
+        text: 14 days
+        amount: 14
+        unit: days
+    entities:
+      - Fieldstone
+    source_url: https://fieldstone.example/docs/onboarding
+    as_of: "2026-12-20"
+  - id: FS-SUPPORT
+    attribute: support.reply_hours
+    text: Fieldstone support replies within 4 hours on business days for Growth.
+    values:
+      - kind: duration
+        text: 4 hours
+        amount: 4
+        unit: hours
+    entities:
+      - Fieldstone
+    source_url: https://fieldstone.example/docs/support
+    as_of: "2026-12-20"
+  - id: FS-UPTIME
+    attribute: scale.monthly_uptime_percent
+    text: Fieldstone Scale guarantees 99.9% monthly uptime.
+    values:
+      - kind: percent
+        text: 99.9%
+        amount: 99.9
+    entities:
+      - Fieldstone
+      - Fieldstone Scale
+    source_url: https://fieldstone.example/docs/status
+    as_of: "2026-12-20"
+  - id: FS-NO-TRAIN
+    attribute: training.customer_content
+    text: Fieldstone never trains models on customer content.
+    values: []
+    entities:
+      - Fieldstone
+    source_url: https://fieldstone.example/docs/security
+    as_of: "2026-12-20"
+  - id: FS-ENCRYPTION
+    attribute: encryption.at_rest
+    text: Fieldstone encrypts stored data with AES-256.
+    values:
+      - kind: number
+        text: "256"
+        amount: 256
+    entities:
+      - Fieldstone
+    source_url: https://fieldstone.example/docs/security
+    as_of: "2026-12-20"
+  - id: FS-SSO
+    attribute: sso.saml
+    text: Fieldstone supports single sign-on with SAML 2.0.
+    values:
+      - kind: number
+        text: "2.0"
+        amount: 2.0
+    entities:
+      - Fieldstone
+    source_url: https://fieldstone.example/docs/security
+    as_of: "2026-12-20"
+  - id: FS-REGION
+    attribute: storage.region
+    text: Fieldstone stores customer content in the Frankfurt region.
+    values: []
+    entities:
+      - Fieldstone
+      - Frankfurt
+    source_url: https://fieldstone.example/docs/regions
+    as_of: "2026-12-20"
+  - id: FS-CRM-LUMENBASE
+    attribute: integration.lumenbase
+    text: Fieldstone syncs accounts with Lumenbase CRM.
+    values: []
+    entities:
+      - Fieldstone
+      - Lumenbase CRM
+    source_url: https://fieldstone.example/docs/integrations
+    as_of: "2026-12-20"
+  - id: FS-CRM-NORTHLINE
+    attribute: integration.northline
+    text: Fieldstone syncs opportunities with Northline Desk.
+    values: []
+    entities:
+      - Fieldstone
+      - Northline Desk
+    source_url: https://fieldstone.example/docs/integrations
+    as_of: "2026-12-20"
+  - id: FS-FIRST-OFFERED
+    attribute: offered.first_date
+    text: Fieldstone was first offered on 2024-03-01.
+    values:
+      - kind: date
+        text: "2024-03-01"
+        iso: "2024-03-01"
+    entities:
+      - Fieldstone
+    source_url: https://fieldstone.example/about
+    as_of: "2026-12-20"
+  - id: FS-SOC2-FICTIONAL
+    attribute: attestation.soc2_fictional
+    text: Fieldstone Scale states a fictional SOC 2 Type II attestation for this demonstration.
+    values:
+      - kind: number
+        text: "2"
+        amount: 2
+    entities:
+      - Fieldstone
+      - Fieldstone Scale
+    source_url: https://fieldstone.example/docs/security
+    as_of: "2026-12-20"

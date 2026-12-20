@@ -1,0 +1,132 @@
+:root {
+  color-scheme: light;
+  --ink: #1c1915;
+  --paper: #f6f3ec;
+  --panel: #fffdf8;
+  --line: #d9d2c5;
+  --supported: #0f6b45;
+  --unsupported: #9d2c2c;
+  --contradicted: #8a4b08;
+  --nonclaim: #5c564c;
+  --mark: #ffe08a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding-bottom: 5.5rem;
+  font-family: "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.45;
+}
+
+.banner {
+  margin: 0;
+  padding: 0.7rem 1.2rem;
+  background: #1c1915;
+  color: #f6f3ec;
+  font-weight: 700;
+}
+
+.top, main { padding: 0 1.2rem; }
+
+h1 { margin: 0.8rem 0 0.2rem; font-size: 1.6rem; }
+
+.one-liner { margin-top: 0; max-width: 46rem; }
+
+.tabs { display: flex; gap: 0.4rem; padding: 0 1.2rem; }
+
+.tab, .version, .sentence, select, button {
+  font: inherit;
+}
+
+.tab, .version {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+.tab.is-on, .version.is-on { background: #1c1915; color: #f6f3ec; }
+
+.toolbar, .version-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.approval {
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-weight: 700;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 1rem;
+}
+
+.sentence {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0 0 0.45rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-left-width: 8px;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.sentence.is-on { outline: 2px solid #1c1915; }
+
+.verdict-supported { border-left-color: var(--supported); }
+.verdict-unsupported { border-left-color: var(--unsupported); }
+.verdict-contradicted { border-left-color: var(--contradicted); }
+.verdict-nonclaim { border-left-color: var(--nonclaim); }
+
+.verdict-label { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; }
+
+.receipt, .injection, .card, .cli {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 0.8rem;
+}
+
+.receipt p, .card p { margin: 0.3rem 0; }
+
+mark { background: var(--mark); }
+
+.card { margin: 0 0 0.8rem; }
+.card h3 { margin: 0 0 0.3rem; }
+
+.cli {
+  white-space: pre-wrap;
+  font-family: Consolas, monospace;
+  min-height: 12rem;
+}
+
+.caption:empty { display: none; }
+
+.caption {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0.8rem 1.2rem;
+  background: #1c1915;
+  color: #f6f3ec;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  .split { grid-template-columns: 1fr; }
+}

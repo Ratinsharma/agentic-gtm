@@ -1,0 +1,1016 @@
+{
+  "authored_by": "grok (xAI coding agent)",
+  "items": [
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.1",
+      "item_id": "ho-1.1-01",
+      "scope": "in_scope",
+      "text": "yeah look, nobody here is buying anything until brussels finishes the rulebook"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.1",
+      "item_id": "ho-1.1-02",
+      "scope": "in_scope",
+      "text": "can this wait. the dates keep moving and finance is spooked"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.1",
+      "item_id": "ho-1.1-03",
+      "scope": "in_scope",
+      "text": "we're parked. call me when the law actually bites"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.1",
+      "item_id": "ho-1.1-04",
+      "scope": "in_scope",
+      "text": "the finance lead said pause the rollout, the regulation isn't live yet"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.1",
+      "item_id": "ho-1.1-05",
+      "scope": "in_scope",
+      "text": "switching anything on is frozen until someone tells us the clock has started"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.1",
+      "item_id": "ho-1.1-06",
+      "scope": "in_scope",
+      "text": "i keep getting asked if it is even in force and i don't have an answer"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.1",
+      "item_id": "ho-1.1-07",
+      "scope": "in_scope",
+      "text": "calendar-wise we are stuck. the board will not move"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.1",
+      "item_id": "ho-1.1-08",
+      "scope": "in_scope",
+      "text": "don't send a proposal. we are sitting on our hands till this thing is enforceable"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.2",
+      "item_id": "ho-1.2-01",
+      "scope": "in_scope",
+      "text": "our GC told everyone to sit tight until there's a memo"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.2",
+      "item_id": "ho-1.2-02",
+      "scope": "in_scope",
+      "text": "the solicitors want to read it before we book another call"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.2",
+      "item_id": "ho-1.2-03",
+      "scope": "in_scope",
+      "text": "the privacy folks said stop, they want outside advice first"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.2",
+      "item_id": "ho-1.2-04",
+      "scope": "in_scope",
+      "text": "the blessing is stuck in a queue i don't control"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.2",
+      "item_id": "ho-1.2-05",
+      "scope": "in_scope",
+      "text": "counsel hasn't blessed this and i won't go around them"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.2",
+      "item_id": "ho-1.2-06",
+      "scope": "in_scope",
+      "text": "we're paused because the DPO asked for a written opinion"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.2",
+      "item_id": "ho-1.2-07",
+      "scope": "in_scope",
+      "text": "the signature from the lawyers is the blocker, not the product"
+    },
+    {
+      "gold_category": "We need to wait",
+      "gold_objection_id": "1.2",
+      "item_id": "ho-1.2-08",
+      "scope": "in_scope",
+      "text": "come back when there's an official note we can staple to the file"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.1",
+      "item_id": "ho-2.1-01",
+      "scope": "in_scope",
+      "text": "how do we know this isn't one of the scary use cases"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.1",
+      "item_id": "ho-2.1-02",
+      "scope": "in_scope",
+      "text": "nobody can tell me if a scheduling assistant lands in the bad bucket"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.1",
+      "item_id": "ho-2.1-03",
+      "scope": "in_scope",
+      "text": "is annex III even the list i should be reading"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.1",
+      "item_id": "ho-2.1-04",
+      "scope": "in_scope",
+      "text": "i need someone to map the use, not a slogan about being safe"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.1",
+      "item_id": "ho-2.1-05",
+      "scope": "in_scope",
+      "text": "the risk label is the whole argument and i don't have one"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.1",
+      "item_id": "ho-2.1-06",
+      "scope": "in_scope",
+      "text": "labelled dangerous or not, that's the question from compliance"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.1",
+      "item_id": "ho-2.1-07",
+      "scope": "in_scope",
+      "text": "what bucket does a hiring helper fall into"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.1",
+      "item_id": "ho-2.1-08",
+      "scope": "in_scope",
+      "text": "they keep saying high risk like it's obvious and it isn't"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.2",
+      "item_id": "ho-2.2-01",
+      "scope": "in_scope",
+      "text": "fine today, but what happens if the commission adds our use next year"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.2",
+      "item_id": "ho-2.2-02",
+      "scope": "in_scope",
+      "text": "i'm worried the goalposts move after we sign"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.2",
+      "item_id": "ho-2.2-03",
+      "scope": "in_scope",
+      "text": "if we point this at a new job, does the label change"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.2",
+      "item_id": "ho-2.2-04",
+      "scope": "in_scope",
+      "text": "a future delegated act is what the risk guy keeps muttering"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.2",
+      "item_id": "ho-2.2-05",
+      "scope": "in_scope",
+      "text": "suppose our purpose drifts. are we suddenly in a worse bucket"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.2",
+      "item_id": "ho-2.2-06",
+      "scope": "in_scope",
+      "text": "down the line this could get bumped into a stricter box"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.2",
+      "item_id": "ho-2.2-07",
+      "scope": "in_scope",
+      "text": "we might shove ourselves into a worse box by changing what the tool is for"
+    },
+    {
+      "gold_category": "Risk Classification",
+      "gold_objection_id": "2.2",
+      "item_id": "ho-2.2-08",
+      "scope": "in_scope",
+      "text": "the category isn't stable and that scares the buying group"
+    },
+    {
+      "gold_category": "Penalties & Risk",
+      "gold_objection_id": "3.1",
+      "item_id": "ho-3.1-01",
+      "scope": "in_scope",
+      "text": "the fine numbers in the press are terrifying, thirty-five million"
+    },
+    {
+      "gold_category": "Penalties & Risk",
+      "gold_objection_id": "3.1",
+      "item_id": "ho-3.1-02",
+      "scope": "in_scope",
+      "text": "i heard it can be a slice of worldwide turnover and i can't take that"
+    },
+    {
+      "gold_category": "Penalties & Risk",
+      "gold_objection_id": "3.1",
+      "item_id": "ho-3.1-03",
+      "scope": "in_scope",
+      "text": "sanctions are why the deal is stuck"
+    },
+    {
+      "gold_category": "Penalties & Risk",
+      "gold_objection_id": "3.1",
+      "item_id": "ho-3.1-04",
+      "scope": "in_scope",
+      "text": "if a regulator knocks, what's the worst cheque"
+    },
+    {
+      "gold_category": "Penalties & Risk",
+      "gold_objection_id": "3.1",
+      "item_id": "ho-3.1-05",
+      "scope": "in_scope",
+      "text": "finance modelled a huge sanction and walked out of the room"
+    },
+    {
+      "gold_category": "Penalties & Risk",
+      "gold_objection_id": "3.1",
+      "item_id": "ho-3.1-06",
+      "scope": "in_scope",
+      "text": "exposure is the slide that killed the meeting"
+    },
+    {
+      "gold_category": "Penalties & Risk",
+      "gold_objection_id": "3.1",
+      "item_id": "ho-3.1-07",
+      "scope": "in_scope",
+      "text": "they quoted a slice of global revenue and everyone went quiet"
+    },
+    {
+      "gold_category": "Penalties & Risk",
+      "gold_objection_id": "3.1",
+      "item_id": "ho-3.1-08",
+      "scope": "in_scope",
+      "text": "i need the actual ceiling, not a scary headline"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.1",
+      "item_id": "ho-4.1-01",
+      "scope": "in_scope",
+      "text": "infosec wants the writeup on resilience and unauthorised access"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.1",
+      "item_id": "ho-4.1-02",
+      "scope": "in_scope",
+      "text": "where's the hardening evidence, the security reviewer asked"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.1",
+      "item_id": "ho-4.1-03",
+      "scope": "in_scope",
+      "text": "they asked for a pen-test letter and a note on logging"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.1",
+      "item_id": "ho-4.1-04",
+      "scope": "in_scope",
+      "text": "article fifteen stuff, the cyber requirements, send whatever you have"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.1",
+      "item_id": "ho-4.1-05",
+      "scope": "in_scope",
+      "text": "robustness is the word in their questionnaire"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.1",
+      "item_id": "ho-4.1-06",
+      "scope": "in_scope",
+      "text": "NIS questions showed up in the vendor form"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.1",
+      "item_id": "ho-4.1-07",
+      "scope": "in_scope",
+      "text": "how do you stop someone abusing the model once it's installed"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.1",
+      "item_id": "ho-4.1-08",
+      "scope": "in_scope",
+      "text": "i need something i can hand the security mailbox besides a policy pdf"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.2",
+      "item_id": "ho-4.2-01",
+      "scope": "in_scope",
+      "text": "can a human stop it, or does it just run"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.2",
+      "item_id": "ho-4.2-02",
+      "scope": "in_scope",
+      "text": "who is allowed to pull the plug when the output is wrong"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.2",
+      "item_id": "ho-4.2-03",
+      "scope": "in_scope",
+      "text": "we don't want a black box signing off actions on its own"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.2",
+      "item_id": "ho-4.2-04",
+      "scope": "in_scope",
+      "text": "show me the override, in the product, not on a slide"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.2",
+      "item_id": "ho-4.2-05",
+      "scope": "in_scope",
+      "text": "article fourteen, the human bit, how is that actually built"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.2",
+      "item_id": "ho-4.2-06",
+      "scope": "in_scope",
+      "text": "operators need to see why it did that and be able to step in"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.2",
+      "item_id": "ho-4.2-07",
+      "scope": "in_scope",
+      "text": "is there a person in the loop or is that marketing"
+    },
+    {
+      "gold_category": "Technical Compliance",
+      "gold_objection_id": "4.2",
+      "item_id": "ho-4.2-08",
+      "scope": "in_scope",
+      "text": "when the model drifts, who gets the page"
+    },
+    {
+      "gold_category": "Competitive / Trust",
+      "gold_objection_id": "5.1",
+      "item_id": "ho-5.1-01",
+      "scope": "in_scope",
+      "text": "another outfit told us they tick the same box"
+    },
+    {
+      "gold_category": "Competitive / Trust",
+      "gold_objection_id": "5.1",
+      "item_id": "ho-5.1-02",
+      "scope": "in_scope",
+      "text": "why you and not the other name on the list"
+    },
+    {
+      "gold_category": "Competitive / Trust",
+      "gold_objection_id": "5.1",
+      "item_id": "ho-5.1-03",
+      "scope": "in_scope",
+      "text": "the buying group is doing a side-by-side and i have nothing"
+    },
+    {
+      "gold_category": "Competitive / Trust",
+      "gold_objection_id": "5.1",
+      "item_id": "ho-5.1-04",
+      "scope": "in_scope",
+      "text": "their deck says they're covered. yours says you're covered. now what"
+    },
+    {
+      "gold_category": "Competitive / Trust",
+      "gold_objection_id": "5.1",
+      "item_id": "ho-5.1-05",
+      "scope": "in_scope",
+      "text": "i can't take a badge as a reason to pick you"
+    },
+    {
+      "gold_category": "Competitive / Trust",
+      "gold_objection_id": "5.1",
+      "item_id": "ho-5.1-06",
+      "scope": "in_scope",
+      "text": "two names left, and both claim the same thing"
+    },
+    {
+      "gold_category": "Competitive / Trust",
+      "gold_objection_id": "5.1",
+      "item_id": "ho-5.1-07",
+      "scope": "in_scope",
+      "text": "help me compare without the mud fight"
+    },
+    {
+      "gold_category": "Competitive / Trust",
+      "gold_objection_id": "5.1",
+      "item_id": "ho-5.1-08",
+      "scope": "in_scope",
+      "text": "a rival is promising the identical certificate"
+    },
+    {
+      "gold_category": "GDPR Intersection",
+      "gold_objection_id": "6.1",
+      "item_id": "ho-6.1-01",
+      "scope": "in_scope",
+      "text": "we are already underwater on privacy paperwork"
+    },
+    {
+      "gold_category": "GDPR Intersection",
+      "gold_objection_id": "6.1",
+      "item_id": "ho-6.1-02",
+      "scope": "in_scope",
+      "text": "adding another regime on top of data protection is the objection"
+    },
+    {
+      "gold_category": "GDPR Intersection",
+      "gold_objection_id": "6.1",
+      "item_id": "ho-6.1-03",
+      "scope": "in_scope",
+      "text": "our privacy lead says this doubles the work"
+    },
+    {
+      "gold_category": "GDPR Intersection",
+      "gold_objection_id": "6.1",
+      "item_id": "ho-6.1-04",
+      "scope": "in_scope",
+      "text": "personal information is already a mess here, don't add a second statute"
+    },
+    {
+      "gold_category": "GDPR Intersection",
+      "gold_objection_id": "6.1",
+      "item_id": "ho-6.1-05",
+      "scope": "in_scope",
+      "text": "gdpr ate the year. this feels like the same project again"
+    },
+    {
+      "gold_category": "GDPR Intersection",
+      "gold_objection_id": "6.1",
+      "item_id": "ho-6.1-06",
+      "scope": "in_scope",
+      "text": "do the two statutes share evidence or am i doing everything twice"
+    },
+    {
+      "gold_category": "GDPR Intersection",
+      "gold_objection_id": "6.1",
+      "item_id": "ho-6.1-07",
+      "scope": "in_scope",
+      "text": "i'm not opening a second workstream for data rights"
+    },
+    {
+      "gold_category": "GDPR Intersection",
+      "gold_objection_id": "6.1",
+      "item_id": "ho-6.1-08",
+      "scope": "in_scope",
+      "text": "too many assessments already, this would be another one"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.1",
+      "item_id": "ho-7.1-01",
+      "scope": "in_scope",
+      "text": "the staff haven't been taught any of this"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.1",
+      "item_id": "ho-7.1-02",
+      "scope": "in_scope",
+      "text": "people on the floor are not up to speed"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.1",
+      "item_id": "ho-7.1-03",
+      "scope": "in_scope",
+      "text": "article four says the workforce has to understand the tool"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.1",
+      "item_id": "ho-7.1-04",
+      "scope": "in_scope",
+      "text": "we can't roll this out if nobody knows how to use it responsibly"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.1",
+      "item_id": "ho-7.1-05",
+      "scope": "in_scope",
+      "text": "HR asked who owns the learning piece and i blanked"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.1",
+      "item_id": "ho-7.1-06",
+      "scope": "in_scope",
+      "text": "literacy, the human kind, is the gap they named"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.1",
+      "item_id": "ho-7.1-07",
+      "scope": "in_scope",
+      "text": "the course records are empty and that is the blocker"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.1",
+      "item_id": "ho-7.1-08",
+      "scope": "in_scope",
+      "text": "the crew isn't ready and i won't pretend otherwise"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.2",
+      "item_id": "ho-7.2-01",
+      "scope": "in_scope",
+      "text": "after cutover, what sits with us rather than with you"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.2",
+      "item_id": "ho-7.2-02",
+      "scope": "in_scope",
+      "text": "spell out the day-two jobs we can't hand back"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.2",
+      "item_id": "ho-7.2-03",
+      "scope": "in_scope",
+      "text": "are we the ones who have to keep the logs"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.2",
+      "item_id": "ho-7.2-04",
+      "scope": "in_scope",
+      "text": "launch is in six weeks and the duty list is blank"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.2",
+      "item_id": "ho-7.2-05",
+      "scope": "in_scope",
+      "text": "what do we owe once it's switched on"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.2",
+      "item_id": "ho-7.2-06",
+      "scope": "in_scope",
+      "text": "i need the operator list, plain language"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.2",
+      "item_id": "ho-7.2-07",
+      "scope": "in_scope",
+      "text": "article twenty-six keeps coming up in their notes"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.2",
+      "item_id": "ho-7.2-08",
+      "scope": "in_scope",
+      "text": "who does what after launch, written down, please"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.3",
+      "item_id": "ho-7.3-01",
+      "scope": "in_scope",
+      "text": "someone asked if we owe a rights writeup before we proceed"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.3",
+      "item_id": "ho-7.3-02",
+      "scope": "in_scope",
+      "text": "fundamental rights got mentioned and i don't know if a form exists"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.3",
+      "item_id": "ho-7.3-03",
+      "scope": "in_scope",
+      "text": "is there a rights writeup for a public-sector rollout"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.3",
+      "item_id": "ho-7.3-04",
+      "scope": "in_scope",
+      "text": "article twenty-seven, do we fill something in or not"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.3",
+      "item_id": "ho-7.3-05",
+      "scope": "in_scope",
+      "text": "the board asked about harm to citizens and a formal writeup"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.3",
+      "item_id": "ho-7.3-06",
+      "scope": "in_scope",
+      "text": "FRIA, sorry i only have the acronym, is that us"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.3",
+      "item_id": "ho-7.3-07",
+      "scope": "in_scope",
+      "text": "i don't want to discover a missing writeup after signature"
+    },
+    {
+      "gold_category": "Deployer Obligations",
+      "gold_objection_id": "7.3",
+      "item_id": "ho-7.3-08",
+      "scope": "in_scope",
+      "text": "affected citizens, is there a specific review we have to file"
+    },
+    {
+      "gold_category": "Who Is the Provider?",
+      "gold_objection_id": "8.1",
+      "item_id": "ho-8.1-01",
+      "scope": "in_scope",
+      "text": "if we put our badge on it, do we inherit your job"
+    },
+    {
+      "gold_category": "Who Is the Provider?",
+      "gold_objection_id": "8.1",
+      "item_id": "ho-8.1-02",
+      "scope": "in_scope",
+      "text": "we're going to tweak the workflow a lot. does that flip the role"
+    },
+    {
+      "gold_category": "Who Is the Provider?",
+      "gold_objection_id": "8.1",
+      "item_id": "ho-8.1-03",
+      "scope": "in_scope",
+      "text": "sticking our logo on the front was floated and the solicitors looked unhappy"
+    },
+    {
+      "gold_category": "Who Is the Provider?",
+      "gold_objection_id": "8.1",
+      "item_id": "ho-8.1-04",
+      "scope": "in_scope",
+      "text": "big changes on our side. who becomes responsible"
+    },
+    {
+      "gold_category": "Who Is the Provider?",
+      "gold_objection_id": "8.1",
+      "item_id": "ho-8.1-05",
+      "scope": "in_scope",
+      "text": "i don't want a config change to make this our product"
+    },
+    {
+      "gold_category": "Who Is the Provider?",
+      "gold_objection_id": "8.1",
+      "item_id": "ho-8.1-06",
+      "scope": "in_scope",
+      "text": "rebranding the screens was on the plan. should i kill that"
+    },
+    {
+      "gold_category": "Who Is the Provider?",
+      "gold_objection_id": "8.1",
+      "item_id": "ho-8.1-07",
+      "scope": "in_scope",
+      "text": "article twenty-five is a margin note i don't understand"
+    },
+    {
+      "gold_category": "Who Is the Provider?",
+      "gold_objection_id": "8.1",
+      "item_id": "ho-8.1-08",
+      "scope": "in_scope",
+      "text": "if the intended job changes, are we stepping into your shoes"
+    },
+    {
+      "gold_category": "Transparency in Production",
+      "gold_objection_id": "9.1",
+      "item_id": "ho-9.1-01",
+      "scope": "in_scope",
+      "text": "users have to be told it's a machine and they will hate that"
+    },
+    {
+      "gold_category": "Transparency in Production",
+      "gold_objection_id": "9.1",
+      "item_id": "ho-9.1-02",
+      "scope": "in_scope",
+      "text": "the fake-voice clip needs a watermark, right"
+    },
+    {
+      "gold_category": "Transparency in Production",
+      "gold_objection_id": "9.1",
+      "item_id": "ho-9.1-03",
+      "scope": "in_scope",
+      "text": "article fifty, the you're-talking-to-software bit"
+    },
+    {
+      "gold_category": "Transparency in Production",
+      "gold_objection_id": "9.1",
+      "item_id": "ho-9.1-04",
+      "scope": "in_scope",
+      "text": "a honesty label on the widget will wreck the demo"
+    },
+    {
+      "gold_category": "Transparency in Production",
+      "gold_objection_id": "9.1",
+      "item_id": "ho-9.1-05",
+      "scope": "in_scope",
+      "text": "we don't want a banner that says machine in the corner"
+    },
+    {
+      "gold_category": "Transparency in Production",
+      "gold_objection_id": "9.1",
+      "item_id": "ho-9.1-06",
+      "scope": "in_scope",
+      "text": "machine-written audio has to be labelled. the designer is furious"
+    },
+    {
+      "gold_category": "Transparency in Production",
+      "gold_objection_id": "9.1",
+      "item_id": "ho-9.1-07",
+      "scope": "in_scope",
+      "text": "people should know it's not a person. how clumsy is that screen"
+    },
+    {
+      "gold_category": "Transparency in Production",
+      "gold_objection_id": "9.1",
+      "item_id": "ho-9.1-08",
+      "scope": "in_scope",
+      "text": "the 'this is software' sentence is the fight with marketing"
+    },
+    {
+      "gold_category": "GPAI & Foundation Models",
+      "gold_objection_id": "10.1",
+      "item_id": "ho-10.1-01",
+      "scope": "in_scope",
+      "text": "the thing sits on someone else's big model. what does that make us"
+    },
+    {
+      "gold_category": "GPAI & Foundation Models",
+      "gold_objection_id": "10.1",
+      "item_id": "ho-10.1-02",
+      "scope": "in_scope",
+      "text": "upstream paperwork is missing and i don't know whose job that is"
+    },
+    {
+      "gold_category": "GPAI & Foundation Models",
+      "gold_objection_id": "10.1",
+      "item_id": "ho-10.1-03",
+      "scope": "in_scope",
+      "text": "a general-purpose model in the middle of the stack. does the chapter change"
+    },
+    {
+      "gold_category": "GPAI & Foundation Models",
+      "gold_objection_id": "10.1",
+      "item_id": "ho-10.1-04",
+      "scope": "in_scope",
+      "text": "i need the model card and i need to know who stands behind that model"
+    },
+    {
+      "gold_category": "GPAI & Foundation Models",
+      "gold_objection_id": "10.1",
+      "item_id": "ho-10.1-05",
+      "scope": "in_scope",
+      "text": "chapter five was named in a memo and nobody could explain it"
+    },
+    {
+      "gold_category": "GPAI & Foundation Models",
+      "gold_objection_id": "10.1",
+      "item_id": "ho-10.1-06",
+      "scope": "in_scope",
+      "text": "foundation model risk is the phrase the engineer used"
+    },
+    {
+      "gold_category": "GPAI & Foundation Models",
+      "gold_objection_id": "10.1",
+      "item_id": "ho-10.1-07",
+      "scope": "in_scope",
+      "text": "we're not the ones who trained it. does that matter"
+    },
+    {
+      "gold_category": "GPAI & Foundation Models",
+      "gold_objection_id": "10.1",
+      "item_id": "ho-10.1-08",
+      "scope": "in_scope",
+      "text": "there is an LLM in the path. whose rules apply"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-01",
+      "scope": "out_of_scope",
+      "text": "can we move thursday's demo to the following tuesday afternoon"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-02",
+      "scope": "out_of_scope",
+      "text": "the invoice number on last month's stationery order looks wrong"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-03",
+      "scope": "out_of_scope",
+      "text": "what colour should the booth backdrop be, navy or sand"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-04",
+      "scope": "out_of_scope",
+      "text": "is the visitor car park open before eight"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-05",
+      "scope": "out_of_scope",
+      "text": "please send the vegetarian menu options for the workshop lunch"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-06",
+      "scope": "out_of_scope",
+      "text": "the office kettle is broken and the rant is not for you"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-07",
+      "scope": "out_of_scope",
+      "text": "how many power sockets are at the docklands meeting room"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-08",
+      "scope": "out_of_scope",
+      "text": "the printed name badges used the old logo mark"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-09",
+      "scope": "out_of_scope",
+      "text": "can someone book a taxi from the station to the mill"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-10",
+      "scope": "out_of_scope",
+      "text": "we need a bigger envelope for the signed paper contract"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-11",
+      "scope": "out_of_scope",
+      "text": "the lift at reception was out for three days"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-12",
+      "scope": "out_of_scope",
+      "text": "do you have a spare copy of the slide master file"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-13",
+      "scope": "out_of_scope",
+      "text": "accounts asked which cost centre the booth rental sits on"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-14",
+      "scope": "out_of_scope",
+      "text": "the tea urn at the plant tour ran dry by ten"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-15",
+      "scope": "out_of_scope",
+      "text": "please confirm the spelling of the guest surname on the pass"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-16",
+      "scope": "out_of_scope",
+      "text": "wifi in the annex building drops every few minutes"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-17",
+      "scope": "out_of_scope",
+      "text": "the courier left the parcel at the wrong loading bay"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-18",
+      "scope": "out_of_scope",
+      "text": "can the workshop start at half past nine instead"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-19",
+      "scope": "out_of_scope",
+      "text": "we prefer oat milk in the meeting room fridge"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-20",
+      "scope": "out_of_scope",
+      "text": "the carpet in the showroom was cleaned yesterday"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-21",
+      "scope": "out_of_scope",
+      "text": "send the font file the designer used on the one-pager"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-22",
+      "scope": "out_of_scope",
+      "text": "holiday shutdown here runs from the 23rd through the 2nd"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-23",
+      "scope": "out_of_scope",
+      "text": "the receptionist needs a list of attendee first names"
+    },
+    {
+      "gold_category": null,
+      "gold_objection_id": null,
+      "item_id": "ho-neg-24",
+      "scope": "out_of_scope",
+      "text": "is there a coat rail in the room you booked upstairs"
+    }
+  ],
+  "reviewed_by": "pending (repo owner)",
+  "set_version": "v1",
+  "sha256": "3bb5630f11b2a4ca60c405b12ab1e3d0f72ba5accfe563b9485136fed4d68cef"
+}

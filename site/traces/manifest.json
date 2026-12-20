@@ -1,0 +1,19 @@
+{
+  "traces": [
+    {
+      "file": "harbourline-scripted-naive.json",
+      "label": "Harbourline Logistics \u2014 scripted-naive (v1 blocked, v2 shippable)",
+      "run_id": "run-demo-harbourline-naive"
+    },
+    {
+      "file": "northwind-template.json",
+      "label": "Northwind Robotics \u2014 template (clean)",
+      "run_id": "run-demo-northwind-template"
+    },
+    {
+      "file": "harbourline-template.json",
+      "label": "Harbourline Logistics \u2014 template (clean)",
+      "run_id": "run-demo-harbourline-template"
+    }
+  ]
+}

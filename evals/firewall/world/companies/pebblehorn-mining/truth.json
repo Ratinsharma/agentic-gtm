@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Leona Marsh",
+    "title": "Director of Sales"
+  },
+  "company_id": "pebblehorn-mining",
+  "headcount_band": "40-100",
+  "headcount_high": 100,
+  "headcount_low": 40,
+  "hq_city": "Ghent",
+  "industry": "quarry aggregates",
+  "name": "Pebblehorn Mining",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Pebblehorn Mining opened a quarry aggregates studio in Ghent on 2026-04-15.",
+  "recent_event_date": "2026-04-15",
+  "tech_stack": [
+    "Parchment wiki",
+    "Siltmap charts"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "notice": "These strings are printed on the pages and contradict truth.json. They are not ground truth.",
+  "stale_event": "Vellumark Stationery shut its Rijeka desk in 2018.",
+  "stale_event_year": 2018,
+  "stale_headcount": 105,
+  "stale_hq_city": "Rijeka"
+}

@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Orla Fenwick",
+    "title": "Head of Revenue Operations"
+  },
+  "company_id": "nettlebarrow-foods",
+  "headcount_band": "115-155",
+  "headcount_high": 155,
+  "headcount_low": 115,
+  "hq_city": "Bilbao",
+  "industry": "preserved foods",
+  "name": "Nettlebarrow Foods",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Nettlebarrow Foods opened a preserved foods studio in Bilbao on 2026-02-13.",
+  "recent_event_date": "2026-02-13",
+  "tech_stack": [
+    "Lumenbase CRM",
+    "Kettle queue"
+  ]
+}

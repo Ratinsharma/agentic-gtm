@@ -7,9 +7,11 @@ that records calls — no network, no API keys. This documents the routing tiers
 """
 import asyncio
 
+import examples.generative_baseline as baseline
 import orchestrator.workflows.multi_agent_patterns as multi
 import orchestrator.workflows.single_agent_patterns as single
-from orchestrator.workflows.multi_agent_patterns import objection_handler, parallel_research
+from examples.generative_baseline import objection_handler
+from orchestrator.workflows.multi_agent_patterns import parallel_research
 from orchestrator.workflows.single_agent_patterns import meddicc_qualification, research_summarize
 
 
@@ -109,7 +111,7 @@ def test_parallel_research_empty_queries(monkeypatch):
 
 
 def test_objection_handler_uses_strong_tier(monkeypatch):
-    routers = _install_fake_router(monkeypatch, multi)
+    routers = _install_fake_router(monkeypatch, baseline)
 
     async def _run():
         return await objection_handler("Acme Corp", "too expensive")

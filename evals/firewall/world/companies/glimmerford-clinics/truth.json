@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Nessa Crowe",
+    "title": "Sales Director"
+  },
+  "company_id": "glimmerford-clinics",
+  "headcount_band": "115-175",
+  "headcount_high": 175,
+  "headcount_low": 115,
+  "hq_city": "Bristol",
+  "industry": "clinic scheduling",
+  "name": "Glimmerford Clinics",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Glimmerford Clinics opened a clinic scheduling studio in Bristol on 2026-06-06.",
+  "recent_event_date": "2026-06-06",
+  "tech_stack": [
+    "Siltmap charts",
+    "Parchment wiki"
+  ]
+}

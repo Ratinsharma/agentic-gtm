@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Casper Dwyer",
+    "title": "VP Commercial"
+  },
+  "company_id": "oakspire-learning",
+  "headcount_band": "130-180",
+  "headcount_high": 180,
+  "headcount_low": 130,
+  "hq_city": "Malmo",
+  "industry": "trade apprenticeships",
+  "name": "Oakspire Learning",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Oakspire Learning opened a trade apprenticeships studio in Malmo on 2026-03-14.",
+  "recent_event_date": "2026-03-14",
+  "tech_stack": [
+    "Northline Desk",
+    "Brindle ledger"
+  ]
+}
