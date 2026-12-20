@@ -46,3 +46,8 @@ htmlcov/
 # Env variants (negation re-stated after .env.* — last matching pattern wins)
 .env.*
 !.env.example
+
+# Per-run traces. Committed demo traces belong under runs/demos/.
+runs/*
+!runs/demos/
+!runs/demos/**

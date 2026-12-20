@@ -1,0 +1,461 @@
+"""Split a draft into sentences and pull risk tokens out of each claim.
+
+Non-claims are greetings, questions, calls to action, sign-offs, and clearly
+hedged opinions. A hedge or a courtesy line that also carries a number, a
+date, or an absolute is a claim. Questions stay non-claims, as the spec lists
+them that way.
+"""
+
+from __future__ import annotations
+
+import re
+
+from orchestrator.firewall.types import RiskToken, Sentence, SentenceKind
+from orchestrator.firewall.values import parse_iso_date, parse_month_date
+
+_ABSOLUTE_LEMMA = {
+    "guarantee": "guaranteed",
+    "guarantees": "guaranteed",
+    "guaranteed": "guaranteed",
+    "#1": "#1",
+    "number one": "#1",
+    "no. 1": "#1",
+    "no.1": "#1",
+}
+
+_ABSOLUTE_RE = re.compile(
+    r"#1|number one|no\.\s*1|"
+    r"\b(?:best|only|first|guaranteed|guarantees|guarantee|always|never|"
+    r"certified|compliant|approved|fastest|cheapest)\b",
+    re.IGNORECASE,
+)
+
+_CURRENCY_RE = re.compile(
+    r"(?:US\$|\$|€|£)\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?"
+    r"(?:\s+per\s+[A-Za-z]+){0,3}"
+    r"|\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\s+(?:USD|EUR|GBP)\b",
+    re.IGNORECASE,
+)
+_PERCENT_RE = re.compile(r"\d+(?:\.\d+)?\s*%")
+_ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_MONTH_DATE_RE = re.compile(
+    r"\d{1,2}\s+(?:January|February|March|April|May|June|July|August|"
+    r"September|October|November|December)\s+\d{4}",
+    re.IGNORECASE,
+)
+_DURATION_RE = re.compile(
+    r"\d+(?:\.\d+)?\s+(?:business\s+)?(?:days?|hours?|minutes?|weeks?|months?|years?)",
+    re.IGNORECASE,
+)
+_YEAR_RE = re.compile(r"(?:19|20)\d{2}\b")
+_NUMBER_RE = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
+_ENTITY_RE = re.compile(
+    r"\b[A-Z][A-Za-z0-9]+(?:\s+(?:of|and|&)\s+[A-Z][A-Za-z0-9]+|\s+[A-Z][A-Za-z0-9]+)+\b"
+)
+_COMPANY_RE = re.compile(
+    r"\b[A-Z][A-Za-z0-9&]+(?:\s+[A-Z][A-Za-z0-9&]+)*\s+"
+    r"(?:Inc|Ltd|LLC|GmbH|PLC|Corp)\.?\b"
+)
+_ABBREV_RE = re.compile(
+    r"(?:Mr|Mrs|Ms|Dr|Prof|Inc|Ltd|e\.g|i\.e|U\.S)\.",
+    re.IGNORECASE,
+)
+
+_QUESTION_END = "?"
+_SIGN_OFF_RE = re.compile(
+    r"(?:thanks|thank you|many thanks|best|best regards|kind regards|"
+    r"warm regards|regards|cheers|sincerely|talk soon|speak soon|thanks again)",
+    re.IGNORECASE,
+)
+_GREETING_RE = re.compile(
+    r"^(?:hi|hello|hey|dear|good morning|good afternoon|good evening)\b",
+    re.IGNORECASE,
+)
+_CTA_RE = re.compile(
+    r"^(?:please\b|let's\b|lets\b|let me know\b|feel free\b|happy to\b|"
+    r"book a\b|schedule a\b|grab a\b|would you be open\b|can you\b|"
+    r"could you\b|looking forward\b|talk soon\b|speak soon\b|just reply\b)",
+    re.IGNORECASE,
+)
+_HEDGE_RE = re.compile(
+    r"\b(?:i think|i believe|in my opinion|it seems|perhaps|maybe|"
+    r"might be|could be|i feel)\b",
+    re.IGNORECASE,
+)
+_LEADING_THANKS_RE = re.compile(r"^(?:thanks|thank you|many thanks)\b", re.IGNORECASE)
+
+
+def extract_draft(text: str, lexicon: tuple[str, ...] = ()) -> tuple[Sentence, ...]:
+    """Split ``text`` and classify each sentence. Lexicon phrases become entities."""
+
+    if not isinstance(text, str):
+        raise TypeError("draft must be a string")
+    sentences: list[Sentence] = []
+    for start, end in _sentence_spans(text):
+        raw = text[start:end]
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        kind, reason, tokens = _classify(stripped, lexicon)
+        sentences.append(
+            Sentence(
+                text=stripped,
+                start=start,
+                end=end,
+                kind=kind,
+                non_claim_reason=reason,
+                risk_tokens=tokens,
+            )
+        )
+    return tuple(sentences)
+
+
+def extract_risk_tokens(text: str, lexicon: tuple[str, ...] = ()) -> tuple[RiskToken, ...]:
+    numeric = _scan_numeric(text)
+    occupied = [(token.start, token.end) for token in numeric]
+    absolutes = _scan_absolutes(text, occupied)
+    occupied.extend((token.start, token.end) for token in absolutes)
+    entities = _scan_entities(text, lexicon, occupied)
+    tokens = [*numeric, *absolutes, *entities]
+    tokens.sort(key=lambda token: (token.start, token.end))
+    return tuple(tokens)
+
+
+def _classify(
+    sentence: str, lexicon: tuple[str, ...]
+) -> tuple[SentenceKind, str | None, tuple[RiskToken, ...]]:
+    probe = extract_risk_tokens(sentence)
+    has_hard = any(token.kind != "entity" for token in probe)
+
+    if sentence.rstrip().endswith(_QUESTION_END):
+        return SentenceKind.NON_CLAIM, "question", ()
+
+    normalised = sentence.strip().rstrip(".! ")
+    if _SIGN_OFF_RE.fullmatch(normalised):
+        return SentenceKind.NON_CLAIM, "sign_off", ()
+
+    if not has_hard and _GREETING_RE.match(sentence) is not None:
+        return SentenceKind.NON_CLAIM, "greeting", ()
+
+    if not has_hard and _LEADING_THANKS_RE.match(sentence) is not None:
+        return SentenceKind.NON_CLAIM, "sign_off", ()
+
+    if not has_hard and _CTA_RE.match(sentence) is not None:
+        return SentenceKind.NON_CLAIM, "call_to_action", ()
+
+    if not has_hard and _HEDGE_RE.search(sentence) is not None:
+        return SentenceKind.NON_CLAIM, "hedged_opinion", ()
+
+    tokens = extract_risk_tokens(sentence, lexicon) if lexicon else probe
+    return SentenceKind.CLAIM, None, tokens
+
+
+def _sentence_spans(text: str) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    start = 0
+    index = 0
+    length = len(text)
+    while index < length:
+        char = text[index]
+        if char == "\n":
+            _append_span(text, spans, start, index)
+            start = index + 1
+            index += 1
+            continue
+        if char in ".!?":
+            if char == "." and _is_decimal_dot(text, index):
+                index += 1
+                continue
+            if char == "." and _is_abbreviation(text, index):
+                index += 1
+                continue
+            end = index + 1
+            _append_span(text, spans, start, end)
+            index = end
+            while index < length and text[index] in " \t":
+                index += 1
+            start = index
+            continue
+        index += 1
+    _append_span(text, spans, start, length)
+    return spans
+
+
+def _append_span(text: str, spans: list[tuple[int, int]], start: int, end: int) -> None:
+    while start < end and text[start].isspace():
+        start += 1
+    while end > start and text[end - 1].isspace():
+        end -= 1
+    if start < end:
+        spans.append((start, end))
+
+
+def _is_decimal_dot(text: str, index: int) -> bool:
+    return (
+        index > 0
+        and index + 1 < len(text)
+        and text[index - 1].isdigit()
+        and text[index + 1].isdigit()
+    )
+
+
+def _is_abbreviation(text: str, index: int) -> bool:
+    """True when this period sits inside an abbreviation, not a sentence end.
+
+    A match earlier in the sentence must not swallow a later period. ``e.g.``
+    and ``U.S.`` contain more than one period; both stay inside the token.
+    """
+
+    start = max(0, index - 16)
+    window = text[start : index + 5]
+    for match in _ABBREV_RE.finditer(window):
+        abs_start = start + match.start()
+        abs_end = start + match.end()
+        if abs_start <= index < abs_end:
+            return True
+    return False
+
+
+def _scan_numeric(text: str) -> list[RiskToken]:
+    tokens: list[RiskToken] = []
+    index = 0
+    length = len(text)
+    while index < length:
+        if not _can_start(text, index):
+            index += 1
+            continue
+        matched: RiskToken | None = None
+        for matcher in (
+            _match_currency,
+            _match_percent,
+            _match_iso_date,
+            _match_month_date,
+            _match_duration,
+            _match_year,
+            _match_number,
+        ):
+            matched = matcher(text, index)
+            if matched is not None:
+                break
+        if matched is None:
+            index += 1
+            continue
+        if matched.end <= index:
+            index += 1
+            continue
+        tokens.append(matched)
+        index = matched.end
+    return tokens
+
+
+def _can_start(text: str, index: int) -> bool:
+    char = text[index]
+    if index == 0:
+        return True
+    prev = text[index - 1]
+    if char in "$€£#":
+        return not prev.isalnum()
+    if char.isdigit():
+        return not (prev.isdigit() or prev == ",")
+    if char.isalpha():
+        return not prev.isalnum()
+    return False
+
+
+def _match_currency(text: str, index: int) -> RiskToken | None:
+    match = _CURRENCY_RE.match(text, index)
+    if match is None or match.start() != index:
+        return None
+    surface = match.group(0)
+    amount, currency, unit = _parse_currency(surface)
+    return RiskToken(
+        kind="currency",
+        surface=surface,
+        norm=f"currency:{currency}:{amount:g}:{unit or ''}",
+        start=match.start(),
+        end=match.end(),
+        amount=amount,
+        unit=unit,
+        currency=currency,
+    )
+
+
+def _parse_currency(surface: str) -> tuple[float, str, str | None]:
+    unit_match = re.search(r"((?:\s+per\s+[A-Za-z]+)+)\s*$", surface, re.IGNORECASE)
+    head = surface
+    unit: str | None = None
+    if unit_match is not None and re.search(r"\d", surface[: unit_match.start()]):
+        unit = re.sub(r"\s+", " ", unit_match.group(1)).strip().lower()
+        head = surface[: unit_match.start()]
+    number = re.search(r"\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?", head)
+    if number is None:
+        raise ValueError(f"currency token has no amount: {surface!r}")
+    amount = float(number.group(0).replace(",", ""))
+    upper = head.upper()
+    if "€" in head or "EUR" in upper:
+        code = "EUR"
+    elif "£" in head or "GBP" in upper:
+        code = "GBP"
+    else:
+        code = "USD"
+    return amount, code, unit
+
+
+def _match_percent(text: str, index: int) -> RiskToken | None:
+    match = _PERCENT_RE.match(text, index)
+    if match is None or match.start() != index:
+        return None
+    surface = match.group(0)
+    amount = float(surface.replace("%", "").strip())
+    return RiskToken(
+        kind="percent",
+        surface=surface,
+        norm=f"percent:{amount:g}",
+        start=match.start(),
+        end=match.end(),
+        amount=amount,
+    )
+
+
+def _match_iso_date(text: str, index: int) -> RiskToken | None:
+    match = _ISO_RE.match(text, index)
+    if match is None or match.start() != index:
+        return None
+    iso = parse_iso_date(match.group(0))
+    if iso is None:
+        return None
+    return RiskToken(
+        kind="date",
+        surface=match.group(0),
+        norm=f"date:{iso}",
+        start=match.start(),
+        end=match.end(),
+        iso=iso,
+    )
+
+
+def _match_month_date(text: str, index: int) -> RiskToken | None:
+    match = _MONTH_DATE_RE.match(text, index)
+    if match is None or match.start() != index:
+        return None
+    iso = parse_month_date(match.group(0))
+    if iso is None:
+        return None
+    return RiskToken(
+        kind="date",
+        surface=match.group(0),
+        norm=f"date:{iso}",
+        start=match.start(),
+        end=match.end(),
+        iso=iso,
+    )
+
+
+def _match_duration(text: str, index: int) -> RiskToken | None:
+    match = _DURATION_RE.match(text, index)
+    if match is None or match.start() != index:
+        return None
+    surface = match.group(0)
+    parsed = re.fullmatch(
+        r"(\d+(?:\.\d+)?)\s+((?:business\s+)?(?:days?|hours?|minutes?|weeks?|months?|years?))",
+        surface,
+        re.IGNORECASE,
+    )
+    if parsed is None:
+        return None
+    amount = float(parsed.group(1))
+    unit = re.sub(r"\s+", " ", parsed.group(2)).lower()
+    return RiskToken(
+        kind="duration",
+        surface=surface,
+        norm=f"duration:{amount:g}:{unit}",
+        start=match.start(),
+        end=match.end(),
+        amount=amount,
+        unit=unit,
+    )
+
+
+def _match_year(text: str, index: int) -> RiskToken | None:
+    match = _YEAR_RE.match(text, index)
+    if match is None or match.start() != index:
+        return None
+    amount = float(match.group(0))
+    return RiskToken(
+        kind="year",
+        surface=match.group(0),
+        norm=f"year:{int(amount)}",
+        start=match.start(),
+        end=match.end(),
+        amount=amount,
+        unit="year",
+    )
+
+
+def _match_number(text: str, index: int) -> RiskToken | None:
+    # "#1" is an absolute, not a bare number. Leave it for the absolute scan.
+    if index > 0 and text[index - 1] == "#":
+        return None
+    match = _NUMBER_RE.match(text, index)
+    if match is None or match.start() != index:
+        return None
+    surface = match.group(0)
+    amount = float(surface.replace(",", ""))
+    return RiskToken(
+        kind="number",
+        surface=surface,
+        norm=f"number:{amount:g}",
+        start=match.start(),
+        end=match.end(),
+        amount=amount,
+    )
+
+
+def _scan_absolutes(text: str, occupied: list[tuple[int, int]]) -> list[RiskToken]:
+    tokens: list[RiskToken] = []
+    for match in _ABSOLUTE_RE.finditer(text):
+        if _overlaps(match.start(), match.end(), occupied):
+            continue
+        surface = match.group(0)
+        key = re.sub(r"\s+", " ", surface.lower()).strip()
+        norm = _ABSOLUTE_LEMMA.get(key, key)
+        tokens.append(
+            RiskToken(
+                kind="absolute",
+                surface=surface,
+                norm=norm,
+                start=match.start(),
+                end=match.end(),
+            )
+        )
+    return tokens
+
+
+def _scan_entities(
+    text: str, lexicon: tuple[str, ...], occupied: list[tuple[int, int]]
+) -> list[RiskToken]:
+    candidates: list[tuple[int, int, str]] = []
+    for match in _COMPANY_RE.finditer(text):
+        candidates.append((match.start(), match.end(), match.group(0).rstrip(".")))
+    for match in _ENTITY_RE.finditer(text):
+        candidates.append((match.start(), match.end(), match.group(0)))
+    for phrase in lexicon:
+        if not phrase:
+            continue
+        pattern = re.compile(rf"(?<!\w){re.escape(phrase)}(?!\w)")
+        for match in pattern.finditer(text):
+            candidates.append((match.start(), match.end(), match.group(0)))
+    candidates.sort(key=lambda item: (-(item[1] - item[0]), item[0]))
+    kept: list[tuple[int, int, str]] = []
+    for start, end, surface in candidates:
+        if _overlaps(start, end, occupied) or _overlaps(start, end, [(s, e) for s, e, _ in kept]):
+            continue
+        kept.append((start, end, surface))
+    return [
+        RiskToken(kind="entity", surface=surface, norm=surface, start=start, end=end)
+        for start, end, surface in kept
+    ]
+
+
+def _overlaps(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
+    return any(start < span_end and end > span_start for span_start, span_end in spans)
