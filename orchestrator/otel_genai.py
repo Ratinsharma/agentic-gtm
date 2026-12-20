@@ -5,8 +5,9 @@ Semantic conventions for these spans are still Development. This module sets
 and token usage. Prospect text, objection text, and draft text are not span
 attributes. A SHA-256 stands in for them.
 
-The console exporter is the default (stderr, so it does not mix into CLI
-JSON). ``OTEL_EXPORTER_OTLP_ENDPOINT`` switches the exporter to OTLP/HTTP.
+Spans are opt-in: nothing is exported unless ``AGTM_OTEL=1`` (console exporter on
+stderr, so it does not mix into CLI JSON) or ``OTEL_EXPORTER_OTLP_ENDPOINT`` is set
+(OTLP/HTTP). A plain CLI run prints no span JSON.
 """
 
 from __future__ import annotations
@@ -80,13 +81,24 @@ def stamp_usage(span: Any, usage: Mapping[str, int | None]) -> None:
             span.set_attribute(target, value)
 
 
+def _enabled() -> bool:
+    """Opt-in. ``AGTM_OTEL=0`` wins over an endpoint; ``AGTM_OTEL=1`` or an endpoint enables."""
+
+    flag = os.environ.get("AGTM_OTEL", "").strip().lower()
+    if flag in {"0", "false", "off", "no"}:
+        return False
+    if flag in {"1", "true", "on", "yes"}:
+        return True
+    return exporter_kind() == "otlp"
+
+
 def _tracer() -> Any:
     global _TRACER, _INSTALLED
     if _TRACER is not None:
         return _TRACER
     if _INSTALLED:
         return None
-    if os.environ.get("AGTM_OTEL", "1").strip().lower() in {"0", "false", "off", "no"}:
+    if not _enabled():
         _INSTALLED = True
         return None
     sdk = _load_sdk()
