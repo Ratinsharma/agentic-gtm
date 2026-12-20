@@ -452,12 +452,13 @@ def _anthropic_usage_cost(
     output_tokens = _as_int(usage.get("output_tokens"))
     cache_read = _as_int(usage.get("cache_read_input_tokens", 0))
     cache_write = _as_int(usage.get("cache_creation_input_tokens", 0))
-    if None in (input_tokens, output_tokens, cache_read, cache_write):
+    if (
+        input_tokens is None
+        or output_tokens is None
+        or cache_read is None
+        or cache_write is None
+    ):
         return "unknown", 0
-    assert input_tokens is not None
-    assert output_tokens is not None
-    assert cache_read is not None
-    assert cache_write is not None
     tokens = input_tokens + output_tokens + cache_read + cache_write
     cost = compute_cost(
         pricing,

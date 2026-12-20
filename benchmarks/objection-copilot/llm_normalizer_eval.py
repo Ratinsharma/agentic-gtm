@@ -17,7 +17,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import subprocess
+import shutil
+import subprocess  # git only, absolute path, fixed argv # nosec B404
 import sys
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
@@ -328,16 +329,19 @@ def execute(
 
 
 def git_state(repo: Path) -> tuple[str, bool]:
+    git = shutil.which("git")
+    if git is None:
+        return "unknown", True
     try:
-        sha = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+        sha = subprocess.run(  # fixed argv; absolute git from shutil.which # nosec B603
+            [git, "rev-parse", "HEAD"],
             cwd=repo,
             check=True,
             capture_output=True,
             text=True,
         ).stdout.strip()
-        dirty = subprocess.run(
-            ["git", "status", "--porcelain"],
+        dirty = subprocess.run(  # fixed argv; absolute git from shutil.which # nosec B603
+            [git, "status", "--porcelain"],
             cwd=repo,
             check=True,
             capture_output=True,
