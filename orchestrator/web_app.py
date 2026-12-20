@@ -20,12 +20,15 @@ Runtime contract
 """
 from __future__ import annotations
 
+import argparse
 import asyncio
 import hashlib
+import html
 import inspect
 import json
 import logging
 import os
+import secrets
 import sys
 import uuid
 from contextlib import suppress
@@ -46,8 +49,10 @@ from orchestrator.pilot_auth import (
     LoginRateLimiter,
     PilotAuth,
     Session,
+    access_code_is_strong,
     env_flag,
     secure_cookies,
+    session_secret_is_strong,
 )
 from orchestrator.pilot_store import PilotStore, PilotStoreConflictError
 from orchestrator.security import limits
@@ -73,6 +78,40 @@ STORE_KEY: web.AppKey[PilotStore] = web.AppKey("pilot_store", PilotStore)
 RATE_LIMITER_KEY: web.AppKey[LoginRateLimiter] = web.AppKey(
     "pilot_login_rate_limiter", LoginRateLimiter
 )
+DEMO_MODE_KEY: web.AppKey[bool] = web.AppKey("demo_mode", bool)
+DEMO_COOKIE_KEY: web.AppKey[str] = web.AppKey("demo_session_cookie", str)
+
+DEMO_BANNER = (
+    "Demo mode — synthetic input only — cards pending counsel review — not legal advice"
+)
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", "[::1]"})
+
+
+def _is_loopback(host: str) -> bool:
+    """True for a bind address that cannot accept off-machine traffic."""
+    return host.strip().casefold() in _LOOPBACK_HOSTS
+
+
+def _mint_demo_auth() -> tuple[PilotAuth, str]:
+    """In-process credentials for this demo process. Not written to disk or logs."""
+    for _ in range(8):
+        access_code = secrets.token_urlsafe(18)
+        session_secret = secrets.token_urlsafe(32)
+        if not access_code_is_strong(access_code) or not session_secret_is_strong(session_secret):
+            continue
+        auth = PilotAuth(
+            access_code=access_code,
+            session_secret=session_secret,
+            allowed_emails="demo@localhost",
+            require_allowlist=True,
+        )
+        session, _reason = auth.login("demo@localhost", auth.access_code)
+        if session is None:
+            continue
+        cookie = auth.cookie_header(session)
+        if cookie:
+            return auth, cookie
+    raise RuntimeError("demo mode could not mint an in-process session")
 
 
 def _request_id(request: web.Request) -> str:
@@ -344,16 +383,31 @@ def create_app(
     *,
     rate_limiter: LoginRateLimiter | None = None,
     enabled: bool | None = None,
+    demo: bool = False,
 ) -> web.Application:
     copilot = copilot or ObjectionCopilot()
-    auth = auth or PilotAuth()
-    store = store or PilotStore()
+    demo_mode = bool(demo)
+    demo_cookie: str | None = None
+    # Demo is this process only: in-memory store, no persisted feature flag.
+    if demo_mode and store is None:
+        store = PilotStore(force_memory=True)
+    else:
+        store = store or PilotStore()
+    if demo_mode and auth is None:
+        auth, demo_cookie = _mint_demo_auth()
+    else:
+        auth = auth or PilotAuth()
     limiter = rate_limiter if rate_limiter is not None else LoginRateLimiter.from_env()
     # Bounds that per-client throttling cannot provide on its own: total login
     # failures across all clients, and writes per authenticated session.
     login_ceiling = limits.from_env("PILOT_LOGIN_CEILING", 50, 600)
     write_budget = limits.from_env("PILOT_WRITE_BUDGET", 120, 3600)
-    copilot_enabled = _enabled() if enabled is None else bool(enabled)
+    # Demo forces the copilot on for this process even if the caller passed
+    # enabled=False. It does not write OBJECTION_COPILOT_ENABLED.
+    if demo_mode:
+        copilot_enabled = True
+    else:
+        copilot_enabled = _enabled() if enabled is None else bool(enabled)
     # Evaluated once per process. A gate that re-reads the decision log on
     # every request would turn a filesystem hiccup into a 503 storm; the log
     # has to be edited and the process restarted (or redeployed) for the
@@ -956,7 +1010,24 @@ def create_app(
         return web.json_response({"feedback_id": feedback_id, "run_id": run_id}, status=201)
 
     async def index(request: web.Request) -> web.StreamResponse:
-        return web.FileResponse(WEB_ROOT / "index.html")
+        if not request.app[DEMO_MODE_KEY]:
+            return web.FileResponse(WEB_ROOT / "index.html")
+        page = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
+        banner = (
+            '<p id="demo-banner" class="demo-banner" role="status">'
+            f"{html.escape(DEMO_BANNER)}</p>"
+        )
+        marker = "<body>"
+        found = page.lower().find(marker)
+        if found == -1:
+            page = banner + page
+        else:
+            end = found + len(marker)
+            page = page[:end] + banner + page[end:]
+        response = web.Response(text=page, content_type="text/html", charset="utf-8")
+        if DEMO_COOKIE_KEY in request.app:
+            response.headers["Set-Cookie"] = request.app[DEMO_COOKIE_KEY]
+        return response
 
     async def static_file(request: web.Request) -> web.StreamResponse:
         filename = request.match_info["filename"]
@@ -982,6 +1053,9 @@ def create_app(
     app[AUTH_KEY] = auth
     app[STORE_KEY] = store
     app[RATE_LIMITER_KEY] = limiter
+    app[DEMO_MODE_KEY] = demo_mode
+    if demo_cookie is not None:
+        app[DEMO_COOKIE_KEY] = demo_cookie
     app.router.add_get("/healthz", healthz)
     app.router.add_get("/readyz", readyz)
     app.router.add_get("/v1/health", legacy_health)
@@ -1072,11 +1146,29 @@ def _maintenance_interval_seconds() -> int:
     return max(300, min(value, 86_400))
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="agentic-gtm-copilot")
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="Loopback demo: in-memory store, no login, copilot on for this process",
+    )
+    if argv is None:
+        argv = sys.argv[1:]
+    args = parser.parse_args(argv)
+    demo = bool(args.demo) or env_flag("AGTM_DEMO", False)
+    host = os.environ.get("HOST", "127.0.0.1")
+    if demo and not _is_loopback(host):
+        print(
+            "Demo mode refuses a non-loopback bind. "
+            "HOST must be 127.0.0.1, localhost, or ::1.",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
     configure_stdout(os.environ.get("LOG_LEVEL", "INFO"), sys.stdout)
     web.run_app(
-        create_app(),
-        host=os.environ.get("HOST", "127.0.0.1"),
+        create_app(demo=demo),
+        host=host,
         port=int(os.environ.get("PORT", "8080")),
     )
 

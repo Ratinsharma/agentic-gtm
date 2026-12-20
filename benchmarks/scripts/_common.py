@@ -17,8 +17,9 @@ Honesty rules every script here follows:
 - Scores always come from orchestrator.benchmarks.swarm_evaluator (the
   deterministic rubric) so results are comparable across experiments and
   re-scorable offline from the raw JSON.
-- Cost figures are the ModelRouter's flat-rate estimates (``cost_per_1m``
-  applied to total tokens), not provider billing.
+- Cost figures come from ``orchestrator/pricing.json`` (separate input, output,
+  and cache-read prices). A call with no verified price is ``unknown``, not zero.
+  They are not provider invoices.
 """
 
 import asyncio
@@ -142,6 +143,7 @@ async def _gather_wave(
     """Run one parallel wave; record wall time, token/cost deltas, and errors."""
     start = time.perf_counter()
     cost_before = model_router.total_cost
+    unpriced_before = getattr(model_router, "unpriced_calls", 0)
     tokens_before = model_router.total_tokens
     results = await asyncio.gather(*coros, return_exceptions=True)
 
@@ -162,10 +164,17 @@ async def _gather_wave(
         "agents": agent_names,
         "wall_time_s": round(time.perf_counter() - start, 3),
         "tokens": model_router.total_tokens - tokens_before,
-        "cost_usd": round(model_router.total_cost - cost_before, 6),
+        "cost_usd": _priced_cost(model_router, cost_before, unpriced_before),
         "outputs": outputs,
         "errors": errors,
     }
+
+
+def _priced_cost(model_router: ModelRouter, before_cost: float, before_unpriced: int) -> float | str:
+    """Delta cost, or ``unknown`` when any call in the window had no verified price."""
+    if getattr(model_router, "unpriced_calls", 0) > before_unpriced:
+        return "unknown"
+    return round(model_router.total_cost - before_cost, 6)
 
 
 async def _single_wave(
@@ -177,6 +186,7 @@ async def _single_wave(
     """Run one sequential single-agent wave with the same bookkeeping."""
     start = time.perf_counter()
     cost_before = model_router.total_cost
+    unpriced_before = getattr(model_router, "unpriced_calls", 0)
     tokens_before = model_router.total_tokens
     try:
         result = await coro
@@ -193,7 +203,7 @@ async def _single_wave(
         "agents": [agent_name],
         "wall_time_s": round(time.perf_counter() - start, 3),
         "tokens": model_router.total_tokens - tokens_before,
-        "cost_usd": round(model_router.total_cost - cost_before, 6),
+        "cost_usd": _priced_cost(model_router, cost_before, unpriced_before),
         "outputs": outputs,
         "errors": errors,
     }
@@ -216,8 +226,9 @@ async def run_pipeline_with_scouts(
       alongside as ``judge_result``, never substituted for the rubric score;
     - per-wave wall time, token, and cost deltas are captured for analysis.
 
-    Cost figures come from ModelRouter's cost tracking (flat-rate estimates,
-    not provider billing). Failed upstream waves are still passed downstream
+    Cost figures come from ModelRouter's pricing.json tracking. A wave that
+    includes an unpriced call is ``unknown``, not zero. Failed upstream waves
+    are still passed downstream
     (as orchestrator.run_swarm does) so partial-output behavior is faithful.
     """
     run_id, timestamp = new_run_id()
@@ -321,7 +332,7 @@ async def run_pipeline_with_scouts(
         "judge_result": judge_result,
         "totals": {
             "wall_time_s": round(time.perf_counter() - start, 3),
-            "cost_usd": round(model_router.total_cost, 6),
+            "cost_usd": _priced_cost(model_router, 0.0, 0),
             "tokens": model_router.total_tokens,
         },
         "failures": failures,

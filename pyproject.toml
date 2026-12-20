@@ -67,6 +67,7 @@ security = [
 [project.scripts]
 # Console entry points. `agentic-gtm-copilot` is the local web app. It resolves
 # its static assets from the installed `web` package.
+agentic-gtm = "orchestrator.cli:main"
 agentic-gtm-copilot = "orchestrator.web_app:main"
 agentic-gtm-swarm = "orchestrator.run_swarm:main"
 
@@ -93,6 +94,8 @@ web = ["index.html", "app.js", "styles.css"]
 # adversarial fixtures and the out-of-taxonomy probes. Without these, `import
 # orchestrator` fails in a wheel install.
 "orchestrator.evals" = ["*.json"]
+# Loaded by ModelRouter (not at import). A wheel without it prices every call unknown.
+orchestrator = ["pricing.json"]
 # Read at import time by orchestrator/compliance_checker.py. The decision log
 # ships too: it is read by the serving-path counsel gate
 # (orchestrator/web_app.py -> orchestrator/objection_copilot/counsel.py), and

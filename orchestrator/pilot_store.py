@@ -250,8 +250,14 @@ class PilotStore(PilotStoreProtocol):
         *,
         retention_days: int | None = None,
         clock: Callable[[], datetime] | None = None,
+        force_memory: bool = False,
     ) -> None:
-        self.database_url = database_url or os.environ.get("DATABASE_URL")
+        # Demo mode passes force_memory so a process-local DATABASE_URL cannot
+        # attach a pool. Empty database_url still falls through to the env var.
+        if force_memory:
+            self.database_url = None
+        else:
+            self.database_url = database_url or os.environ.get("DATABASE_URL")
         configured_retention = (
             int(os.environ.get("PILOT_RETENTION_DAYS", "30"))
             if retention_days is None

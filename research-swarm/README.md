@@ -215,7 +215,9 @@ Estimates below model the **full designed swarm** (18 agent slots, including pla
 | Distribution (4) | 4 parallel | Mid (Gemini Flash) | ~40K total | ~$0.001 |
 | **Total per run** | **18 agents** | | **~195K tokens** | **~$0.11** |
 
-Estimated at <$0.15 per full research cycle — pending measurement in Experiment 3 (see [benchmarks/](../benchmarks/)).
+The dollar column was not recomputed. Python defaults in `orchestrator/config.py` are now `claude-haiku-5-5` (cheap) and `claude-sonnet-5-5` (strong). The labels and dollars above are the older Hermes back-of-envelope, still not measured.
+
+Estimated at <$0.15 per full research cycle — pending measurement in Experiment 3 (see [benchmarks/](../benchmarks/)). The "<$0.15" figure was not recomputed for the current model ids.
 
 ---
 

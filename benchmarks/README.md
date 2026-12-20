@@ -2,7 +2,7 @@
 
 Planned experiments — no runs yet; no raw data exists. Status: pending first run.
 
-The runner scripts below are real: each one executes the research pipeline against live provider APIs, scores the output with the deterministic evaluator (`orchestrator/benchmarks/swarm_evaluator.py`), and writes raw results to disk. They require API keys (see `.env.example`) and fail fast with `MissingAPIKeyError` when keys are missing — no fake or synthetic runs are ever produced. Runs make real, billable LLM calls. Cost figures are the ModelRouter's flat-rate estimates (`cost_per_1m` applied to total tokens), not provider billing.
+The runner scripts below are real: each one executes the research pipeline against live provider APIs, scores the output with the deterministic evaluator (`orchestrator/benchmarks/swarm_evaluator.py`), and writes raw results to disk. They require API keys (see `.env.example`) and fail fast with `MissingAPIKeyError` when keys are missing — no fake or synthetic runs are ever produced. Runs make real, billable LLM calls. Cost figures come from `orchestrator/pricing.json` (separate input, output, and cache-read prices). A call whose price was not verified is recorded as `unknown`, not as zero. They are not provider invoices.
 
 **Requirements:** Python 3.10+ with the project dependencies installed (`pip install -e ".[dev]"`), plus provider API keys in `.env` (copied from `.env.example`).
 
@@ -31,9 +31,9 @@ The runner scripts below are real: each one executes the research pipeline again
 ### Experiment 3: Model Routing Optimization
 **Question:** What's the optimal model routing strategy (cheap for scouts, strong for synthesis)?
 
-**Methodology:** Run the same prompt through the full pipeline under four routing strategies — `default` (groq scouts / gemini analysts / anthropic synthesis, the repo default), `all-cheap` (groq everywhere), `all-mid` (gemini everywhere), `all-strong` (anthropic everywhere) — and measure quality per dollar (latency / cost / evaluator score per strategy). A strategy only runs if every provider it uses has a key; strategies with missing keys are recorded as SKIPPED rows naming the env var, never fabricated.
+**Methodology:** Run the same prompt through the full pipeline under four routing strategies — `default` (Claude Haiku 5.5 scouts / Gemini 2.5 Flash analysts / Claude Sonnet 5.5 synthesis, the repo default), `all-cheap` (Groq `openai/gpt-oss-20b` everywhere; this is an optional Groq baseline, not the cheap default), `all-mid` (Gemini 2.5 Flash everywhere), `all-strong` (Claude Sonnet 5.5 everywhere) — and measure quality per dollar (latency / cost / evaluator score per strategy). A strategy only runs if every provider it uses has a key; strategies with missing keys are recorded as SKIPPED rows naming the env var, never fabricated.
 
-**Hypothesis:** Groq gpt-oss-20b for scouts + Claude Sonnet for synthesis gives best quality/cost ratio. (the `default` strategy tests this directly against the all-single-provider baselines)
+**Hypothesis:** Cheap scouts on Claude Haiku 5.5 plus Claude Sonnet 5.5 for synthesis is the comparison the `default` strategy runs against the all-single-provider baselines. The older Groq gpt-oss-20b scout hypothesis is not the code default anymore.
 
 **Run:** `python benchmarks/scripts/run_model_routing.py "your research prompt"`
 **Results will be written to:** `benchmarks/model-routing/` (raw per-strategy JSON + `strategies.csv`)

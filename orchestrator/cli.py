@@ -1,0 +1,123 @@
+"""Local CLI for the objection copilot.
+
+``ask`` calls :class:`ObjectionCopilot` directly. It does not load provider
+keys or read a dotenv file. ``agent``, ``drafts``, ``mcp``, and ``eval`` are
+reserved for later phases and exit 1.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import cast
+
+from orchestrator.objection_copilot import ObjectionCopilot, UnsupportedObjectionError
+from orchestrator.objection_copilot.schemas import Channel, ObjectionInput, ObjectionRequest
+from orchestrator.objection_copilot.service import LEGAL_NOTICE
+
+EXIT_READY = 0
+EXIT_RESERVED = 1
+EXIT_CLARIFY = 2
+EXIT_UNSUPPORTED = 3
+
+_RESERVED = ("agent", "drafts", "mcp", "eval")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="agentic-gtm")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    ask = sub.add_parser("ask", help="Match an objection to an approved card")
+    ask.add_argument("objection", help="Buyer objection text")
+    ask.add_argument(
+        "--channel",
+        choices=("spoken", "written", "both"),
+        default="both",
+        help="Which card text to print (default: both)",
+    )
+    ask.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Print the copilot result as JSON",
+    )
+
+    for name in _RESERVED:
+        sub.add_parser(name, help="Reserved for a later phase")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Console entry. Raises ``SystemExit`` with the command's status code."""
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command != "ask":
+        print(f"{args.command} is not available yet", file=sys.stderr)
+        raise SystemExit(EXIT_RESERVED)
+    raise SystemExit(_ask(args.objection, args.channel, args.as_json))
+
+
+def _ask(objection: str, channel: str, as_json: bool) -> int:
+    copilot = ObjectionCopilot()
+    selected = cast(Channel, channel)
+    request = ObjectionRequest(objection=ObjectionInput(text=objection, channel=selected))
+    try:
+        result = copilot.respond(request)
+    except UnsupportedObjectionError as exc:
+        categories = sorted(card["objection_id"] for card in copilot.catalog())
+        if as_json:
+            json.dump(
+                {"status": "unsupported", "message": str(exc), "categories": categories},
+                sys.stdout,
+                indent=2,
+            )
+            sys.stdout.write("\n")
+        else:
+            print(str(exc))
+            print("Known categories: " + ", ".join(categories))
+        return EXIT_UNSUPPORTED
+
+    if result.clarification is not None:
+        if as_json:
+            sys.stdout.write(result.model_dump_json(indent=2))
+            sys.stdout.write("\n")
+        else:
+            clarification = result.clarification
+            print(f"reason: {clarification.reason}")
+            print(clarification.question)
+            print("candidates:")
+            for candidate in clarification.candidates:
+                print(
+                    f"{candidate.objection_id} | {candidate.category} | {candidate.title}"
+                )
+            print(LEGAL_NOTICE)
+        return EXIT_CLARIFY
+
+    if as_json:
+        sys.stdout.write(result.model_dump_json(indent=2))
+        sys.stdout.write("\n")
+        return EXIT_READY
+
+    classification = result.classification
+    response = result.response
+    print(f"objection_id: {classification.objection_id}")
+    print(f"category: {classification.category}")
+    print(f"status: {result.status}")
+    print(f"channel: {response.channel}")
+    if channel in ("spoken", "both"):
+        print("spoken:")
+        print(response.spoken)
+    if channel in ("written", "both"):
+        print("written:")
+        print(response.written)
+    print("sources:")
+    for source in result.sources:
+        print(f"{source.reference_id} | {source.verification} | {source.url}")
+        if source.verification_note:
+            print(f"  {source.verification_note}")
+    print(result.legal_notice)
+    return EXIT_READY
+
+
+if __name__ == "__main__":
+    main()

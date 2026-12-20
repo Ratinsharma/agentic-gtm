@@ -11,8 +11,8 @@ load_dotenv()
 DEFAULT_CONFIG = {
     "models": {
         "cheap": {
-            "provider": "groq",
-            "model": "gpt-oss-20b",
+            "provider": "anthropic",
+            "model": "claude-haiku-5-5",
             "max_tokens": 4096,
             "temperature": 0.3,
         },
@@ -24,7 +24,7 @@ DEFAULT_CONFIG = {
         },
         "strong": {
             "provider": "anthropic",
-            "model": "claude-sonnet-4-20250514",
+            "model": "claude-sonnet-5-5",
             "max_tokens": 8192,
             "temperature": 0.2,
         },
@@ -43,6 +43,7 @@ DEFAULT_CONFIG = {
         "max_delay": 30.0,
     },
     "cost_tracking": True,
+    "prompt_cache": False,
     "output_dir": "research-swarm/output",
 }
 
