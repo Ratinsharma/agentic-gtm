@@ -52,3 +52,13 @@ def test_committed_metrics_match_the_script() -> None:
     assert stored["reviewed_by"] == "pending (repo owner)"
     counts = fresh["counts"]
     assert counts["top1"] + counts["clarify"] + counts["wrong_card"] + counts["in_scope_refuse"] == fresh["in_scope"]
+    clarify_gold = 0
+    for item in corpus["items"]:
+        if item["scope"] != "in_scope":
+            continue
+        route = module.route_text(str(item["text"]))
+        if route["outcome"] == "clarify" and route["category"] == item["gold_category"]:
+            clarify_gold += 1
+    assert counts["clarify_gold_category"] == clarify_gold
+    assert fresh["clarify_gold_category_rate"] == clarify_gold / fresh["in_scope"]
+    assert fresh["clarify_gold_category_rate"] <= fresh["clarify_rate"]

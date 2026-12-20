@@ -68,6 +68,7 @@ def measure_items(items: Sequence[Mapping[str, object]]) -> dict[str, object]:
         raise ValueError("corpus needs in-scope items and out-of-scope negatives")
     top1 = 0
     clarify = 0
+    clarify_gold = 0
     wrong = 0
     refused = 0
     by_id: dict[str, list[bool]] = {}
@@ -84,6 +85,10 @@ def measure_items(items: Sequence[Mapping[str, object]]) -> dict[str, object]:
             top1 += 1
         elif outcome == "clarify":
             clarify += 1
+            # Denominator is every in-scope item, not the clarify subset.
+            # Category is Classification.category from the service (clarify is "unresolved").
+            if route["category"] == gold_category:
+                clarify_gold += 1
         elif outcome == "refuse":
             refused += 1
         elif outcome == "route":
@@ -101,6 +106,7 @@ def measure_items(items: Sequence[Mapping[str, object]]) -> dict[str, object]:
         "out_of_scope": len(negatives),
         "top1": top1 / n_in,
         "clarify_rate": clarify / n_in,
+        "clarify_gold_category_rate": clarify_gold / n_in,
         "wrong_card_rate": wrong / n_in,
         "in_scope_refusal_rate": refused / n_in,
         "negative_refusal_rate": neg_refuse / len(negatives),
@@ -109,6 +115,7 @@ def measure_items(items: Sequence[Mapping[str, object]]) -> dict[str, object]:
         "counts": {
             "top1": top1,
             "clarify": clarify,
+            "clarify_gold_category": clarify_gold,
             "wrong_card": wrong,
             "in_scope_refuse": refused,
             "negative_refuse": neg_refuse,
@@ -176,7 +183,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
     args.out.write_text(text, encoding="utf-8", newline="\n")
     print(
-        "top1={top1:.4f} clarify={clarify_rate:.4f} wrong={wrong_card_rate:.4f} "
+        "top1={top1:.4f} clarify={clarify_rate:.4f} "
+        "clarify_gold_category={clarify_gold_category_rate:.4f} "
+        "wrong={wrong_card_rate:.4f} "
         "negative_refusal={negative_refusal_rate:.4f}".format(**metrics)
     )
     return 0

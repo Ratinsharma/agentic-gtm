@@ -17,7 +17,6 @@ agentic-gtm-copilot --demo
 ```
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Ratinsharma/agentic-gtm)
-
 ```bash
 claude mcp add agentic-gtm -- agentic-gtm-mcp
 ```
@@ -35,7 +34,9 @@ flowchart LR
 | What | Result |
 | --- | --- |
 | Firewall eval (unsupported claims per 100 drafts, and how many the firewall stops) | Not yet run |
-| Held-out objection router | top-1 1 of 120 (0.0083); clarify 26 of 120 (0.2167); wrong-card 0; refusal on negatives 24 of 24 (1.0000). Synthetic, authored by a coding agent, unreviewed. Source `benchmarks/objection-copilot/heldout_paraphrases.v1.results.json`. |
+| Held-out objection router | top-1 1 of 120 (0.0083); clarify 26 of 120 (0.2167); clarify-gold-category 0 of 120 (0.0000); wrong-card 0; refusal on negatives 24 of 24 (1.0000). Synthetic, authored by a coding agent, unreviewed. Source `benchmarks/objection-copilot/heldout_paraphrases.v1.results.json`. |
+
+On 120 messy synthetic paraphrases (authored by a coding agent, unreviewed) the deterministic router gave 0 wrong cards. It answered 1 directly, asked to clarify 26, and refused 93. It fails safe; coverage is the job of the LLM normalizer at the edge, whose eval is key-gated and not yet run. This is a design trade-off, not a success or a failure.
 
 ## Also in this repo
 

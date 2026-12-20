@@ -8,7 +8,7 @@ from pathlib import Path
 
 from orchestrator.agent.trace import read_trace
 from orchestrator.cli import export_cards_payload
-from orchestrator.measured import render_measured_table
+from orchestrator.measured import render_heldout_framing, render_measured_table
 
 ROOT = Path(__file__).resolve().parents[1]
 ONE_LINER = (
@@ -34,6 +34,8 @@ def test_readme_above_the_fold_uses_the_measured_table():
     assert below.strip()
     assert len(above.splitlines()) <= 40
     assert render_measured_table(ROOT) in text
+    assert render_heldout_framing(ROOT) in text
+    assert "design trade-off" in text
     assert ONE_LINER in text
     assert "agentic-gtm agent draft --account harbourline-logistics --writer scripted-naive" in text
     assert "claude mcp add agentic-gtm -- agentic-gtm-mcp" in text
@@ -41,6 +43,17 @@ def test_readme_above_the_fold_uses_the_measured_table():
     assert "does not generate" not in text.lower()
     assert "Personal portfolio project by Ratin Sharma. No company, customers or service." in text
     assert "Not yet run" in text
+
+
+def test_heldout_framing_and_paid_eval_docs_match_the_renderer():
+    framing = render_heldout_framing(ROOT)
+    assert framing in (ROOT / "docs" / "WHY.md").read_text(encoding="utf-8")
+    doc = (ROOT / "docs" / "EVAL-FIREWALL.md").read_text(encoding="utf-8")
+    assert framing in doc
+    assert "## How Ratin runs the paid evals" in doc
+    assert "run_paid_evals.py" in doc
+    assert "agentic-gtm eval" in doc
+    assert "does not guess" in doc
 
 
 def test_why_draft_claims_no_result():

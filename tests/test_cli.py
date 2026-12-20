@@ -64,9 +64,20 @@ def test_ask_unsupported_exits_3_with_categories(capsys):
 
 def test_reserved_subcommand_exits_1(capsys):
     with pytest.raises(SystemExit) as exc:
-        main(["eval"])
+        main(["mcp"])
     assert exc.value.code == 1
     assert "not available yet" in capsys.readouterr().err
+
+
+def test_eval_lists_free_and_keyed_harnesses(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["eval"])
+    assert exc.value.code == 0
+    out = capsys.readouterr().out
+    assert "firewall eval | needs key | Not yet run" in out
+    assert "held-out router | free | " in out
+    assert "wrong-card 0" in out
+    assert "llm normalizer | needs key | Not yet run" in out
 
 
 def test_ask_without_objection_exits_2():

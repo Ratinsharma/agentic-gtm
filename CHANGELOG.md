@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Held-out metric `clarify_gold_category_rate` (clarify outcomes whose category equals `gold_category`, over in-scope items). Cards, keywords, and thresholds unchanged.
+- Key-gated LLM normalizer eval (`benchmarks/objection-copilot/llm_normalizer_eval.py`): Haiku 5.5 structured output goes only to `class_override`. No key prints `not run` and writes nothing.
+- `scripts/run_paid_evals.ps1` and `scripts/run_paid_evals.sh` run the firewall eval (arms A, B, C, k=3) and the normalizer eval under one `--max-usd` cap (default 40).
+- `agentic-gtm eval` lists free and key-gated evals and the latest result.
+
 ## [0.2.0] - 2026-12-20
 
 Evidence or silence. No git tag and no GitHub release are created here.

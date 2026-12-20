@@ -20,6 +20,8 @@ The objection copilot is a separate path. It returns one of 15 cards already sto
 
 The README table is produced by `orchestrator/measured.py` from files in the repo. The firewall cell stays "Not yet run" until a results file exists. The held-out router cell is read from `benchmarks/objection-copilot/heldout_paraphrases.v1.results.json`. That file records synthetic utterances, authored by a coding agent, and unreviewed. This draft does not treat those figures as a product result.
 
+On 120 messy synthetic paraphrases (authored by a coding agent, unreviewed) the deterministic router gave 0 wrong cards. It answered 1 directly, asked to clarify 26, and refused 93. It fails safe; coverage is the job of the LLM normalizer at the edge, whose eval is key-gated and not yet run. This is a design trade-off, not a success or a failure.
+
 `docs/CLAIM-FIREWALL.md` records the lexical limit: a true sentence can be blocked when the wording does not overlap the source, and a risky sentence with no risk token can pass. No paid model call was made to write this draft.
 
 OpenTelemetry spans, when the `[otel]` extra is installed, follow GenAI conventions that are still marked Development. Attributes store hashes, not the prospect page or the objection text. See `docs/OTEL.md`.

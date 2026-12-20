@@ -2,7 +2,7 @@
 
 ``ask`` calls :class:`ObjectionCopilot` directly. It does not load provider
 keys or read a dotenv file. ``agent``, ``drafts``, and ``check`` run the
-Claim Firewall path. ``mcp`` and ``eval`` stay reserved and exit 1.
+Claim Firewall path. ``eval`` lists harnesses. ``mcp`` stays reserved and exits 1.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ EXIT_RESERVED = 1
 EXIT_CLARIFY = 2
 EXIT_UNSUPPORTED = 3
 
-_RESERVED = ("mcp", "eval")
+_RESERVED = ("mcp",)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -47,6 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_parser(sub)
     export = sub.add_parser("export-cards", help="Print approved objection cards as JSON")
     export.add_argument("--json", action="store_true", dest="as_json")
+    sub.add_parser("eval", help="List evals, which are free, and the latest result")
     for name in _RESERVED:
         sub.add_parser(name, help="Reserved for a later phase")
     return parser
@@ -63,6 +64,8 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(_ask(args.objection, args.channel, args.as_json))
     if args.command == "export-cards":
         raise SystemExit(_export_cards(args.as_json))
+    if args.command == "eval":
+        raise SystemExit(_eval_catalog())
     raise SystemExit(dispatch(args))
 
 
@@ -161,6 +164,13 @@ def export_cards_payload() -> dict[str, object]:
         )
         cards.append(item)
     return {"legal_notice": LEGAL_NOTICE, "cards": cards}
+
+
+def _eval_catalog() -> int:
+    from orchestrator.measured import render_eval_catalog
+
+    sys.stdout.write(render_eval_catalog() + "\n")
+    return EXIT_READY
 
 
 def _export_cards(as_json: bool) -> int:

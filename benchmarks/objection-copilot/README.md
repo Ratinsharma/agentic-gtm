@@ -64,6 +64,12 @@ python benchmarks/objection-copilot/generate.py --write
 # re-derive the classifier routing measurement
 python benchmarks/objection-copilot/measure_routing.py
 
+# re-derive the frozen paraphrase measurement (no model call)
+python benchmarks/objection-copilot/measure_heldout.py
+
+# LLM normalizer on the same frozen set (no key: prints "not run", writes nothing)
+python benchmarks/objection-copilot/llm_normalizer_eval.py --max-usd 40 --yes
+
 # evaluate a validated internal redacted bank alongside the synthetic corpus
 python benchmarks/objection-copilot/measure_routing.py --internal-bank /tmp/internal-bank.json
 

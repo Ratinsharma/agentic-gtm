@@ -52,5 +52,8 @@ runs/*
 !runs/demos/
 !runs/demos/**
 
+# Paid normalizer results. The README stays. JSON is written only by a real run.
+benchmarks/objection-copilot/normalizer-results/*.json
+
 # Machine-specific CLI capture for the local demo recording. Not a fixture.
 site/cli-output.txt

@@ -5,12 +5,14 @@
   "corpus": "benchmarks/objection-copilot/heldout_paraphrases.v1.json",
   "corpus_sha256": "3bb5630f11b2a4ca60c405b12ab1e3d0f72ba5accfe563b9485136fed4d68cef",
   "git_dirty": true,
-  "git_sha": "41953a0ae22d81cfbaaf79ba74d7796590a4a7c1",
+  "git_sha": "6ac12c0a45255a737abb1a6f1e80b418dfde01bd",
   "measured_on": "2026-12-20",
   "metrics": {
+    "clarify_gold_category_rate": 0.0,
     "clarify_rate": 0.21666666666666667,
     "counts": {
       "clarify": 26,
+      "clarify_gold_category": 0,
       "in_scope_refuse": 93,
       "negative_refuse": 24,
       "top1": 1,

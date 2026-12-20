@@ -63,3 +63,26 @@ The fake backend is constructed by unit tests with a temporary directory. It is 
 ## Held-out objection paraphrases
 
 Separate from the firewall set. The corpus is [heldout_paraphrases.v1.json](../benchmarks/objection-copilot/heldout_paraphrases.v1.json). `measure_heldout.py` is deterministic and does not call a model. Its output is [heldout_paraphrases.v1.results.json](../benchmarks/objection-copilot/heldout_paraphrases.v1.results.json). The labels were authored by a coding agent and are not a human review.
+
+On 120 messy synthetic paraphrases (authored by a coding agent, unreviewed) the deterministic router gave 0 wrong cards. It answered 1 directly, asked to clarify 26, and refused 93. It fails safe; coverage is the job of the LLM normalizer at the edge, whose eval is key-gated and not yet run. This is a design trade-off, not a success or a failure.
+
+`clarify_gold_category_rate` in that results file is the count of in-scope items whose clarify outcome has `Classification.category` equal to the item's `gold_category`, divided by every in-scope item. Cards, keywords, and score thresholds were not edited to produce the number.
+
+## How Ratin runs the paid evals
+
+One entry point runs both paid evals under one hard cap. The default cap is 40 USD.
+
+- Windows: [scripts/run_paid_evals.ps1](../scripts/run_paid_evals.ps1)
+- Unix: [scripts/run_paid_evals.sh](../scripts/run_paid_evals.sh)
+
+Both call [scripts/run_paid_evals.py](../scripts/run_paid_evals.py). The script prints the firewall estimate and the normalizer estimate, then asks before any call. `--yes` skips the question. `--max-usd` changes the shared cap.
+
+The firewall leg is arms A, B, and C with k=3 via [run_eval.py](../evals/firewall/run_eval.py). The normalizer leg is k=5 on the held-out paraphrases via [llm_normalizer_eval.py](../benchmarks/objection-copilot/llm_normalizer_eval.py). The model is Claude Haiku 5.5. Structured output is constrained to the objection-id enum plus `none`. That string is passed only as `class_override` into the deterministic copilot. The model does not write the card. `pass^5` counts an item only when all five runs are correct. Temperature is 0, so the five repeats can be identical; k is still recorded.
+
+The firewall cap reserves the normalizer estimate, so the first leg cannot consume the whole budget on the estimate. After the firewall run, the remainder of the cap is what the normalizer may spend. If the firewall does not finish, the normalizer is not started.
+
+Without `ANTHROPIC_API_KEY` the script prints `not run`, exits 0, and writes no file and no number.
+
+`agentic-gtm eval` lists each eval, whether it is free or needs a key, and the latest result or "Not yet run".
+
+Prices come from [pricing.json](../orchestrator/pricing.json). A null price stays `unknown`. This entry does not guess a dollar figure.
