@@ -46,7 +46,7 @@
 
 ## 3. Record R-02 — private pilot (Objection Copilot)
 
-> From `playbooks/PRIVACY-NOTICE-DRAFT.md` and `playbooks/PILOT-TERMS-DRAFT.md`. **Draft. Do not collect pilot personal data on the basis of this row.**
+> From `templates/legal/PRIVACY-NOTICE-DRAFT.md` and `templates/legal/PILOT-TERMS-DRAFT.md`. **Draft. Do not collect pilot personal data on the basis of this row.**
 
 | Required item | Value |
 |---------------|-------|

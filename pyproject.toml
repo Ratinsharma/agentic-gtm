@@ -65,8 +65,8 @@ security = [
 ]
 
 [project.scripts]
-# Console entry points. `agentic-gtm-copilot` is the pilot web app and is what
-# render.yaml starts; it resolves its static assets from the installed `web` package.
+# Console entry points. `agentic-gtm-copilot` is the local web app. It resolves
+# its static assets from the installed `web` package.
 agentic-gtm-copilot = "orchestrator.web_app:main"
 agentic-gtm-swarm = "orchestrator.run_swarm:main"
 

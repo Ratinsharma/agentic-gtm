@@ -64,4 +64,4 @@ Fill `Contract reference` from the actual executed agreement. If there is no agr
 - [ ] Every hosting region is confirmed from configuration, not from a marketing page
 - [ ] Every third-country transfer has a named, executed mechanism
 - [ ] A qualified lawyer has reviewed the register and the decision is logged (`CD-007`)
-- [ ] `playbooks/PRIVACY-NOTICE-DRAFT.md` names the same processors, and the pilot terms name the same approved subprocessors
+- [ ] `templates/legal/PRIVACY-NOTICE-DRAFT.md` names the same processors, and the pilot terms name the same approved subprocessors

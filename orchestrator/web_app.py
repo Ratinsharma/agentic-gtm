@@ -65,7 +65,7 @@ MIN_REQUEST_ID_LENGTH = 8
 HSTS_MAX_AGE = 31_536_000
 GENERIC_LOGIN_FAILURE = "Invalid email or access code"
 GENERIC_UNAUTHORIZED = "Sign in to use the pilot"
-_REQUEST_ID_KEY = "request_id"
+_REQUEST_ID_KEY: web.RequestKey[str] = web.RequestKey("request_id")
 
 # Application keys, exposed so tests and operators can inspect the wiring.
 AUTH_KEY: web.AppKey[PilotAuth] = web.AppKey("pilot_auth", PilotAuth)
@@ -1078,7 +1078,6 @@ def main() -> None:
         create_app(),
         host=os.environ.get("HOST", "127.0.0.1"),
         port=int(os.environ.get("PORT", "8080")),
-        stream=sys.stdout,
     )
 
 

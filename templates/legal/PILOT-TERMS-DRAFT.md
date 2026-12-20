@@ -1,3 +1,5 @@
+Template only. Not in use. This repository operates no service.
+
 # Private Pilot Terms - Draft
 
 **Status: draft for qualified EU counsel review. Do not use for external launch until approved.**

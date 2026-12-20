@@ -53,6 +53,9 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 
 pip install -e ".[dev]"
+# or, with uv (no lockfile in this repo):
+#   uv venv
+#   uv pip install -e ".[dev]"
 cp .env.example .env  # macOS/Linux; Windows PowerShell: Copy-Item .env.example .env
 
 pytest
@@ -63,10 +66,10 @@ The app is at `http://127.0.0.1:8080`.
 
 ### The counsel gate comes first
 
-`OBJECTION_COPILOT_ENABLED` is `false` in `.env.example` **and** in `render.yaml`. Out of
+`OBJECTION_COPILOT_ENABLED` is `false` in `.env.example`. Out of
 the box `/readyz` reports `copilot_enabled: false` and returns 503, and the write path is
-refused. (`/healthz` is liveness only and stays 200 — that is by design, and it is why
-Render's health check points at it.) That is intentional: the external pilot is
+refused. (`/healthz` is liveness only and stays 200 — that is by design.) This repository
+has no deploy manifest. That is intentional: the external pilot is
 counsel-gated. See [`docs/READINESS.md`](./docs/READINESS.md) for the six gates, none of
 which this repository can close on its own.
 

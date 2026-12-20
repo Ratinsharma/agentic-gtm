@@ -9,7 +9,7 @@ refused. Four preconditions are unmet. **Zero AEs are eligible to start.**
 |---|---|---|---|
 | 1 | Counsel approval | Every card's legal position reviewed; `counsel_status` off `pending` | **Open.** All 15 cards `pending`; 17 `CD-###` rows open; `legal/COUNSEL-DECISION-LOG.md` records that no lawyer has been engaged. `docs/READINESS.md` shows 0 of 6 external gates closed. |
 | 2 | Controller identity and lawful basis | Named controller, documented basis per purpose, DPO sign-off | **Open.** Draft only (`legal/DPIA-ASSESSMENT.md`). |
-| 3 | Privacy notice and terms published | `playbooks/PRIVACY-NOTICE-DRAFT.md` and `playbooks/PILOT-TERMS-DRAFT.md` finalised and published | **Open.** Both drafts. |
+| 3 | Privacy notice and terms published | `templates/legal/PRIVACY-NOTICE-DRAFT.md` and `templates/legal/PILOT-TERMS-DRAFT.md` finalised and published | **Open.** Both are templates. Not in use. |
 | 4 | A capture path for the verified next step | Somewhere in the product records `verified_next_step`, `verification_method`, `verified_at` | **None exists.** Zero occurrences repo-wide. The only next-step field is `orchestrator/objection_copilot/schemas.py:237`, `Literal["scheduled","not_scheduled","lost","unknown"]` — the self-report §Event-level capture explicitly disqualifies. |
 
 `ROLLOUT.md` already forbids starting until Gates 1–3 close. Precondition 4 is

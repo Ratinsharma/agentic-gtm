@@ -4,7 +4,7 @@
 
 **Scope note.** The repo makes two distinct claims that a DPIA may touch, and neither has been assessed:
 
-1. the **private pilot** of the Objection Copilot (`playbooks/PRIVACY-NOTICE-DRAFT.md`, `playbooks/PILOT-TERMS-DRAFT.md`); and
+1. the **private pilot** of the Objection Copilot (`templates/legal/PRIVACY-NOTICE-DRAFT.md`, `templates/legal/PILOT-TERMS-DRAFT.md`); and
 2. the **Ireland B2B outbound motion** (`playbooks/ireland-ae-outbound-sequence.md`), where a DPIA is referenced in the objection playbook as something a DPO "can consider" and where the claim is expressly conditional — "run a DPIA where GDPR requires one".
 
 Do not read either reference as an assertion that a DPIA applies, or that it does not.

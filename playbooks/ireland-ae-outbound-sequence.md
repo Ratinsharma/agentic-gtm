@@ -35,12 +35,12 @@ Every approved first-touch message must make the approved notice available (link
 2. **Purposes:** B2B outreach about sales/AI workflow services under the controller's approved lawful basis. This is a proposed purpose until counsel approves it.
 3. **Retention period:** Prospect records kept **6 months** from last contact, then deleted (suppression-list entries kept only to honor the opt-out). This period is a proposed operating assumption and requires counsel approval.
 4. **Data-subject rights:** Right of access, rectification, erasure, restriction, objection, and complaint to the Data Protection Commission (Ireland's supervisory authority).
-5. **Controller legal name:** `[FOUNDER-CONTROLLER LEGAL NAME — PLACEHOLDER; NOT YET APPROVED]`.
-6. **Controller identity / address:** `[FOUNDER-CONTROLLER IDENTITY AND ADDRESS — PLACEHOLDER; NOT YET APPROVED]`.
+5. **Controller legal name:** `[the deploying organisation (controller) — placeholder; LEGAL NAME; NOT YET APPROVED]`.
+6. **Controller identity / address:** `[the deploying organisation (controller) — placeholder; IDENTITY AND ADDRESS; NOT YET APPROVED]`.
 7. **Privacy contact:** `ratinsharma99@gmail.com` — privacy contact only; a Gmail address is not automatically a DPO designation.
-8. **DPO:** `[FOUNDER-CONTROLLER / APPOINTED DPO — PLACEHOLDER; NOT YET APPROVED]`. Do not describe the privacy contact as a DPO unless that appointment is confirmed in writing.
+8. **DPO:** `[the deploying organisation (controller) — placeholder; APPOINTED DPO; NOT YET APPROVED]`. Do not describe the privacy contact as a DPO unless that appointment is confirmed in writing.
 
-**Short-form notice consistency rule:** the short form, the full notice at [PRIVACY-NOTICE-DRAFT.md](PRIVACY-NOTICE-DRAFT.md), and the per-contact source record must say the same thing about sources. If the tooling changes, all three change together or none of them change.
+**Short-form notice consistency rule:** the short form, the full notice at [PRIVACY-NOTICE-DRAFT.md](../templates/legal/PRIVACY-NOTICE-DRAFT.md), and the per-contact source record must say the same thing about sources. If the tooling changes, all three change together or none of them change.
 
 **Where the notice can fit, and where it cannot.** A 300-character LinkedIn connection request cannot carry the Art 14 information, so it does not pretend to. It points to the approved notice instead:
 

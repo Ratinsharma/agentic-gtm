@@ -1,6 +1,6 @@
 # Contributing to Agentic GTM
 
-This repo is built by a working AE who ships agentic workflows in production. Contributions are welcome but quality bar is high.
+This repo is a personal portfolio project by a working account executive. Contributions are welcome but the quality bar is high.
 
 ## Before you start
 
@@ -67,6 +67,7 @@ ruff check .                              # full lint (CI blocks on a narrower s
 node --check web/app.js                   # UI syntax
 python .github/scripts/check_links.py     # relative Markdown links, no network
 pip install build && python -m build --wheel   # must ship web/, orchestrator/evals/*.json and legal/*.json
+# or: uv venv && uv pip install -e ".[dev]" && uv run python -m build --wheel
 ```
 
 If you changed the UI, `tests/test_keyboard_ui.py` needs `node` on `PATH`; the

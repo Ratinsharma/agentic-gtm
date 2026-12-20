@@ -33,12 +33,13 @@ class IrelandGTMResearcher(BaseAgent):
             "language": "English",
             "tech_hub": "Dublin",
             "major_tech_companies": [
-                "Google", "Meta", "Apple", "Microsoft", "Amazon",
-                "LinkedIn", "Twitter", "Dropbox", "Stripe", "HubSpot"
+                "Northwind Robotics", "Acme Analytics", "Lumenfield",
+                "Harborline Systems", "Pinetop Mills", "Brightmill",
+                "Oakreach", "Copperlane", "Westmere Labs", "Kitewell",
             ],
             "ai_startups": [
-                "AdaGPT", "Cortical.io", "Narrative Science", "Aylien",
-                "Boxever", "Swrve", "Logentries", "Intercom"
+                "Nimbus Ledger", "Quill Circuit", "Marrowline", "Sable Current",
+                "Brack and Co", "Lowridge", "Vellum Path", "Fieldstone Labs",
             ],
             # Size of the PROVISIONAL roster in orchestrator.ireland_ai_act.
             # This is a count of an unverified research list, NOT the number of

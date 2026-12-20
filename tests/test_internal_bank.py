@@ -9,7 +9,7 @@ lead, and this module refuses to measure anything else.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -164,6 +164,27 @@ def test_a_case_cannot_outlive_the_bank_that_contains_it(tmp_path):
         encoding="utf-8",
     )
     with pytest.raises(InternalBankError, match="exceeds"):
+        load_internal_bank(path)
+
+
+def test_retention_clock_is_injectable_without_changing_the_comparison(tmp_path, monkeypatch):
+    """Default clock is the wall clock. `<` still treats the expiry date as inside the window."""
+    import orchestrator.evals.internal_bank as internal_bank
+
+    path = tmp_path / "bank.json"
+    path.write_text(
+        json.dumps(_bank_payload(cases=[_case_payload()])),
+        encoding="utf-8",
+    )
+    bank = load_internal_bank(path)
+    expires = bank.cases[0].expires_on
+    assert expires == date.today() + timedelta(days=30)
+
+    monkeypatch.setattr(internal_bank, "retention_today", lambda: expires)
+    load_internal_bank(path)
+
+    monkeypatch.setattr(internal_bank, "retention_today", lambda: expires + timedelta(days=1))
+    with pytest.raises(InternalBankError, match="retention expired"):
         load_internal_bank(path)
 
 

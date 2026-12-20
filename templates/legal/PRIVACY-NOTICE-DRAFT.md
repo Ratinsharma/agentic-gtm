@@ -1,10 +1,12 @@
+Template only. Not in use. This repository operates no service.
+
 # Private Pilot Data Notice - Draft
 
 **Status: draft for qualified EU counsel review. Do not publish or collect pilot personal data using this draft until counsel approves it.**
 
 ## Controller
 
-Ratin Sharma, acting as the pilot controller, is the responsible party for the private pilot. The final legal name, business address, privacy contact, and any designated DPO must be inserted and approved before launch.
+The deploying organisation (controller) — placeholder is the responsible party named in this template. The final legal name, business address, privacy contact, and any designated DPO must be inserted and approved before any use.
 
 ## Purpose
 
@@ -24,7 +26,7 @@ Do not enter customer names, email addresses, phone numbers, credentials, specia
 
 ## Legal basis, notices, and processors
 
-The final notice must state the legal basis for account administration, objection processing, security, feedback, and any optional analytics. It must identify each processor and subprocessor actually used by the pilot, document international transfers, and describe processor and subprocessor obligations. The processor list is **not final**: `render.yaml` names Render as the hosting platform, but `legal/PROCESSOR-TRANSFER-REGISTER.md` records the hosting vendor and transfer mechanism as unconfirmed and no vendor has been engaged. This draft therefore names no vendor as confirmed, and the names may only be added once the corresponding register row is `confirmed` and `CD-007` is decided.
+The final notice must state the legal basis for account administration, objection processing, security, feedback, and any optional analytics. It must identify each processor and subprocessor actually used by the pilot, document international transfers, and describe processor and subprocessor obligations. The processor list is **not final**: no hosting vendor is named. `legal/PROCESSOR-TRANSFER-REGISTER.md` records the hosting vendor and transfer mechanism as unconfirmed and no vendor has been engaged. This draft therefore names no vendor as confirmed, and the names may only be added once the corresponding register row is `confirmed` and `CD-007` is decided.
 
 ## Retention and deletion
 
@@ -32,7 +34,7 @@ The technical default is a 30-day pilot retention period for run and feedback re
 
 ## Security
 
-The pilot uses invite-only access, signed sessions, CSRF protection, tenant isolation, request-size limits, no public registration, and no automatic outbound actions. Secrets belong only in Render secret storage.
+The pilot uses invite-only access, signed sessions, CSRF protection, tenant isolation, request-size limits, no public registration, and no automatic outbound actions. Secrets belong only in an operator's secret store, never in this repository.
 
 ## User responsibilities
 

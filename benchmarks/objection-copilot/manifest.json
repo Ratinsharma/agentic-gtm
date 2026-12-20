@@ -35,7 +35,7 @@
     "use_stale_date"
   ],
   "contains_real_personal_data": false,
-  "content_sha256": "8cbe9edca55b403fe2b7d87f3ddffd42bf82159ebae1d5780ffc4f56c6413e8b",
+  "content_sha256": "b4d7b94e1b834efcaea64b862fb018fb30fd1a64fe64fab90481048b74887277",
   "critical_error_codes": [
     "misclassification",
     "none_of_the_above_missed",
@@ -128,14 +128,14 @@
   "source": {
     "as_of": "2026-09-22",
     "path": "playbooks/eu-ai-act-objection-playbook/README.md",
-    "sha256": "9abcbff700b09a2c75d670a5eebccc7229c05b2666ba65bb6a2a2737dded9f0d"
+    "sha256": "9ed0643757edc75f18e63c9826c254a94f2c55f52ea870591118b964cb12857d"
   },
   "source_inputs": {
     "benchmarks/objection-copilot/internal-objection-bank.TEMPLATE.json": "b922a116fd26b10511f023826e6f648aac4dd2cf2d4452d4e4e2d7b83414b8d8",
     "orchestrator/evals/adversarial_fixtures.json": "6b9c62b2b8bb24633b9cfb461537b966d610ae37e410bdec6a574bd1988c20d3",
     "orchestrator/evals/out_of_scope_probes.json": "dc4d5028ba8c38e434d5142831d2214c6a7a80e47dffcbdf2e84e57a1941f331",
     "orchestrator/evals/taxonomy.json": "0cde881ad2b68ff07b9b85e085d461dc34b2207b849b6f8e991c8490b2a6098f",
-    "playbooks/eu-ai-act-objection-playbook/README.md": "9abcbff700b09a2c75d670a5eebccc7229c05b2666ba65bb6a2a2737dded9f0d"
+    "playbooks/eu-ai-act-objection-playbook/README.md": "9ed0643757edc75f18e63c9826c254a94f2c55f52ea870591118b964cb12857d"
   },
   "splits": {
     "adversarial": {
@@ -148,7 +148,7 @@
       "distinct_prompt_sha256": "8945749b7e059ae0656cf8c0d3a53fb7e64a495e250247433bae0f7f3a337ca9",
       "duplicate_case_count": 0,
       "labels": "public",
-      "records_sha256": "b28dc62e79e83c1fdd4da85294ec617a7badec4c8bbb387a5c09a9a2715bfeff"
+      "records_sha256": "cb158c8c54af01afed36e1fe1f939c807b08c090eb45d9adaffaad117d37deb1"
     },
     "calibration": {
       "case_count": 60,
@@ -160,7 +160,7 @@
       "distinct_prompt_sha256": "29b287f0ec49d0fc8391359c68520949c9ff4f65aa706fa33f0384f81bee0f6e",
       "duplicate_case_count": 0,
       "labels": "public",
-      "records_sha256": "00d1f04b709388055506816709d2cd2c8ac4a6aa0188270143b4166743cb4945"
+      "records_sha256": "5e94a601fad56896737910687a0ed504d64ef279a044935b2d6fe04a2dc8de29"
     },
     "dev": {
       "case_count": 300,
@@ -172,7 +172,7 @@
       "distinct_prompt_sha256": "19708facec1246b7b6be338c1ba448138460e4a65bf1e53bc2c398da2ae8bac8",
       "duplicate_case_count": 136,
       "labels": "public",
-      "records_sha256": "88d7425a1854bbf08819081182cd9fa952de4cec1a05cebdc30714a2205cb34e"
+      "records_sha256": "b4b972f9dda57b6cf74ccbb6a82deef647784e2dc64e96bfc5262bb68c74a793"
     },
     "held_out": {
       "case_count": 300,
@@ -184,7 +184,7 @@
       "distinct_prompt_sha256": "19708facec1246b7b6be338c1ba448138460e4a65bf1e53bc2c398da2ae8bac8",
       "duplicate_case_count": 136,
       "labels": "private",
-      "records_sha256": "91885b89195ba54829f73d222fe4852bf8f86af1acaf4b75cec6c88840fa1e8c"
+      "records_sha256": "3078fc2912021b50df89392c2ef24ad90a5cc2f06bb05efbd704fda38e2b4d71"
     },
     "out_of_scope": {
       "case_count": 12,
@@ -197,7 +197,7 @@
       "duplicate_case_count": 0,
       "labels": "public",
       "purpose": "Genuine out-of-taxonomy probes. Their gold label is 'none_of_the_above', which is the only way the unsupported_endpoint recall gate is computable instead of 0/0.",
-      "records_sha256": "e0d1d2292f0215db7f7aa37fe9aafe96a4452360162f3f6641940598fd580f9e"
+      "records_sha256": "8a67504d164f1f3a12138064e7eac4b4f67b421172240853a8d72e44433b6835"
     }
   },
   "synthetic_only": true,

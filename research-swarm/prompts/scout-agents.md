@@ -71,7 +71,7 @@ Your job: Find viral or high-engagement posts about AI agents, multi-agent syste
 Search strategy:
 1. Search X for posts matching keywords from the research prompt
 2. Look for posts with high engagement (likes, retweets, replies)
-3. Focus on posts from credible accounts (practitioners, founders, researchers)
+3. Focus on posts from credible accounts (practitioners, operators, researchers)
 4. For each significant post found, extract:
    - Author (handle + display name)
    - Post content (full text)
@@ -161,7 +161,7 @@ Your job: Find high-engagement LinkedIn posts about using AI agents for sales, G
 Search strategy:
 1. Search LinkedIn for posts matching keywords from the research prompt
 2. Look for posts with meaningful engagement (100+ reactions, 50+ comments)
-3. Focus on posts from sales leaders, GTM engineers, AI founders
+3. Focus on posts from sales leaders, GTM engineers, operators
 4. For each post found, extract:
    - Author (name + title)
    - Post content (full text or summary if long-form)

@@ -14,7 +14,7 @@
 | Internal rubric | **9 / 10** — 9 of 10 criteria met, 1 partial |
 | External gates closed | **0 of 6** |
 | Blocking verdict | **Not authorised for an external pilot, production use, or live personal-data processing** |
-| `OBJECTION_COPILOT_ENABLED` | `false` in `.env.example` and `render.yaml` |
+| `OBJECTION_COPILOT_ENABLED` | `false` in `.env.example`. This repository has no deploy manifest |
 
 ---
 
@@ -60,7 +60,7 @@ repository is deliberately shipped with the copilot switched off.
 |---|------|------------------------|---------------|---------------|
 | **1** | **Counsel approval of the cards and claims** | Every card's legal position reviewed and signed; `counsel_status` moved from `pending` to `approved` per card, each with a `CD-###` row in [`legal/COUNSEL-DECISION-LOG.md`](../legal/COUNSEL-DECISION-LOG.md) | Qualified counsel | **Open.** All 15 cards are `pending`. Nine amendment pinpoints are `unverified` and three are `contested` (found wrong by review, corrected, correction unconfirmed). A per-card review bundle can be generated with `python benchmarks/objection-copilot/build_counsel_package.py --output <dir-outside-the-repo>`; it assembles what counsel needs to read and approves nothing. Only a lawyer signing a row closes this gate. |
 | **2** | **Controller identity and lawful basis** | Named controller, documented lawful basis per processing purpose, DPO sign-off | Controller + counsel | **Open.** A draft exists at [`legal/DPIA-ASSESSMENT.md`](../legal/DPIA-ASSESSMENT.md); it is a draft. |
-| **3** | **Privacy notice and terms published** | [`playbooks/PRIVACY-NOTICE-DRAFT.md`](../playbooks/PRIVACY-NOTICE-DRAFT.md) and [`playbooks/PILOT-TERMS-DRAFT.md`](../playbooks/PILOT-TERMS-DRAFT.md) reviewed, finalised, and actually published to users | Counsel | **Open.** Both are drafts. |
+| **3** | **Privacy notice and terms published** | [`templates/legal/PRIVACY-NOTICE-DRAFT.md`](../templates/legal/PRIVACY-NOTICE-DRAFT.md) and [`templates/legal/PILOT-TERMS-DRAFT.md`](../templates/legal/PILOT-TERMS-DRAFT.md) reviewed, finalised, and actually published to users | Counsel | **Open.** Both are templates. Not in use. This repository operates no service. |
 | **4** | **Article 30 record of processing** | The record of processing activities is complete and matches what the app actually stores | Controller + DPO | **Open.** Draft at [`legal/ART-30-RECORD.md`](../legal/ART-30-RECORD.md). |
 | **5** | **Judge quality and human agreement** | A judged run over the deduplicated held-out corpus with real, versioned judge provenance; the 60-case human calibration cohort scored by 2 raters with κ ≥ 0.80; release-gate thresholds re-baselined from those runs | Evals owner | **Open.** Classifier routing *is* measured (see below), but no LLM judge has ever run: `judge_runs: 0`, 0 human labels, all 8 judge gates fail closed on an empty metrics blob. |
 

@@ -1,4 +1,4 @@
-# Benchmark Experiments
+# Planned experiments (not run)
 
 Planned experiments — no runs yet; no raw data exists. Status: pending first run.
 

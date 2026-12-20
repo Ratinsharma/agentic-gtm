@@ -30,8 +30,8 @@ SEQUENCE_PATH = REPO_ROOT / "sequences" / "ireland-ae-30day.yaml"
 TEMPLATE_PATH = REPO_ROOT / "playbooks" / "_TEMPLATE.md"
 CLAIM_REGISTER_PATH = REPO_ROOT / "playbooks" / "CLAIM-REGISTER.md"
 RUBRIC_PATH = REPO_ROOT / "enablement" / "certification" / "live-drill-rubric.md"
-PRIVACY_NOTICE_PATH = REPO_ROOT / "playbooks" / "PRIVACY-NOTICE-DRAFT.md"
-PILOT_TERMS_PATH = REPO_ROOT / "playbooks" / "PILOT-TERMS-DRAFT.md"
+PRIVACY_NOTICE_PATH = REPO_ROOT / "templates" / "legal" / "PRIVACY-NOTICE-DRAFT.md"
+PILOT_TERMS_PATH = REPO_ROOT / "templates" / "legal" / "PILOT-TERMS-DRAFT.md"
 LEGAL_DIR = REPO_ROOT / "legal"
 COUNSEL_LOG_PATH = LEGAL_DIR / "COUNSEL-DECISION-LOG.md"
 
@@ -882,8 +882,11 @@ def test_no_unverifiable_roster_or_checker_authority_names() -> None:
 def test_playbooks_readme_indexes_privacy_and_pilot_drafts() -> None:
     text = _text(PLAYBOOKS_README)
     for name in ("PRIVACY-NOTICE-DRAFT.md", "PILOT-TERMS-DRAFT.md"):
-        assert f"({name})" in text, f"{name} must be indexed in playbooks/README.md"
-        assert Path(REPO_ROOT / "playbooks" / name).is_file()
+        assert f"(../templates/legal/{name})" in text, (
+            f"{name} must be indexed in playbooks/README.md"
+        )
+        assert (REPO_ROOT / "templates" / "legal" / name).is_file()
+        assert not (REPO_ROOT / "playbooks" / name).is_file()
 
 
 def test_outbound_playbook_is_not_approved_and_not_marked_active() -> None:

@@ -1,4 +1,6 @@
-# Rollout Plan: EU AI Act Objection Copilot Pilot
+# Rollout template: how a sales org could pilot this
+
+No pilot has been run; this repository is a personal portfolio project, not a service.
 
 > **Status:** reference implementation; not production-ready. The live external pilot is counsel-gated. This plan is for a controlled pilot, not a claim of adoption, compliance, or revenue outcome.
 
@@ -8,15 +10,15 @@
 - **Duration:** four consecutive calendar weeks of supervised use after the prerequisites pass, matching the descriptive plan in [enablement/certification/pilot-analysis-plan.md](enablement/certification/pilot-analysis-plan.md).
 - **First surface:** web app first. The pilot does not authorize the Ireland outbound sequence, cold email, LinkedIn automation, calls, or live personal-data processing.
 - **Staging:** private Render staging only. No public production deployment, production SLA, or production data.
-- **Controller:** founder-controller is the intended pilot controller, but the legal name, address, privacy contact, and DPO status remain `[FOUNDER-CONTROLLER ... PLACEHOLDER; NOT YET APPROVED]` until counsel confirms them.
-- **Decision owner:** the founder-controller, with counsel approval recorded before any external pilot activity.
+- **Controller:** the deploying organisation (controller) — placeholder. The legal name, address, privacy contact, and DPO status remain `[the deploying organisation (controller) — placeholder; NOT YET APPROVED]` until counsel confirms them.
+- **Decision owner:** the deploying organisation (controller) — placeholder, with counsel approval recorded before any external pilot activity.
 
 ## Phase 0 — Counsel and privacy gate
 
 Do not start the pilot until all items are recorded as passed:
 
 1. Counsel approves the EU AI Act objection content and the distinction between sales enablement and legal advice.
-2. Counsel approves the founder-controller identity, privacy notice, privacy contact, and whether a DPO is required and appointed.
+2. Counsel approves the deploying organisation (controller) — placeholder identity, privacy notice, privacy contact, and whether a DPO is required and appointed.
 3. Counsel approves the Irish outbound channel position, including S.I. 336/2011 Reg 13, GDPR Art 6(1)(f), Art 14 notice, consent records, opt-outs, retention, and suppression handling.
 4. Counsel approves the data-flow and vendor-risk review for the web app and any model providers used.
 5. The private staging environment has access controls, approved test data, logging, retention, incident handling, and a documented deletion path.
@@ -43,7 +45,7 @@ A failed gate is a no-go. Do not substitute public staging, scraped contacts, or
 | Staging | Private Render staging passes access, logging, retention, and deletion review | Staging is public, shared without access controls, or cannot delete test data |
 | Product boundary | Web app is the first surface; outputs are marked for counsel review | Pilot depends on unapproved automated legal conclusions or customer representations |
 | Pilot evidence | Five AEs complete the agreed drill and provide source-backed issue logs | Missing activity records, repeated unsupported claims, or inability to route a legal question |
-| Expansion | Counsel and founder-controller sign the decision to expand, change the cohort, or add a channel | Any no-go trigger, unresolved security issue, or unsupported outcome claim |
+| Expansion | Counsel and the deploying organisation (controller) — placeholder sign the decision to expand, change the cohort, or add a channel | Any no-go trigger, unresolved security issue, or unsupported outcome claim |
 
 ## Example pilot measures
 
@@ -59,7 +61,7 @@ These are example targets for the five-AE pilot, not benchmarks, production fore
 
 ## Ownership and review
 
-- **Founder-controller:** owns the pilot decision, approved controller record, and go/no-go sign-off; the fields are not yet approved.
+- **the deploying organisation (controller) — placeholder:** owns the pilot decision, approved controller record, and go/no-go sign-off; the fields are not yet approved.
 - **Counsel:** approves legal assumptions, privacy/channel rules, compliance representations, and any external contact.
 - **Engineering/RevOps:** maintains private staging, access controls, logs, deletion, and issue triage.
 - **AE pilot lead:** coordinates the five AEs and ensures the source playbooks, not improvised claims, drive the sessions.

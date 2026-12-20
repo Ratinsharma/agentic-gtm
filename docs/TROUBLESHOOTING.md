@@ -43,9 +43,8 @@ compliance representations. See [`docs/READINESS.md`](./READINESS.md).
 OBJECTION_COPILOT_ENABLED=true
 ```
 
-`render.yaml` also pins it to `"false"`. Turning it on in production is a counsel-gated
-decision, not a deployment detail — do not change `render.yaml` to get past a local
-test.
+The flag is `false` in `.env.example`. Turning it on is a counsel-gated decision, not a
+local-test workaround. This repository has no deploy manifest.
 
 ### Login returns "Pilot authentication is not configured"
 
