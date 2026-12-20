@@ -13,7 +13,9 @@ from orchestrator.firewall.types import (
     ApprovedPack,
     DraftStatus,
     PolicyDecision,
+    Receipt,
     ResearchFact,
+    SourceType,
     Verdict,
 )
 from orchestrator.firewall.verify import verify_sentences
@@ -39,10 +41,28 @@ def evaluate_draft(
         status = DraftStatus.SHIPPABLE if not blocked else DraftStatus.BLOCKED
         return PolicyDecision(status=status, receipts=receipts, blocked=blocked)
     except Exception as exc:
-        return PolicyDecision(
-            status=DraftStatus.BLOCKED,
-            receipts=(),
-            blocked=(),
-            fail_closed=True,
-            error=f"{type(exc).__name__}: {exc}",
-        )
+        return _internal_error(exc)
+
+
+def _internal_error(exc: BaseException) -> PolicyDecision:
+    """One synthetic receipt so a BLOCKED status never has an empty blocked list."""
+
+    reason = f"firewall internal error: {type(exc).__name__}"
+    receipt = Receipt(
+        claim_text="(firewall internal error)",
+        verdict=Verdict.UNSUPPORTED,
+        reason=reason,
+        source_type=SourceType.NONE,
+        source_id=None,
+        url=None,
+        quote=None,
+        quote_char_span=None,
+        source_sha256=None,
+    )
+    return PolicyDecision(
+        status=DraftStatus.BLOCKED,
+        receipts=(receipt,),
+        blocked=(receipt,),
+        fail_closed=True,
+        error=f"{type(exc).__name__}: {exc}",
+    )

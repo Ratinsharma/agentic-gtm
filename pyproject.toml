@@ -57,6 +57,15 @@ dev = [
     # packaging job runs it, so the tool has to be installable from the extra
     # rather than from a machine that happens to have it.
     "build>=1.0,<2",
+    # MCP tests import the server. The extra below is the same pin for a
+    # user who wants the server without the rest of the dev tools.
+    "mcp>=2.3,<3",
+]
+mcp = [
+    "mcp>=2.3,<3",
+]
+agent = [
+    "anthropic>=0.40,<1",
 ]
 security = [
     "bandit>=1.7,<2",
@@ -70,6 +79,7 @@ security = [
 agentic-gtm = "orchestrator.cli:main"
 agentic-gtm-copilot = "orchestrator.web_app:main"
 agentic-gtm-swarm = "orchestrator.run_swarm:main"
+agentic-gtm-mcp = "orchestrator.mcp_server:main"
 
 # `web` is a package so its static assets can be shipped as package data. Without it a
 # non-editable wheel installs no HTML/JS/CSS and / returns 404. `legal` is a package
@@ -96,6 +106,8 @@ web = ["index.html", "app.js", "styles.css"]
 "orchestrator.evals" = ["*.json"]
 # Loaded by ModelRouter (not at import). A wheel without it prices every call unknown.
 orchestrator = ["pricing.json"]
+# Synthetic account pages. setuptools does not ship non-Python files otherwise.
+"orchestrator.agent" = ["pages/*/*.md", "pages/*/*.json"]
 # Read at import time by orchestrator/compliance_checker.py. The decision log
 # ships too: it is read by the serving-path counsel gate
 # (orchestrator/web_app.py -> orchestrator/objection_copilot/counsel.py), and

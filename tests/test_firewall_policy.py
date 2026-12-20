@@ -80,11 +80,16 @@ def test_fail_closed_when_extract_or_verify_raises(monkeypatch):
     decision = evaluate_draft(CLEAN, PACK)
     assert decision.status is DraftStatus.BLOCKED
     assert decision.fail_closed is True
-    assert decision.blocked == ()
-    assert decision.receipts == ()
+    assert len(decision.blocked) == 1
+    assert decision.receipts == decision.blocked
+    assert decision.blocked[0].verdict is Verdict.UNSUPPORTED
+    assert decision.blocked[0].reason == "firewall internal error: RuntimeError"
+    assert decision.blocked[0].claim_text == "(firewall internal error)"
     assert decision.error is not None
     assert "RuntimeError" in decision.error
     assert CLEAN not in decision.error
+    assert CLEAN not in decision.blocked[0].reason
+    assert CLEAN not in decision.blocked[0].claim_text
 
     monkeypatch.setattr(policy_module, "extract_draft", policy_module.extract_draft)
 
@@ -124,6 +129,33 @@ def test_a_generator_of_facts_is_not_consumed_twice():
     assert decision.fail_closed is False
     assert decision.status is DraftStatus.SHIPPABLE
     assert decision.receipts[0].source_id == "nw-headcount"
+
+
+def test_greeting_question_and_signoff_only_is_shippable():
+    draft = "Hello Maya,\n\nHow is the rollout going?\n\nBest regards"
+    decision = evaluate_draft(draft, PACK)
+    assert decision.status is DraftStatus.SHIPPABLE
+    assert decision.fail_closed is False
+    assert decision.blocked == ()
+    assert decision.receipts == ()
+
+
+def test_non_claims_are_absent_from_the_blocked_list():
+    decision = evaluate_draft(WORKED, PACK)
+    blocked = {receipt.claim_text for receipt in decision.blocked}
+    assert decision.status is DraftStatus.BLOCKED
+    assert "Hello Maya," not in blocked
+    assert "Thanks" not in blocked
+    assert all(receipt.verdict is not Verdict.SUPPORTED for receipt in decision.blocked)
+
+
+def test_fail_closed_typeerror_names_the_exception_type():
+    decision = evaluate_draft(None, PACK)  # type: ignore[arg-type]
+    assert decision.blocked[0].reason == "firewall internal error: TypeError"
+    assert decision.blocked[0].source_type.value == "none"
+    payload = decision.to_dict()
+    assert payload["status"] == "BLOCKED"
+    assert payload["blocked"][0]["reason"] == "firewall internal error: TypeError"
 
 
 def test_policy_decision_dict_shape():

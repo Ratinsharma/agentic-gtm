@@ -121,10 +121,12 @@ gate rejects that. A quote taken from a span the injection guard flagged is
 ignored, which is fail closed and can drop a real sentence that happened to
 sit next to an injection.
 
-There is no model call on this path. An optional LLM verifier would be
-key-gated and is not part of this phase (Phase 1b). With no key, that
-verifier must not run and must not write a number. This firewall does not
-read API keys.
+There is no model call on this path. An optional LLM verifier is key-gated
+and lives in the agent loop (Phase 1b). With no key, that verifier does not
+run and does not write a number. It cannot mark a sentence SUPPORTED.
+This firewall does not read API keys. An internal error still blocks the
+draft and puts one synthetic receipt on the blocked list, with reason
+`firewall internal error: <ExceptionType>`.
 
 Receipts and injection events are stored on the run trace described in
 [TRACE-SCHEMA.md](TRACE-SCHEMA.md).

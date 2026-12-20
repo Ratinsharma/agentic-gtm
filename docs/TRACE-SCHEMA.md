@@ -26,8 +26,9 @@ would leave the runs directory.
 | `cost` | A number, or the string `unknown` when no verified price applies |
 
 The trace stores quotes that the firewall used. It does not store API keys.
-Phase 1a writes traces from tests and from `new_trace`. The agent loop that
-fills one during a draft is a later phase.
+`agentic-gtm agent draft` writes one trace per run. `approval_state` is
+`pending` when the draft is in the approval queue, and `blocked` when the
+firewall still blocks it after two rewrites. A blocked draft is not queued.
 
 A receipt's `source_sha256` is the approved claim text when the source is a
 pack, and the whole fetched page when the source is research. `quote_char_span`

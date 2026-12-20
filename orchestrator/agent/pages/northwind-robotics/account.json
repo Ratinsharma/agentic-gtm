@@ -1,0 +1,8 @@
+{
+  "notice": "Fictional company for demonstration.",
+  "id": "northwind-robotics",
+  "company": "Northwind Robotics",
+  "buyer_name": "Maya Chen",
+  "buyer_title": "Head of Operations",
+  "domain": "northwind.example"
+}

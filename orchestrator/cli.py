@@ -1,8 +1,8 @@
-"""Local CLI for the objection copilot.
+"""Local CLI for the objection copilot and the BDR agent.
 
 ``ask`` calls :class:`ObjectionCopilot` directly. It does not load provider
-keys or read a dotenv file. ``agent``, ``drafts``, ``mcp``, and ``eval`` are
-reserved for later phases and exit 1.
+keys or read a dotenv file. ``agent``, ``drafts``, and ``check`` run the
+Claim Firewall path. ``mcp`` and ``eval`` stay reserved and exit 1.
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import json
 import sys
 from typing import cast
 
+from orchestrator.agent.commands import add_parser, dispatch
 from orchestrator.objection_copilot import ObjectionCopilot, UnsupportedObjectionError
 from orchestrator.objection_copilot.schemas import Channel, ObjectionInput, ObjectionRequest
 from orchestrator.objection_copilot.service import LEGAL_NOTICE
@@ -20,7 +21,7 @@ EXIT_RESERVED = 1
 EXIT_CLARIFY = 2
 EXIT_UNSUPPORTED = 3
 
-_RESERVED = ("agent", "drafts", "mcp", "eval")
+_RESERVED = ("mcp", "eval")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -42,6 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print the copilot result as JSON",
     )
 
+    add_parser(sub)
     for name in _RESERVED:
         sub.add_parser(name, help="Reserved for a later phase")
     return parser
@@ -51,10 +53,12 @@ def main(argv: list[str] | None = None) -> None:
     """Console entry. Raises ``SystemExit`` with the command's status code."""
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command != "ask":
+    if args.command in _RESERVED:
         print(f"{args.command} is not available yet", file=sys.stderr)
         raise SystemExit(EXIT_RESERVED)
-    raise SystemExit(_ask(args.objection, args.channel, args.as_json))
+    if args.command == "ask":
+        raise SystemExit(_ask(args.objection, args.channel, args.as_json))
+    raise SystemExit(dispatch(args))
 
 
 def _ask(objection: str, channel: str, as_json: bool) -> int:

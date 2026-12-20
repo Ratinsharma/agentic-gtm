@@ -1,7 +1,7 @@
 """Buyer-facing agent helpers.
 
-Phase 1a ships the injection guard and the run trace. The researcher, writer,
-and verifier loop is a later phase. Nothing in this package sends email.
+The researcher, writer, and verifier loop lives in ``loop.py``. The offline
+runtime is the default. Nothing in this package sends email.
 """
 
 from orchestrator.agent.injection import apply_injection_guard, scan_untrusted, wrap_untrusted
