@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Rhys Madden",
+    "title": "Sales Director"
+  },
+  "company_id": "goldfinch-leasing",
+  "headcount_band": "55-115",
+  "headcount_high": 115,
+  "headcount_low": 55,
+  "hq_city": "Stavanger",
+  "industry": "equipment leasing",
+  "name": "Goldfinch Leasing",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Goldfinch Leasing opened a equipment leasing studio in Stavanger on 2026-08-03.",
+  "recent_event_date": "2026-08-03",
+  "tech_stack": [
+    "Siltmap charts",
+    "Parchment wiki"
+  ]
+}

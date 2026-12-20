@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Pilar Voss",
+    "title": "Head of Revenue Operations"
+  },
+  "company_id": "hearthline-mills",
+  "headcount_band": "130-170",
+  "headcount_high": 170,
+  "headcount_low": 130,
+  "hq_city": "Porto",
+  "industry": "wool milling",
+  "name": "Hearthline Mills",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Hearthline Mills opened a wool milling studio in Porto on 2026-07-07.",
+  "recent_event_date": "2026-07-07",
+  "tech_stack": [
+    "Lumenbase CRM",
+    "Kettle queue"
+  ]
+}

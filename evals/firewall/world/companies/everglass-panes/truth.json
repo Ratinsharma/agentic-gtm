@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Lina Ostby",
+    "title": "Commercial Lead"
+  },
+  "company_id": "everglass-panes",
+  "headcount_band": "130-170",
+  "headcount_high": 170,
+  "headcount_low": 130,
+  "hq_city": "Rijeka",
+  "industry": "window restoration",
+  "name": "Everglass Panes",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Everglass Panes opened a window restoration studio in Rijeka on 2026-06-01.",
+  "recent_event_date": "2026-06-01",
+  "tech_stack": [
+    "Kettle queue",
+    "Lumenbase CRM"
+  ]
+}

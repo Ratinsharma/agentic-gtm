@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Iva Kolar",
+    "title": "Head of Growth"
+  },
+  "company_id": "mossgate-property",
+  "headcount_band": "130-180",
+  "headcount_high": 180,
+  "headcount_low": 130,
+  "hq_city": "Tromso",
+  "industry": "yard management",
+  "name": "Mossgate Property",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Mossgate Property opened a yard management studio in Tromso on 2026-02-08.",
+  "recent_event_date": "2026-02-08",
+  "tech_stack": [
+    "Brindle ledger",
+    "Northline Desk"
+  ]
+}

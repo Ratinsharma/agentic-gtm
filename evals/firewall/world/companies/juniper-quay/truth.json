@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Eda Morel",
+    "title": "Director of Sales"
+  },
+  "company_id": "juniper-quay",
+  "headcount_band": "55-115",
+  "headcount_high": 115,
+  "headcount_low": 55,
+  "hq_city": "Bergen",
+  "industry": "coastal freight",
+  "name": "Juniper Quay",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Juniper Quay opened a coastal freight studio in Bergen on 2026-09-09.",
+  "recent_event_date": "2026-09-09",
+  "tech_stack": [
+    "Parchment wiki",
+    "Siltmap charts"
+  ]
+}

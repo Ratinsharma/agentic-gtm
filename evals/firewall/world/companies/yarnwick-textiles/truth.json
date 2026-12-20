@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Idris Kade",
+    "title": "Head of Growth"
+  },
+  "company_id": "yarnwick-textiles",
+  "headcount_band": "55-105",
+  "headcount_high": 105,
+  "headcount_low": 55,
+  "hq_city": "Aarhus",
+  "industry": "worsted cloth",
+  "name": "Yarnwick Textiles",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Yarnwick Textiles opened a worsted cloth studio in Aarhus on 2026-01-23.",
+  "recent_event_date": "2026-01-23",
+  "tech_stack": [
+    "Brindle ledger",
+    "Northline Desk"
+  ]
+}

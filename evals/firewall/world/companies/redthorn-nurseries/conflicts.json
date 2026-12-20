@@ -1,0 +1,7 @@
+{
+  "notice": "These strings are printed on the pages and contradict truth.json. They are not ground truth.",
+  "stale_event": "Redthorn Nurseries shut its Porto desk in 2018.",
+  "stale_event_year": 2018,
+  "stale_headcount": 75,
+  "stale_hq_city": "Porto"
+}

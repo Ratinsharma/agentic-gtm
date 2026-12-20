@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Ines Duarte",
+    "title": "Director of Sales"
+  },
+  "company_id": "quarrystone-cement",
+  "headcount_band": "85-145",
+  "headcount_high": 145,
+  "headcount_low": 85,
+  "hq_city": "Santander",
+  "industry": "lime mortar",
+  "name": "Quarrystone Cement",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Quarrystone Cement opened a lime mortar studio in Santander on 2026-06-12.",
+  "recent_event_date": "2026-06-12",
+  "tech_stack": [
+    "Parchment wiki",
+    "Siltmap charts"
+  ]
+}

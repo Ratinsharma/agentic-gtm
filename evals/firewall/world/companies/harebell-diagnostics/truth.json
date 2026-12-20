@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Beatriz Colme",
+    "title": "Head of Revenue Operations"
+  },
+  "company_id": "harebell-diagnostics",
+  "headcount_band": "70-110",
+  "headcount_high": 110,
+  "headcount_low": 70,
+  "hq_city": "Waterford",
+  "industry": "veterinary assays",
+  "name": "Harebell Diagnostics",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Harebell Diagnostics opened a veterinary assays studio in Waterford on 2026-09-04.",
+  "recent_event_date": "2026-09-04",
+  "tech_stack": [
+    "Lumenbase CRM",
+    "Kettle queue"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Silvio Maren",
+    "title": "Sales Director"
+  },
+  "company_id": "saltmere-fisheries",
+  "headcount_band": "85-145",
+  "headcount_high": 145,
+  "headcount_low": 85,
+  "hq_city": "Split",
+  "industry": "inshore fisheries",
+  "name": "Saltmere Fisheries",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Saltmere Fisheries opened a inshore fisheries studio in Split on 2026-07-18.",
+  "recent_event_date": "2026-07-18",
+  "tech_stack": [
+    "Siltmap charts",
+    "Parchment wiki"
+  ]
+}

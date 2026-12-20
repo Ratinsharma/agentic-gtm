@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Tamsin Bell",
+    "title": "Head of Growth"
+  },
+  "company_id": "lumenfold-labs",
+  "headcount_band": "85-135",
+  "headcount_high": 135,
+  "headcount_low": 85,
+  "hq_city": "Brno",
+  "industry": "glass-coating research",
+  "name": "Lumenfold Labs",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Lumenfold Labs opened a glass-coating research studio in Brno on 2026-11-11.",
+  "recent_event_date": "2026-11-11",
+  "tech_stack": [
+    "Brindle ledger",
+    "Northline Desk"
+  ]
+}

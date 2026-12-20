@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Marek Solan",
+    "title": "VP Commercial"
+  },
+  "company_id": "ploverwick-aviation",
+  "headcount_band": "70-120",
+  "headcount_high": 120,
+  "headcount_low": 70,
+  "hq_city": "Parnu",
+  "industry": "glider servicing",
+  "name": "Ploverwick Aviation",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Ploverwick Aviation opened a glider servicing studio in Parnu on 2026-05-11.",
+  "recent_event_date": "2026-05-11",
+  "tech_stack": [
+    "Northline Desk",
+    "Brindle ledger"
+  ]
+}

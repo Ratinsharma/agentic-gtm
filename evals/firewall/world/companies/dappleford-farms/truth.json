@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Jana Kivi",
+    "title": "Director of Sales"
+  },
+  "company_id": "dappleford-farms",
+  "headcount_band": "115-175",
+  "headcount_high": 175,
+  "headcount_low": 115,
+  "hq_city": "Tartu",
+  "industry": "upland grazing",
+  "name": "Dappleford Farms",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Dappleford Farms opened a upland grazing studio in Tartu on 2026-05-27.",
+  "recent_event_date": "2026-05-27",
+  "tech_stack": [
+    "Parchment wiki",
+    "Siltmap charts"
+  ]
+}

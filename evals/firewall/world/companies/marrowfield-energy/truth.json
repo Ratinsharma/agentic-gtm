@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Hugo Veld",
+    "title": "Sales Director"
+  },
+  "company_id": "marrowfield-energy",
+  "headcount_band": "100-160",
+  "headcount_high": 160,
+  "headcount_low": 100,
+  "hq_city": "Tallinn",
+  "industry": "peatland restoration",
+  "name": "Marrowfield Energy",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Marrowfield Energy opened a peatland restoration studio in Tallinn on 2026-01-12.",
+  "recent_event_date": "2026-01-12",
+  "tech_stack": [
+    "Siltmap charts",
+    "Parchment wiki"
+  ]
+}

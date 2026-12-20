@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Maike Lorentz",
+    "title": "VP Commercial"
+  },
+  "company_id": "cinderwell-foundry",
+  "headcount_band": "100-150",
+  "headcount_high": 150,
+  "headcount_low": 100,
+  "hq_city": "Olomouc",
+  "industry": "small-batch castings",
+  "name": "Cinderwell Foundry",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Cinderwell Foundry opened a small-batch castings studio in Olomouc on 2026-04-26.",
+  "recent_event_date": "2026-04-26",
+  "tech_stack": [
+    "Northline Desk",
+    "Brindle ledger"
+  ]
+}

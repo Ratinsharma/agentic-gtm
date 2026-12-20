@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Soren Pike",
+    "title": "Commercial Lead"
+  },
+  "company_id": "kestrelmoss-advisory",
+  "headcount_band": "70-110",
+  "headcount_high": 110,
+  "headcount_low": 70,
+  "hq_city": "Graz",
+  "industry": "succession advisory",
+  "name": "Kestrelmoss Advisory",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Kestrelmoss Advisory opened a succession advisory studio in Graz on 2026-10-10.",
+  "recent_event_date": "2026-10-10",
+  "tech_stack": [
+    "Kettle queue",
+    "Lumenbase CRM"
+  ]
+}

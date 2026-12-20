@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Aoife Kerr",
+    "title": "Commercial Lead"
+  },
+  "company_id": "redthorn-nurseries",
+  "headcount_band": "100-140",
+  "headcount_high": 140,
+  "headcount_low": 100,
+  "hq_city": "Wexford",
+  "industry": "bare-root plants",
+  "name": "Redthorn Nurseries",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Redthorn Nurseries opened a bare-root plants studio in Wexford on 2026-07-13.",
+  "recent_event_date": "2026-07-13",
+  "tech_stack": [
+    "Kettle queue",
+    "Lumenbase CRM"
+  ]
+}

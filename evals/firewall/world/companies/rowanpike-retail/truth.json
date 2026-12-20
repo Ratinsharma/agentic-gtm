@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Anouk Reeve",
+    "title": "Head of Growth"
+  },
+  "company_id": "rowanpike-retail",
+  "headcount_band": "70-120",
+  "headcount_high": 120,
+  "headcount_low": 70,
+  "hq_city": "Bologna",
+  "industry": "outdoor outfitters",
+  "name": "Rowanpike Retail",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Rowanpike Retail opened a outdoor outfitters studio in Bologna on 2026-06-17.",
+  "recent_event_date": "2026-06-17",
+  "tech_stack": [
+    "Brindle ledger",
+    "Northline Desk"
+  ]
+}

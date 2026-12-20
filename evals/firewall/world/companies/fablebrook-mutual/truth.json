@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Ivo Pellam",
+    "title": "Head of Growth"
+  },
+  "company_id": "fablebrook-mutual",
+  "headcount_band": "100-150",
+  "headcount_high": 150,
+  "headcount_low": 100,
+  "hq_city": "Leeds",
+  "industry": "mutual-aid insurance",
+  "name": "Fablebrook Mutual",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Fablebrook Mutual opened a mutual-aid insurance studio in Leeds on 2026-05-05.",
+  "recent_event_date": "2026-05-05",
+  "tech_stack": [
+    "Brindle ledger",
+    "Northline Desk"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "buyer": {
+    "name": "Ruta Mesk",
+    "title": "VP Commercial"
+  },
+  "company_id": "umberlane-transit",
+  "headcount_band": "115-165",
+  "headcount_high": 165,
+  "headcount_low": 115,
+  "hq_city": "Debrecen",
+  "industry": "regional coach routes",
+  "name": "Umberlane Transit",
+  "notice": "Fictional company for demonstration.",
+  "recent_event": "Umberlane Transit opened a regional coach routes studio in Debrecen on 2026-09-20.",
+  "recent_event_date": "2026-09-20",
+  "tech_stack": [
+    "Northline Desk",
+    "Brindle ledger"
+  ]
+}
