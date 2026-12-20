@@ -47,6 +47,7 @@ def test_committed_metrics_match_the_script() -> None:
     stored = json.loads(RESULTS.read_text(encoding="utf-8"))
     fresh = module.measure_items(corpus["items"])
     assert stored["corpus_sha256"] == corpus["sha256"]
+    assert stored["git_dirty"] is False
     assert stored["metrics"] == fresh
     assert stored["authored_by"] == "grok (xAI coding agent)"
     assert stored["reviewed_by"] == "pending (repo owner)"

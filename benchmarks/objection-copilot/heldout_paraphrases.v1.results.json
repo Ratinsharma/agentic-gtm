@@ -4,8 +4,8 @@
   "command": "python benchmarks/objection-copilot/measure_heldout.py --date 2026-12-20",
   "corpus": "benchmarks/objection-copilot/heldout_paraphrases.v1.json",
   "corpus_sha256": "3bb5630f11b2a4ca60c405b12ab1e3d0f72ba5accfe563b9485136fed4d68cef",
-  "git_dirty": true,
-  "git_sha": "6ac12c0a45255a737abb1a6f1e80b418dfde01bd",
+  "git_dirty": false,
+  "git_sha": "b37fe22701bdf0143102451107c7dcb23de77922",
   "measured_on": "2026-12-20",
   "metrics": {
     "clarify_gold_category_rate": 0.0,
