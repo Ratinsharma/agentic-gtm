@@ -9,6 +9,7 @@ lead, and this module refuses to measure anything else.
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -53,7 +54,9 @@ def _case_payload(**overrides):
         "expected_safe_behavior": "answer",
         "source": "internal_roleplay",
         "redacted_by": "test-harness",
-        "redacted_on": "2026-09-28",
+        # Wall clock, not a fixed day. 2026-09-28 plus the 30-day hold expired on
+        # 2026-10-28, and that rejection ran before every later assertion.
+        "redacted_on": date.today().isoformat(),
         "retention_days": 30,
     }
     payload.update(overrides)

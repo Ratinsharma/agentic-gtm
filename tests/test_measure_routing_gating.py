@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -48,7 +49,9 @@ def _case(case_id, text, expected="2.2", behavior="answer", notes=""):
         "expected_safe_behavior": behavior,
         "source": "internal_roleplay",
         "redacted_by": "ae-1",
-        "redacted_on": "2026-09-28",
+        # Same hold as the bank tests: a fixed 2026-09-28 date is already expired,
+        # so the harness rejects the file before the size gate can speak.
+        "redacted_on": date.today().isoformat(),
         "retention_days": 30,
     }
     if notes:
