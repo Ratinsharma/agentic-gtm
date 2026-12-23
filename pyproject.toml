@@ -69,7 +69,7 @@ mcp = [
     "mcp>=2.3,<3",
 ]
 agent = [
-    "anthropic>=0.40,<1",
+    "anthropic>=0.40,<3",
 ]
 otel = [
     "opentelemetry-api>=1.27,<2",
