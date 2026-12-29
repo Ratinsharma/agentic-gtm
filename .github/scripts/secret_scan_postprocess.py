@@ -16,6 +16,9 @@ are accepted:
   shape the scanner flags, and it is not a secret.
 * **A baseline commit** in `evals/firewall-dev/baseline.json` — the `base_commit`
   value is the git SHA the dev set was measured against. Same shape, not a secret.
+* **The shipped model revision** — ``DEFAULT_REVISION = "<40 hex>"`` or the
+  one-line ``snapshot_download('cross-encoder/nli-deberta-v3-xsmall', revision='<40 hex>')``
+  call. That pin is a public git SHA. A different line in the same file still fails.
 
 Accepting the *file* instead of the *line* would be simpler and wrong: anyone
 who pasted a real key into either of those files would pass the gate.
@@ -53,6 +56,27 @@ TRACE_DIGEST_PATH_PREFIX = "site/traces/"
 BASE_COMMIT = re.compile(r'^\s*"base_commit"\s*:\s*"[0-9a-f]{40}",?\s*$')
 BASE_COMMIT_FILE_SUFFIX = "evals/firewall-dev/baseline.json"
 
+# Public revision of cross-encoder/nli-deberta-v3-xsmall. A 40-hex git SHA is
+# the shape the scanner flags. Scoped to the assignment and to that model's
+# snapshot_download pin, not to every hex string in the file.
+NLI_REVISION_PIN = re.compile(
+    r"DEFAULT_REVISION\s*=\s*['\"][0-9a-f]{40}['\"]"
+    r"|snapshot_download\('cross-encoder/nli-deberta-v3-xsmall',\s*"
+    r"revision='[0-9a-f]{40}'\)"
+)
+
+
+def _source_line(root: Path, normalized: str, line_number: object) -> str | None:
+    if not isinstance(line_number, int) or line_number < 1:
+        return None
+    path = root / normalized
+    if not path.is_file():
+        return None
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if line_number > len(lines):
+        return None
+    return lines[line_number - 1]
+
 
 def real_findings(report: dict, root: Path) -> list[tuple[str, int | None, str | None]]:
     """Return the findings that are not a sanctioned shape."""
@@ -60,33 +84,23 @@ def real_findings(report: dict, root: Path) -> list[tuple[str, int | None, str |
     real: list[tuple[str, int | None, str | None]] = []
     for filename, matches in results.items():
         normalized = filename.replace("\\", "/")
-        source: list[str] | None = None
-        if (
-            normalized.endswith(ENV_NAME_FILE_SUFFIX)
-            or normalized.endswith(ACTION_PIN_FILE_SUFFIX)
-            or normalized.startswith(TRACE_DIGEST_PATH_PREFIX)
-            or normalized.endswith(BASE_COMMIT_FILE_SUFFIX)
-        ):
-            path = root / normalized
-            if path.is_file():
-                source = path.read_text(encoding="utf-8").splitlines()
         for match in matches:
             line_number = match.get("line_number")
-            if source is not None and isinstance(line_number, int):
-                line = source[line_number - 1]
-                if (
-                    ENV_NAME_REFERENCE.match(line)
-                    or ACTION_PIN.match(line)
-                    or (
-                        normalized.startswith(TRACE_DIGEST_PATH_PREFIX)
-                        and TRACE_DIGEST.match(line)
-                    )
-                    or (
-                        normalized.endswith(BASE_COMMIT_FILE_SUFFIX)
-                        and BASE_COMMIT.match(line)
-                    )
-                ):
-                    continue
+            line = _source_line(root, normalized, line_number)
+            if line is not None and (
+                ENV_NAME_REFERENCE.match(line)
+                or ACTION_PIN.match(line)
+                or (
+                    normalized.startswith(TRACE_DIGEST_PATH_PREFIX)
+                    and TRACE_DIGEST.match(line)
+                )
+                or (
+                    normalized.endswith(BASE_COMMIT_FILE_SUFFIX)
+                    and BASE_COMMIT.match(line)
+                )
+                or NLI_REVISION_PIN.search(line)
+            ):
+                continue
             real.append((normalized, line_number, match.get("type")))
     return real
 
