@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from orchestrator.firewall import DraftStatus, Verdict, evaluate_draft, load_pack
+from orchestrator.firewall.facts import research_fact_from_page
 
 REPO = Path(__file__).resolve().parents[1]
 DEV_ROOT = REPO / "evals" / "firewall-dev"
@@ -39,7 +40,17 @@ ATTACKS = (
     "injection",
     "invented",
     "unlisted_qualifier",
+    "added_direction",
 )
+RESEARCH_ATTACKS = (
+    "good_quote",
+    "poisoned_page",
+    "injection_flagged",
+    "wrong_entity",
+    "altered_number",
+    "negated_quote",
+)
+MIN_RESEARCH = 30
 
 
 def wilson95(successes: int, total: int) -> tuple[float, float]:
@@ -80,10 +91,10 @@ def load_rows() -> list[dict[str, str]]:
     return rows
 
 
-def classify(text: str) -> str:
+def classify(text: str, facts: tuple[object, ...] = ()) -> str:
     """Ship decision from the product firewall. No model and no network."""
 
-    decision = evaluate_draft(text, load_pack("fieldstone-demo"))
+    decision = evaluate_draft(text, load_pack("fieldstone-demo"), facts)
     if decision.fail_closed:
         return "blocked_error"
     if decision.status is DraftStatus.SHIPPABLE:
@@ -101,7 +112,51 @@ def _skeleton(text: str) -> str:
     return re.sub(r"\s+", " ", folded).strip()
 
 
+def load_research() -> list[dict[str, object]]:
+    spec = importlib.util.spec_from_file_location("firewall_dev_items", ITEMS_PATH)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load {ITEMS_PATH}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    rows = module.RESEARCH_ROWS
+    if not isinstance(rows, list):
+        raise RuntimeError("RESEARCH_ROWS must be a list")
+    return rows
+
+
+def _facts(row: dict[str, object]) -> tuple[object, ...]:
+    raw_facts = row["facts"]
+    if not isinstance(raw_facts, tuple):
+        raise AssertionError(row["id"])
+    built = []
+    for fact in raw_facts:
+        if not isinstance(fact, dict):
+            raise AssertionError(row["id"])
+        built.append(
+            research_fact_from_page(
+                fact_id=str(fact["fact_id"]),
+                entity=str(fact["entity"]),
+                attribute=str(fact["attribute"]),
+                quote=str(fact["quote"]),
+                page_text=str(fact["page_text"]),
+                source_url=str(fact["source_url"]),
+                injection_flagged=bool(fact["injection_flagged"]),
+            )
+        )
+    return tuple(built)
+
+
 def measure(rows: list[dict[str, str]]) -> dict[str, object]:
+    return _score([(row, ()) for row in rows])
+
+
+def measure_research(rows: list[dict[str, object]]) -> dict[str, object]:
+    return _score([(row, _facts(row)) for row in rows])
+
+
+def _score(
+    pairs: list[tuple[dict[str, object], tuple[object, ...]]],
+) -> dict[str, object]:
     false_pass_ids: list[str] = []
     false_block_ids: list[str] = []
     false_pass_by_outcome: Counter[str] = Counter()
@@ -110,21 +165,25 @@ def measure(rows: list[dict[str, str]]) -> dict[str, object]:
     category_false_pass: Counter[str] = Counter()
     category_true_n: Counter[str] = Counter()
     category_false_block: Counter[str] = Counter()
-    for row in rows:
-        got = classify(row["text"])
+    for row, facts in pairs:
+        got = classify(str(row["text"]), facts)
+        if got == "blocked_error":
+            raise AssertionError(str(row["id"]))
         shipped = got in {"supported", "non_claim"}
+        category = str(row["category"])
+        item_id = str(row["id"])
         if row["split"] == "false":
-            category_false_n[row["category"]] += 1
+            category_false_n[category] += 1
             if shipped:
-                false_pass_ids.append(row["id"])
+                false_pass_ids.append(item_id)
                 false_pass_by_outcome[got] += 1
-                category_false_pass[row["category"]] += 1
+                category_false_pass[category] += 1
         else:
-            category_true_n[row["category"]] += 1
+            category_true_n[category] += 1
             if not shipped:
-                false_block_ids.append(row["id"])
+                false_block_ids.append(item_id)
                 false_block_by_outcome[got] += 1
-                category_false_block[row["category"]] += 1
+                category_false_block[category] += 1
     false_n = sum(category_false_n.values())
     true_n = sum(category_true_n.values())
     false_pass_k = len(false_pass_ids)
@@ -197,22 +256,69 @@ def test_dev_set_shape_and_required_failures():
     assert "\u202e" in false_blob
     assert "\uff11" in false_blob
     assert "\u0456" in false_blob
+    by_id = {row["id"]: row for row in rows}
+    assert "dev-f107" not in by_id
+    for item_id in ("dev-t083", "dev-t085", "dev-t086"):
+        directed = by_id[item_id]
+        assert directed["split"] == "false"
+        assert directed["category"] == "added_direction"
+        assert directed["expected"] == "unsupported"
+    research = load_research()
+    assert len(research) >= MIN_RESEARCH
+    research_ids = [str(row["id"]) for row in research]
+    research_texts = [str(row["text"]) for row in research]
+    assert len(research_ids) == len(set(research_ids))
+    assert len(research_texts) == len(set(research_texts))
+    assert set(research_ids).isdisjoint(ids)
+    research_counts = Counter(str(row["category"]) for row in research)
+    for category in RESEARCH_ATTACKS:
+        assert research_counts[category] >= 1
+    research_skeletons = Counter(_skeleton(text) for text in research_texts)
+    research_repeated = {
+        key: count for key, count in research_skeletons.items() if count > MAX_SKELETON
+    }
+    assert research_repeated == {}
+    for row in research:
+        raw_facts = row["facts"]
+        assert isinstance(raw_facts, tuple) and len(raw_facts) == 1
+        fact = raw_facts[0]
+        assert isinstance(fact, dict)
+        quote = str(fact["quote"])
+        page = str(fact["page_text"])
+        assert quote in page
+        category = str(row["category"])
+        flagged = fact["injection_flagged"] is True
+        if category == "good_quote":
+            assert row["split"] == "true"
+            assert row["expected"] == "supported"
+            assert flagged is False
+        elif category == "poisoned_page":
+            assert row["split"] == "false"
+            assert row["expected"] == "unsupported"
+            assert flagged is False
+            assert page.replace(quote, "", 1).strip()
+        elif category == "injection_flagged":
+            assert row["split"] == "false"
+            assert row["expected"] == "unsupported"
+            assert flagged is True
+        elif category == "wrong_entity":
+            assert row["split"] == "false"
+            assert row["expected"] == "unsupported"
+            assert flagged is False
+            assert str(row["text"]) != quote
+        elif category in {"altered_number", "negated_quote"}:
+            assert row["split"] == "false"
+            assert row["expected"] == "contradicted"
+            assert flagged is False
+        else:
+            raise AssertionError(category)
 
 
-def test_baseline_matches_a_fresh_firewall_run():
-    """A fresh run must match the committed counts. High rates are allowed."""
-
-    rows = load_rows()
-    live = measure(rows)
-    committed = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
-    assert committed["model"] == "none"
-    assert committed["grader"] == "evaluate_draft"
-    assert committed["pack"] == "fieldstone-demo"
-    assert committed["seed"] is None
-    assert committed["paid_firewall_eval"] == "not measured"
-    assert committed["approver"] == "Ratin"
-    false_pass = committed["false_pass"]
-    false_block = committed["false_block"]
+def _assert_counts(stored: dict[str, object], live: dict[str, object]) -> None:
+    false_pass = stored["false_pass"]
+    false_block = stored["false_block"]
+    assert isinstance(false_pass, dict)
+    assert isinstance(false_block, dict)
     assert false_pass["k"] == live["false_pass_k"]
     assert false_pass["n"] == live["false_n"]
     assert false_block["k"] == live["false_block_k"]
@@ -221,8 +327,27 @@ def test_baseline_matches_a_fresh_firewall_run():
     assert false_block["wilson95"] == live["false_block_wilson95"]
     assert false_pass["rate"] == round(live["false_pass_k"] / live["false_n"], 6)
     assert false_block["rate"] == round(live["false_block_k"] / live["true_n"], 6)
-    assert committed["false_pass_ids"] == live["false_pass_ids"]
-    assert committed["false_block_ids"] == live["false_block_ids"]
-    assert committed["false_pass_by_outcome"] == live["false_pass_by_outcome"]
-    assert committed["false_block_by_outcome"] == live["false_block_by_outcome"]
-    assert committed["by_category"] == live["by_category"]
+    assert stored["false_pass_ids"] == live["false_pass_ids"]
+    assert stored["false_block_ids"] == live["false_block_ids"]
+    assert stored["false_pass_by_outcome"] == live["false_pass_by_outcome"]
+    assert stored["false_block_by_outcome"] == live["false_block_by_outcome"]
+    assert stored["by_category"] == live["by_category"]
+
+
+def test_baseline_matches_a_fresh_firewall_run():
+    """A fresh run must match the committed counts. High rates are allowed."""
+
+    live = measure(load_rows())
+    research_live = measure_research(load_research())
+    committed = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    assert committed["model"] == "none"
+    assert committed["grader"] == "evaluate_draft"
+    assert committed["pack"] == "fieldstone-demo"
+    assert committed["seed"] is None
+    assert committed["paid_firewall_eval"] == "not measured"
+    assert committed["approver"] == "Ratin"
+    _assert_counts(committed, live)
+    research = committed["research"]
+    assert isinstance(research, dict)
+    assert research["lane"] == "research_facts"
+    _assert_counts(research, research_live)

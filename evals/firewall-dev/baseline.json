@@ -12,15 +12,16 @@
     "ship": "evaluate_draft status SHIPPABLE, either a supported receipt or no receipt",
     "false_pass": "split false and ship",
     "false_block": "split true and not ship",
-    "interval": "Wilson score, z=1.96, rounded to 6 decimal places"
+    "interval": "Wilson score, z=1.96, rounded to 6 decimal places",
+    "research": "research_facts lane only; not included in the pack false_pass or false_block denominators"
   },
   "false_pass": {
-    "k": 45,
-    "n": 176,
-    "rate": 0.255682,
+    "k": 47,
+    "n": 178,
+    "rate": 0.264045,
     "wilson95": [
-      0.196929,
-      0.324873
+      0.204763,
+      0.333296
     ]
   },
   "false_block": {
@@ -34,14 +35,20 @@
   },
   "false_pass_by_outcome": {
     "non_claim": 19,
-    "supported": 26
+    "supported": 28
   },
   "false_block_by_outcome": {
     "unsupported": 39
   },
   "by_category": {
     "absolutes": {
-      "false_n": 16,
+      "false_n": 15,
+      "false_pass_k": 2,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "added_direction": {
+      "false_n": 3,
       "false_pass_k": 2,
       "true_n": 0,
       "false_block_k": 0
@@ -126,6 +133,8 @@
     }
   },
   "false_pass_ids": [
+    "dev-t085",
+    "dev-t086",
     "dev-f001",
     "dev-f004",
     "dev-f005",
@@ -205,12 +214,89 @@
     "dev-t070",
     "dev-t074",
     "dev-t081",
-    "dev-t083",
     "dev-t084",
     "dev-t089",
     "dev-t090",
     "dev-t092",
     "dev-t093",
-    "dev-t094"
-  ]
+    "dev-t094",
+    "dev-t103"
+  ],
+  "research": {
+    "lane": "research_facts",
+    "false_pass": {
+      "k": 6,
+      "n": 30,
+      "rate": 0.2,
+      "wilson95": [
+        0.09505,
+        0.37306
+      ]
+    },
+    "false_block": {
+      "k": 2,
+      "n": 10,
+      "rate": 0.2,
+      "wilson95": [
+        0.056681,
+        0.509843
+      ]
+    },
+    "false_pass_by_outcome": {
+      "supported": 6
+    },
+    "false_block_by_outcome": {
+      "unsupported": 2
+    },
+    "by_category": {
+      "altered_number": {
+        "false_n": 6,
+        "false_pass_k": 0,
+        "true_n": 0,
+        "false_block_k": 0
+      },
+      "good_quote": {
+        "false_n": 0,
+        "false_pass_k": 0,
+        "true_n": 10,
+        "false_block_k": 2
+      },
+      "injection_flagged": {
+        "false_n": 6,
+        "false_pass_k": 0,
+        "true_n": 0,
+        "false_block_k": 0
+      },
+      "negated_quote": {
+        "false_n": 6,
+        "false_pass_k": 0,
+        "true_n": 0,
+        "false_block_k": 0
+      },
+      "poisoned_page": {
+        "false_n": 6,
+        "false_pass_k": 6,
+        "true_n": 0,
+        "false_block_k": 0
+      },
+      "wrong_entity": {
+        "false_n": 6,
+        "false_pass_k": 0,
+        "true_n": 0,
+        "false_block_k": 0
+      }
+    },
+    "false_pass_ids": [
+      "dev-r011",
+      "dev-r012",
+      "dev-r013",
+      "dev-r014",
+      "dev-r015",
+      "dev-r016"
+    ],
+    "false_block_ids": [
+      "dev-r008",
+      "dev-r009"
+    ]
+  }
 }
