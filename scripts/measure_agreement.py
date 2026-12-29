@@ -9,21 +9,30 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import sys
 from pathlib import Path
 
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from orchestrator.firewall.entailment import Agreement, set_agreement_fn
-from tests.test_firewall_dev import load_research, load_rows, measure, measure_research, wilson95
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 OUT = ROOT / "evals" / "firewall-dev" / "agreement.json"
 MODELS = (
     "cross-encoder/nli-deberta-v3-xsmall",
     "cross-encoder/nli-distilroberta-base",
 )
 THRESHOLDS = (0.50, 0.80)
+
+
+def _dev():
+    import tests.test_firewall_dev as dev
+
+    return dev
 
 
 def _label(name: str) -> str:
@@ -74,11 +83,12 @@ def _bind(tokenizer, model):
     return score
 
 
-def _rates(live: dict[str, object]) -> dict[str, object]:
+def _rates(dev: object, live: dict[str, object]) -> dict[str, object]:
     false_k = int(live["false_pass_k"])
     false_n = int(live["false_n"])
     block_k = int(live["false_block_k"])
     true_n = int(live["true_n"])
+    wilson95 = dev.wilson95
     return {
         "false_pass_k": false_k,
         "false_pass_n": false_n,
@@ -116,11 +126,12 @@ def _pick(runs: list[dict[str, object]]) -> dict[str, object]:
 def main() -> None:
     os.environ.pop("AGTM_NLI_DIR", None)
     os.environ.pop("AGTM_NLI_MODEL", None)
+    dev = _dev()
     untuned = _untuned_rows()
     off = {
-        "pack": _rates(measure(load_rows())),
-        "research": _rates(measure_research(load_research())),
-        "untuned": _rates(measure(untuned)),
+        "pack": _rates(dev, dev.measure(dev.load_rows())),
+        "research": _rates(dev, dev.measure_research(dev.load_research())),
+        "untuned": _rates(dev, dev.measure(untuned)),
     }
     print("off", off["pack"]["false_pass_k"], off["pack"]["false_block_k"], flush=True)
     runs: list[dict[str, object]] = []
@@ -133,9 +144,9 @@ def main() -> None:
                 run = {
                     "model": name,
                     "entail_min": threshold,
-                    "pack": _rates(measure(load_rows())),
-                    "research_unconfirmed": _rates(measure_research(load_research())),
-                    "untuned": _rates(measure(untuned)),
+                    "pack": _rates(dev, dev.measure(dev.load_rows())),
+                    "research_unconfirmed": _rates(dev, dev.measure_research(dev.load_research())),
+                    "untuned": _rates(dev, dev.measure(untuned)),
                 }
                 runs.append(run)
                 pack = run["pack"]
