@@ -101,10 +101,10 @@ def contradiction_veto(premise: str, hypothesis: str) -> Veto | None:
         if found is None or found.label != "contradiction":
             return None
         return found
-    found = agreement(premise, hypothesis)
-    if found is None or found.label != "contradiction" or found.score < _threshold():
+    agreed = agreement(premise, hypothesis)
+    if agreed is None or agreed.label != "contradiction" or agreed.score < _threshold():
         return None
-    return Veto(model=found.model, version=found.version, label=found.label, score=found.score)
+    return Veto(model=agreed.model, version=agreed.version, label=agreed.label, score=agreed.score)
 
 
 def _configured_agreement(premise: str, hypothesis: str) -> Agreement | None:
