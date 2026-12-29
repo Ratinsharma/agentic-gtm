@@ -544,10 +544,10 @@ def _senses(token: str) -> frozenset[str]:
     return frozenset({key})
 
 
-def _skip_token(token: str, nxt: str | None) -> bool:
-    if token in _STOP or token.isdigit() or token in _NUMBER_WORDS or token == "s":
+def _skip_word(word: str, nxt: str | None) -> bool:
+    if word in _STOP or word.isdigit() or word in _NUMBER_WORDS or word == "s":
         return True
-    return token == "us" and nxt in {"dollar", "dollars"}
+    return word == "us" and nxt in {"dollar", "dollars"}
 
 
 def _sense_union(text: str) -> set[str]:
@@ -555,7 +555,7 @@ def _sense_union(text: str) -> set[str]:
     out: set[str] = set()
     for index, token in enumerate(raw):
         nxt = raw[index + 1] if index + 1 < len(raw) else None
-        if _skip_token(token, nxt):
+        if _skip_word(token, nxt):
             continue
         out.update(_senses(token))
     return out
@@ -574,15 +574,15 @@ def _gap(sentence: str, evidence: str) -> set[str]:
     dated = _month_dated(sentence)
     raw = _words(sentence)
     missing: set[str] = set()
-    for index, token in enumerate(raw):
+    for index, word in enumerate(raw):
         nxt = raw[index + 1] if index + 1 < len(raw) else None
-        if _skip_token(token, nxt):
+        if _skip_word(word, nxt):
             continue
-        if dated and (token in _MONTH_NAMES or token == "day"):
+        if dated and (word in _MONTH_NAMES or word == "day"):
             continue
-        if _senses(token) & evid:
+        if _senses(word) & evid:
             continue
-        missing.add(token)
+        missing.add(word)
     return missing
 
 
@@ -591,24 +591,24 @@ def _word_amounts(text: str) -> list[float]:
     amounts: list[float] = []
     index = 0
     while index < len(raw):
-        token = raw[index]
+        word = raw[index]
         nxt = raw[index + 1] if index + 1 < len(raw) else ""
-        if token == "one" and nxt in _SCALES:
+        if word == "one" and nxt in _SCALES:
             amounts.append(float(_SCALES[nxt]))
             index += 2
             continue
-        if token == "one":
+        if word == "one":
             index += 1
             continue
-        if token not in _ONES and token not in _TENS:
+        if word not in _ONES and word not in _TENS:
             index += 1
             continue
-        acc = _ONES[token] if token in _ONES else _TENS[token]
+        acc = _ONES[word] if word in _ONES else _TENS[word]
         end = index
         if nxt in _SCALES:
             acc *= _SCALES[nxt]
             end = index + 1
-        elif token in _TENS and nxt in _ONES:
+        elif word in _TENS and nxt in _ONES:
             acc += _ONES[nxt]
             end = index + 1
             scale = raw[end + 1] if end + 1 < len(raw) else ""
@@ -640,7 +640,7 @@ def _coverage(sentence: str, evidence: str) -> float:
     checked = [
         token
         for index, token in enumerate(raw)
-        if not _skip_token(token, raw[index + 1] if index + 1 < len(raw) else None)
+        if not _skip_word(token, raw[index + 1] if index + 1 < len(raw) else None)
     ]
     if not checked:
         return 0.0
