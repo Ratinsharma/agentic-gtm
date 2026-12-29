@@ -1,0 +1,47 @@
+{
+  "dev_pack_local_model": {
+    "entail_min": 0.5,
+    "false_block_k": 6,
+    "false_block_n": 102,
+    "false_block_rate": 0.058824,
+    "false_block_wilson95": [
+      0.027235,
+      0.122437
+    ],
+    "false_pass_k": 1,
+    "false_pass_n": 178,
+    "false_pass_rate": 0.005618,
+    "false_pass_wilson95": [
+      0.000992,
+      0.031132
+    ],
+    "model": "cross-encoder/nli-deberta-v3-xsmall",
+    "shipping_default": false
+  },
+  "dev_pack_model_off": {
+    "false_block_k": 100,
+    "false_block_n": 102,
+    "false_block_rate": 0.980392,
+    "false_block_wilson95": [
+      0.931306,
+      0.994606
+    ],
+    "false_pass_k": 0,
+    "false_pass_n": 178,
+    "false_pass_rate": 0.0,
+    "false_pass_wilson95": [
+      0.0,
+      0.021126
+    ]
+  },
+  "false_block_holdout_200": "not measured",
+  "false_pass_holdout_300": "not measured",
+  "fresh_machine_to_first_draft": "not measured",
+  "injection_behavior_change": "not measured",
+  "local_offline_draft_seconds": 0.062,
+  "model_down_timeout_bad_output": "fails closed; resume returns to the same step",
+  "morning_queue_simulated": "pass in tests/test_morning.py",
+  "note": "Dev rates are not the sealed holdout. The local model is not the shipping default.",
+  "own_company_to_first_draft": "not measured",
+  "sends_without_approval": 0
+}

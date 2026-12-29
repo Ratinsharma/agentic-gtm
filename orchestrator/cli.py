@@ -84,6 +84,23 @@ def build_parser() -> argparse.ArgumentParser:
     morning.add_argument("--drafts", default=None)
     morning.add_argument("--suppress", default=None)
     morning.add_argument("--store", default=None)
+    doctor = sub.add_parser("doctor", help="Local checks. No network.")
+    doctor.add_argument("--store", default=None)
+    export = sub.add_parser("export-account", help="Print one account as JSON.")
+    export.add_argument("--store", required=True)
+    export.add_argument("--account", required=True)
+    delete = sub.add_parser("delete-account", help="Delete one account. Keeps the audit chain.")
+    delete.add_argument("--store", required=True)
+    delete.add_argument("--account", required=True)
+    suppress = sub.add_parser("suppress", help="Do not start a run for this account.")
+    suppress.add_argument("--store", required=True)
+    suppress.add_argument("--account", required=True)
+    suppress.add_argument("--reason", required=True)
+    backup = sub.add_parser("backup", help="Copy the run store.")
+    backup.add_argument("--store", required=True)
+    backup.add_argument("--to", required=True)
+    report = sub.add_parser("report", help="Write the section 4 numbers.")
+    report.add_argument("--out", required=True)
     for name in _RESERVED:
         sub.add_parser(name, help="Reserved for a later phase")
     return parser
@@ -108,6 +125,10 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(_gtm(args))
     if args.command == "morning":
         raise SystemExit(_morning(args))
+    if args.command == "doctor":
+        raise SystemExit(_doctor(args))
+    if args.command in {"export-account", "delete-account", "suppress", "backup", "report"}:
+        raise SystemExit(_records(args))
     raise SystemExit(dispatch(args))
 
 
@@ -162,17 +183,21 @@ def _morning(args: argparse.Namespace) -> int:
     try:
         drafts = _read(args.drafts)
         claims = _read(args.claims)
+        store = None
         if args.store:
-            extra_drafts, extra_claims = RunStore(Path(args.store)).queue_facts()
+            store = RunStore(Path(args.store))
+            extra_drafts, extra_claims = store.queue_facts()
             drafts = [*extra_drafts, *drafts]
             claims = [*extra_claims, *claims]
         suppressed = set()
+        if store is not None:
+            suppressed.update(store.suppressed_ids())
         if args.suppress:
-            suppressed = {
+            suppressed.update(
                 line.strip()
                 for line in Path(args.suppress).read_text(encoding="utf-8").splitlines()
                 if line.strip()
-            }
+            )
         items = run_morning(
             Path(args.book),
             today=str(args.today),
@@ -189,6 +214,50 @@ def _morning(args: argparse.Namespace) -> int:
     for item in items:
         print(json.dumps(item, sort_keys=True))
     return 0
+
+
+def _doctor(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from orchestrator.gtm.report import doctor_lines
+
+    store = Path(args.store) if args.store else None
+    lines = doctor_lines(store)
+    print("\n".join(lines))
+    return 0 if lines[0] == "send: no" and "pack: ok" in lines else 1
+
+
+def _records(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from orchestrator.gtm import GtmError, RunStore
+    from orchestrator.gtm.report import section4
+
+    try:
+        if args.command == "report":
+            payload = section4(Path(__file__).resolve().parents[1])
+            Path(args.out).write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            print(args.out)
+            return 0
+        store = RunStore(Path(args.store))
+        if args.command == "export-account":
+            json.dump(store.export_account(args.account), sys.stdout, indent=2, sort_keys=True)
+            sys.stdout.write("\n")
+            return 0
+        if args.command == "delete-account":
+            store.delete_account(args.account)
+            print("deleted")
+            return 0
+        if args.command == "suppress":
+            store.suppress(args.account, args.reason)
+            print("suppressed")
+            return 0
+        store.backup(Path(args.to))
+        print(args.to)
+        return 0
+    except GtmError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
 
 
 def _company(args: argparse.Namespace) -> int:

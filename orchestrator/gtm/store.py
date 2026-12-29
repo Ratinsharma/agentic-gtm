@@ -55,6 +55,10 @@ class RunStore:
     def start(self, account_id: str, pack_name: str, *, today: str | None = None) -> str:
         stamp = today or date.today().isoformat()
         with self._session() as conn:
+            if conn.execute(
+                "select 1 from suppression where account_id = ?", (account_id,)
+            ).fetchone():
+                raise GtmError("suppressed")
             open_run = conn.execute(
                 "select id from run where account_id = ? and state not in ('approved','rejected','failed')",
                 (account_id,),
@@ -198,6 +202,160 @@ class RunStore:
                 }
             )
         return drafts, claims
+
+    def fail(self, run_id: str, reason: str) -> str:
+        """Stop the run. The current state is kept so ``resume`` can return to it."""
+        if not reason.strip():
+            raise GtmError("fail needs a reason")
+        with self._session() as conn:
+            current = self._state(conn, run_id)
+            if current in {"approved", "rejected"}:
+                raise GtmError("a finished run stays finished")
+
+            def apply() -> None:
+                if current != "failed":
+                    conn.execute(
+                        "insert into failure(run_id, resume_state, reason) values (?, ?, ?) "
+                        "on conflict(run_id) do update set reason = excluded.reason",
+                        (run_id, current, reason.strip()),
+                    )
+                    conn.execute("update run set state = 'failed' where id = ?", (run_id,))
+
+            self._write(conn, "fail", {"run_id": run_id, "reason": reason.strip()}, apply)
+            return self._state(conn, run_id)
+
+    def resume(self, run_id: str) -> str:
+        """Put a failed run back on the step it left. Inserts no second copy of that step."""
+        with self._session() as conn:
+            if self._state(conn, run_id) != "failed":
+                raise GtmError("resume is only for a failed run")
+            row = conn.execute(
+                "select resume_state from failure where run_id = ?", (run_id,)
+            ).fetchone()
+            if row is None:
+                raise GtmError("failed run has no step to resume")
+            nxt = str(row["resume_state"])
+
+            def apply() -> None:
+                conn.execute("update run set state = ? where id = ?", (nxt, run_id))
+                conn.execute("delete from failure where run_id = ?", (run_id,))
+
+            self._write(conn, "resume", {"run_id": run_id, "state": nxt}, apply)
+            return self._state(conn, run_id)
+
+    def suppress(self, account_id: str, reason: str, *, today: str | None = None) -> None:
+        if not reason.strip():
+            raise GtmError("suppress needs a reason")
+        stamp = today or date.today().isoformat()
+        with self._session() as conn:
+            self._write(
+                conn,
+                "suppress",
+                {"account_id": account_id},
+                lambda: conn.execute(
+                    "insert into suppression(account_id, reason, created_on) values (?, ?, ?) "
+                    "on conflict(account_id) do update set reason = excluded.reason",
+                    (account_id, reason.strip(), stamp),
+                ),
+            )
+
+    def suppressed_ids(self) -> set[str]:
+        with self._session() as conn:
+            rows = conn.execute("select account_id from suppression").fetchall()
+        return {str(row["account_id"]) for row in rows}
+
+    def export_account(self, account_id: str) -> dict[str, object]:
+        with self._session() as conn:
+            account = conn.execute("select * from account where id = ?", (account_id,)).fetchone()
+            contacts = conn.execute(
+                "select id, name, title from contact where account_id = ?", (account_id,)
+            ).fetchall()
+            runs = conn.execute(
+                "select id, state, created_on from run where account_id = ?", (account_id,)
+            ).fetchall()
+        return {
+            "account": dict(account) if account else None,
+            "contacts": [dict(row) for row in contacts],
+            "runs": [dict(row) for row in runs],
+        }
+
+    def delete_account(self, account_id: str) -> None:
+        """Remove the account and its runs. The audit chain and the suppression row stay."""
+        with self._session() as conn:
+            run_ids = [
+                str(row["id"])
+                for row in conn.execute("select id from run where account_id = ?", (account_id,))
+            ]
+
+            def apply() -> None:
+                for run_id in run_ids:
+                    draft_ids = [
+                        str(row["id"])
+                        for row in conn.execute("select id from draft where run_id = ?", (run_id,))
+                    ]
+                    for draft_id in draft_ids:
+                        conn.execute("delete from sentence where draft_id = ?", (draft_id,))
+                        conn.execute("delete from receipt where draft_id = ?", (draft_id,))
+                    conn.execute("delete from draft where run_id = ?", (run_id,))
+                    for table in ("signal", "source", "evidence", "product_claim", "decision", "outcome", "failure"):
+                        conn.execute(f"delete from {table} where run_id = ?", (run_id,))
+                    conn.execute("delete from run where id = ?", (run_id,))
+                conn.execute("delete from contact where account_id = ?", (account_id,))
+                conn.execute("delete from account where id = ?", (account_id,))
+
+            self._write(conn, "delete", {"account_id": account_id}, apply)
+
+    def retain(self, *, today: str, days: int) -> int:
+        """Drop contacts on terminal runs older than ``days``. Audit and suppression stay."""
+        if days < 0:
+            raise GtmError("retention days must be zero or more")
+        cutoff = date.fromisoformat(today).toordinal() - days
+        with self._session() as conn:
+            rows = conn.execute(
+                "select id, created_on from run where state in ('approved', 'rejected', 'failed')"
+            ).fetchall()
+            old = [str(row["id"]) for row in rows if date.fromisoformat(str(row["created_on"])).toordinal() < cutoff]
+            removed = 0
+
+            def apply() -> None:
+                nonlocal removed
+                for run_id in old:
+                    account_id = conn.execute(
+                        "select account_id from run where id = ?", (run_id,)
+                    ).fetchone()
+                    if account_id is None:
+                        continue
+                    before = conn.execute(
+                        "select count(*) from contact where account_id = ?",
+                        (str(account_id["account_id"]),),
+                    ).fetchone()[0]
+                    conn.execute(
+                        "delete from contact where account_id = ?",
+                        (str(account_id["account_id"]),),
+                    )
+                    removed += int(before)
+
+            self._write(conn, "retain", {"today": today, "days": days}, apply)
+            return removed
+
+    def backup(self, dest: Path) -> None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with self._session() as conn:
+            out = sqlite3.connect(dest)
+            try:
+                conn.backup(out)
+            finally:
+                out.close()
+
+    def restore(self, src: Path) -> None:
+        if not src.is_file():
+            raise GtmError("backup file is missing")
+        incoming = sqlite3.connect(src)
+        try:
+            with self._session() as conn:
+                incoming.backup(conn)
+        finally:
+            incoming.close()
 
     def audit_ok(self) -> bool:
         with self._session() as conn:
@@ -490,6 +648,12 @@ class RunStore:
             create table if not exists audit (
               id integer primary key autoincrement, prev_hash text not null,
               kind text not null, body text not null, hash text not null
+            );
+            create table if not exists failure (
+              run_id text primary key, resume_state text not null, reason text not null
+            );
+            create table if not exists suppression (
+              account_id text primary key, reason text not null, created_on text not null
             );
             """
         )
