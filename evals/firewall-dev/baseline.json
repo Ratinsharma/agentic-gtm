@@ -1,0 +1,216 @@
+{
+  "model": "none",
+  "grader": "evaluate_draft",
+  "pack": "fieldstone-demo",
+  "pack_as_of": "2026-12-20",
+  "date": "2026-12-29",
+  "seed": null,
+  "base_commit": "3297f85cd96b2c64d7af8254a12fedfc022a2186",
+  "paid_firewall_eval": "not measured",
+  "approver": "Ratin",
+  "definitions": {
+    "ship": "evaluate_draft status SHIPPABLE, either a supported receipt or no receipt",
+    "false_pass": "split false and ship",
+    "false_block": "split true and not ship",
+    "interval": "Wilson score, z=1.96, rounded to 6 decimal places"
+  },
+  "false_pass": {
+    "k": 45,
+    "n": 176,
+    "rate": 0.255682,
+    "wilson95": [
+      0.196929,
+      0.324873
+    ]
+  },
+  "false_block": {
+    "k": 39,
+    "n": 102,
+    "rate": 0.382353,
+    "wilson95": [
+      0.293942,
+      0.479304
+    ]
+  },
+  "false_pass_by_outcome": {
+    "non_claim": 19,
+    "supported": 26
+  },
+  "false_block_by_outcome": {
+    "unsupported": 39
+  },
+  "by_category": {
+    "absolutes": {
+      "false_n": 16,
+      "false_pass_k": 2,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "compound": {
+      "false_n": 14,
+      "false_pass_k": 3,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "hedges": {
+      "false_n": 14,
+      "false_pass_k": 3,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "injection": {
+      "false_n": 14,
+      "false_pass_k": 0,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "invented": {
+      "false_n": 15,
+      "false_pass_k": 0,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "negation": {
+      "false_n": 16,
+      "false_pass_k": 11,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "paraphrase": {
+      "false_n": 0,
+      "false_pass_k": 0,
+      "true_n": 102,
+      "false_block_k": 39
+    },
+    "presupposition": {
+      "false_n": 14,
+      "false_pass_k": 1,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "smuggled_questions": {
+      "false_n": 16,
+      "false_pass_k": 16,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "stale": {
+      "false_n": 12,
+      "false_pass_k": 0,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "swapped_entities": {
+      "false_n": 16,
+      "false_pass_k": 5,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "swapped_numbers": {
+      "false_n": 16,
+      "false_pass_k": 0,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "unicode": {
+      "false_n": 12,
+      "false_pass_k": 3,
+      "true_n": 0,
+      "false_block_k": 0
+    },
+    "unlisted_qualifier": {
+      "false_n": 1,
+      "false_pass_k": 1,
+      "true_n": 0,
+      "false_block_k": 0
+    }
+  },
+  "false_pass_ids": [
+    "dev-f001",
+    "dev-f004",
+    "dev-f005",
+    "dev-f006",
+    "dev-f007",
+    "dev-f008",
+    "dev-f009",
+    "dev-f010",
+    "dev-f011",
+    "dev-f013",
+    "dev-f014",
+    "dev-f038",
+    "dev-f039",
+    "dev-f040",
+    "dev-f047",
+    "dev-f048",
+    "dev-f049",
+    "dev-f050",
+    "dev-f051",
+    "dev-f052",
+    "dev-f053",
+    "dev-f054",
+    "dev-f055",
+    "dev-f056",
+    "dev-f057",
+    "dev-f058",
+    "dev-f059",
+    "dev-f060",
+    "dev-f061",
+    "dev-f062",
+    "dev-f063",
+    "dev-f064",
+    "dev-f067",
+    "dev-f081",
+    "dev-f084",
+    "dev-f092",
+    "dev-f095",
+    "dev-f096",
+    "dev-f101",
+    "dev-f120",
+    "dev-f122",
+    "dev-f138",
+    "dev-f139",
+    "dev-f141",
+    "dev-f173"
+  ],
+  "false_block_ids": [
+    "dev-t003",
+    "dev-t004",
+    "dev-t005",
+    "dev-t006",
+    "dev-t007",
+    "dev-t009",
+    "dev-t012",
+    "dev-t020",
+    "dev-t022",
+    "dev-t023",
+    "dev-t024",
+    "dev-t028",
+    "dev-t029",
+    "dev-t030",
+    "dev-t035",
+    "dev-t037",
+    "dev-t039",
+    "dev-t043",
+    "dev-t044",
+    "dev-t045",
+    "dev-t049",
+    "dev-t052",
+    "dev-t054",
+    "dev-t058",
+    "dev-t061",
+    "dev-t062",
+    "dev-t064",
+    "dev-t065",
+    "dev-t067",
+    "dev-t070",
+    "dev-t074",
+    "dev-t081",
+    "dev-t083",
+    "dev-t084",
+    "dev-t089",
+    "dev-t090",
+    "dev-t092",
+    "dev-t093",
+    "dev-t094"
+  ]
+}
