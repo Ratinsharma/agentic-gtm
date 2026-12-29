@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
@@ -132,6 +131,7 @@ jobs:
           create_app()
           print("non-editable install OK:", WEB_ROOT)
           PY
+          PYTHONPATH="$target" python scripts/check_installed_pack.py
       - name: Upload the wheel
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -194,3 +194,21 @@ jobs:
         run: python -m pytest tests/test_pilot_store.py -q
       - name: Mypy
         run: python -m mypy orchestrator
+
+  packaging-windows:
+    name: Non-editable install (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Build the wheel and load the demo pack
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel
+          python scripts/verify_wheel.py
+      - name: Company import tests
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest tests/test_company.py tests/test_claim_packs.py tests/test_cli.py -q

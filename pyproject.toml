@@ -103,6 +103,7 @@ include = [
     "integrations*",
     "web*",
     "legal*",
+    "packs*",
 ]
 namespaces = true
 
@@ -123,6 +124,8 @@ orchestrator = ["pricing.json"]
 # without it a non-editable install cannot verify any approval at all, so the
 # gate would fail closed even for an approval a recorded decision does back.
 legal = ["*.json", "COUNSEL-DECISION-LOG.md"]
+# Demo and generated packs. load_pack reads <site-packages>/packs/<name>/.
+packs = ["*/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

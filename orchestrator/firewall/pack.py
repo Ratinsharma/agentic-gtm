@@ -1,4 +1,8 @@
-"""Load an approved-claims pack from ``packs/<name>/``."""
+"""Load an approved-claims pack from ``packs/<name>/``.
+
+The ``packs`` directory is a package so a non-editable wheel still has it
+next to ``orchestrator`` under site-packages. ``root`` overrides that.
+"""
 
 from __future__ import annotations
 

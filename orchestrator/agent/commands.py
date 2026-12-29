@@ -23,6 +23,7 @@ def add_parser(sub: Any) -> None:
     check = sub.add_parser("check", help="Run the Claim Firewall on one draft")
     check.add_argument("text", help="Draft text to check")
     check.add_argument("--pack", default="fieldstone-demo")
+    check.add_argument("--pack-root", default=None)
     check.add_argument("--json", action="store_true", dest="as_json")
 
     agent = sub.add_parser("agent", help="Run the BDR agent")
@@ -30,6 +31,7 @@ def add_parser(sub: Any) -> None:
     draft = agent_sub.add_parser("draft", help="Research, draft, and verify one account")
     draft.add_argument("--account", required=True)
     draft.add_argument("--pack", default="fieldstone-demo")
+    draft.add_argument("--pack-root", default=None)
     draft.add_argument("--backend", choices=("offline", "anthropic"), default="offline")
     draft.add_argument("--writer", choices=("template", "scripted-naive"), default=None)
     draft.add_argument("--json", action="store_true", dest="as_json")
@@ -55,7 +57,7 @@ def add_parser(sub: Any) -> None:
 
 def dispatch(args: argparse.Namespace) -> int:
     if args.command == "check":
-        return check_text(args.text, args.pack, args.as_json)
+        return check_text(args.text, args.pack, args.as_json, _pack_root(args))
     if args.command == "agent":
         return agent_draft(args)
     if args.command == "drafts":
@@ -64,9 +66,14 @@ def dispatch(args: argparse.Namespace) -> int:
     return 1
 
 
-def check_text(text: str, pack_name: str, as_json: bool) -> int:
+def check_text(
+    text: str,
+    pack_name: str,
+    as_json: bool,
+    pack_root: Path | None = None,
+) -> int:
     try:
-        pack = load_pack(pack_name)
+        pack = load_pack(pack_name, root=pack_root)
     except PackError as exc:
         print(str(exc), file=sys.stderr)
         return 1
@@ -92,17 +99,19 @@ def agent_draft(args: argparse.Namespace) -> int:
         _reject_bad_flags(args)
         runtime = _runtime(args)
         queue = DraftQueue(Path(args.store) if args.store else default_store_path())
+        root = _pack_root(args)
         result = run_draft(
             args.account,
             args.pack,
             runtime,
             runs_root=Path(args.runs),
             queue=queue,
+            pack_root=root,
         )
     except DraftError as exc:
         print(str(exc), file=sys.stderr)
         return 1
-    pack = load_pack(args.pack)
+    pack = load_pack(args.pack, root=root)
     rows = verdict_rows(result.draft, pack, result.decision)
     versions = [_version_payload(version) for version in result.versions]
     events = list(result.injection_events)
@@ -178,6 +187,13 @@ def drafts_command(args: argparse.Namespace) -> int:
     except DraftError as exc:
         print(str(exc), file=sys.stderr)
         return 1
+
+
+def _pack_root(args: argparse.Namespace) -> Path | None:
+    raw = getattr(args, "pack_root", None)
+    if raw is None or raw == "":
+        return None
+    return Path(raw)
 
 
 def _runtime(args: argparse.Namespace) -> AgentRuntime:
