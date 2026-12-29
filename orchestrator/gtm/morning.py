@@ -23,7 +23,14 @@ import ipaddress
 import json
 from datetime import date
 from pathlib import Path
+from typing import TypedDict
 from urllib.parse import urlsplit
+
+
+class _Book(TypedDict):
+    pages: dict[str, str]
+    text: dict[str, str]
+    surfaced: list[str]
 
 RULES = """
 freshness: 3 today, 2 within 7 days, 1 within 30 days, 0 older
@@ -111,7 +118,7 @@ def run_morning(
             candidates.append(item)
     fresh = [item for item in candidates if _key(item) not in set(loaded["surfaced"])]
     ranked = [item for item in fresh if str(item["account"]).casefold() not in skip]
-    ranked.sort(key=lambda item: (-int(item["score"]), str(item["kind"]), str(item["why_now"])))
+    ranked.sort(key=lambda item: (-_as_int(item["score"]), str(item["kind"]), str(item["why_now"])))
     chosen = ranked[:_CAP]
     loaded["surfaced"].extend(_key(item) for item in chosen)
     _save(book, loaded)
@@ -119,7 +126,7 @@ def run_morning(
 
 
 def _page_item(
-    book: dict[str, object],
+    book: _Book,
     page: dict[str, str],
     day: date,
     product: str,
@@ -268,30 +275,50 @@ def _page_text(page: dict[str, str], root: Path) -> str:
     return raw
 
 
-def _load(path: Path) -> dict[str, object]:
+def _load(path: Path) -> _Book:
     if not path.exists():
         return {"pages": {}, "text": {}, "surfaced": []}
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise MorningError("book is not a JSON object")
     return {
-        "pages": dict(data.get("pages") or {}),
-        "text": dict(data.get("text") or {}),
-        "surfaced": list(data.get("surfaced") or []),
+        "pages": _string_map(data.get("pages") or {}),
+        "text": _string_map(data.get("text") or {}),
+        "surfaced": _string_list(data.get("surfaced") or []),
     }
 
 
-def _save(path: Path, book: dict[str, object]) -> None:
+def _save(path: Path, book: _Book) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(book, sort_keys=True, indent=2), encoding="utf-8")
     tmp.replace(path)
 
 
-def _map(book: dict[str, object], key: str) -> dict[str, str]:
-    value = book[key]
+def _map(book: _Book, key: str) -> dict[str, str]:
+    if key not in {"pages", "text"}:
+        raise MorningError("book is not a JSON object")
+    value = book["pages"] if key == "pages" else book["text"]
     if not isinstance(value, dict):
         raise MorningError("book is not a JSON object")
+    return value
+
+
+def _string_map(value: object) -> dict[str, str]:
+    if not isinstance(value, dict):
+        raise MorningError("book is not a JSON object")
+    return {str(key): str(item) for key, item in value.items()}
+
+
+def _string_list(value: object) -> list[str]:
+    if not isinstance(value, list):
+        raise MorningError("book is not a JSON object")
+    return [str(item) for item in value]
+
+
+def _as_int(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise MorningError("an item needs a score and proof")
     return value
 
 
