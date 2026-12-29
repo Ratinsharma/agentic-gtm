@@ -177,7 +177,7 @@ def _classify(
     if _SIGN_OFF_RE.fullmatch(normalised):
         return SentenceKind.NON_CLAIM, "sign_off", (), unsafe
 
-    if not has_hard and _GREETING_FULL_RE.fullmatch(cleaned.strip()) is not None:
+    if not has_hard and _GREETING_FULL_RE.fullmatch(normalised) is not None:
         return SentenceKind.NON_CLAIM, "greeting", (), unsafe
 
     if not has_hard and _LEADING_THANKS_RE.fullmatch(normalised):
