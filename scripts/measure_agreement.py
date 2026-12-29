@@ -127,7 +127,7 @@ def main() -> None:
     os.environ.pop("AGTM_NLI_DIR", None)
     os.environ.pop("AGTM_NLI_MODEL", None)
     dev = _dev()
-    untuned = _untuned_rows()
+    untuned = [{**row, "category": "untuned"} for row in _untuned_rows()]
     off = {
         "pack": _rates(dev, dev.measure(dev.load_rows())),
         "research": _rates(dev, dev.measure_research(dev.load_research())),

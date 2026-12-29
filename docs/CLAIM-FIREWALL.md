@@ -128,8 +128,9 @@ paraphrase ships.
 ## Honest limits
 
 With the entailment model unset, a true paraphrase is unsupported. The
-rules path false-blocks those rows on purpose. The dev set records that
-rate. It is not a wording list to grow until the rate looks small.
+rules path records a false block on those rows on purpose. The dev set
+records that rate. It is not a wording list to grow until the rate looks
+small.
 
 "Fieldstone Starter costs US$49 per user per month unlimited." is
 `UNSUPPORTED`. "unlimited" is an absolute, and the approved price claim does
@@ -153,8 +154,8 @@ The local entailment model can approve a paraphrase only after the hard
 checks pass, and it can still veto an exact rules match when contradiction
 is at least 0.90. It is off unless `AGTM_NLI_DIR` points at an ONNX
 directory or `AGTM_NLI_MODEL` names a model already on disk. A missing or
-broken model leaves the paraphrase unsupported. A hosted LLM verifier is
-not on this path. This firewall does not read API keys. An internal error
+broken model leaves the paraphrase unsupported. A hosted LLM verifier
+(Phase 1b) is not on this path. This firewall does not read API keys. An internal error
 still blocks the draft and puts one synthetic receipt on the blocked list,
 with reason `firewall internal error: <ExceptionType>`.
 
