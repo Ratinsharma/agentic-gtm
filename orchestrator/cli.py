@@ -74,6 +74,16 @@ def build_parser() -> argparse.ArgumentParser:
     decide.add_argument("--action", required=True, choices=("approve", "edit", "reject", "snooze", "override"))
     decide.add_argument("--reason", default="")
     decide.add_argument("--text", default="")
+    morning = sub.add_parser("morning", help="Rank at most 10 local signals. Fetches nothing.")
+    morning.add_argument("--book", required=True)
+    morning.add_argument("--today", required=True)
+    morning.add_argument("--pages", default=None)
+    morning.add_argument("--product", default="")
+    morning.add_argument("--claims", default=None)
+    morning.add_argument("--followups", default=None)
+    morning.add_argument("--drafts", default=None)
+    morning.add_argument("--suppress", default=None)
+    morning.add_argument("--store", default=None)
     for name in _RESERVED:
         sub.add_parser(name, help="Reserved for a later phase")
     return parser
@@ -96,6 +106,8 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(_company(args))
     if args.command in {"work", "decide"}:
         raise SystemExit(_gtm(args))
+    if args.command == "morning":
+        raise SystemExit(_morning(args))
     raise SystemExit(dispatch(args))
 
 
@@ -131,6 +143,52 @@ def _gtm(args: argparse.Namespace) -> int:
     except GtmError as exc:
         print(str(exc), file=sys.stderr)
         return 1
+
+
+def _morning(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from orchestrator.gtm.morning import MorningError, run_morning
+    from orchestrator.gtm.store import RunStore
+
+    def _read(path: str | None) -> list[dict[str, str]]:
+        if not path:
+            return []
+        loaded = json.loads(Path(path).read_text(encoding="utf-8"))
+        if not isinstance(loaded, list):
+            raise MorningError("expected a JSON list")
+        return [dict(item) for item in loaded]
+
+    try:
+        drafts = _read(args.drafts)
+        claims = _read(args.claims)
+        if args.store:
+            extra_drafts, extra_claims = RunStore(Path(args.store)).queue_facts()
+            drafts = [*extra_drafts, *drafts]
+            claims = [*extra_claims, *claims]
+        suppressed = set()
+        if args.suppress:
+            suppressed = {
+                line.strip()
+                for line in Path(args.suppress).read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            }
+        items = run_morning(
+            Path(args.book),
+            today=str(args.today),
+            pages=_read(args.pages),
+            product=str(args.product),
+            claims=claims,
+            followups=_read(args.followups),
+            drafts=drafts,
+            suppressed=suppressed,
+        )
+    except (MorningError, json.JSONDecodeError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    for item in items:
+        print(json.dumps(item, sort_keys=True))
+    return 0
 
 
 def _company(args: argparse.Namespace) -> int:
