@@ -1,0 +1,176 @@
+{
+  "role": "contradiction veto only; cannot approve",
+  "threshold": 0.9,
+  "device": "cpu",
+  "picked": "cross-encoder/nli-deberta-v3-xsmall",
+  "models": [
+    {
+      "name": "cross-encoder/nli-deberta-v3-xsmall",
+      "license": "apache-2.0",
+      "labels": {
+        "0": "contradiction",
+        "1": "entailment",
+        "2": "neutral"
+      },
+      "threshold": 0.9,
+      "pack_seconds": 1.384,
+      "pack_pairs": 102,
+      "pack_ms_per_pair": 13.57,
+      "research_seconds": 0.121,
+      "research_pairs": 10,
+      "research_ms_per_pair": 12.05,
+      "pack": {
+        "false_pass_k": 0,
+        "false_pass_n": 178,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.021126
+        ],
+        "false_block_k": 0,
+        "false_block_n": 102,
+        "false_block_rate": 0.0,
+        "false_block_wilson95": [
+          0.0,
+          0.036296
+        ],
+        "vetoes": 0,
+        "false_pass_ids": [],
+        "false_block_ids": []
+      },
+      "research": {
+        "false_pass_k": 0,
+        "false_pass_n": 30,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.113517
+        ],
+        "false_block_k": 0,
+        "false_block_n": 10,
+        "false_block_rate": 0.0,
+        "false_block_wilson95": [
+          0.0,
+          0.27754
+        ],
+        "vetoes": 0,
+        "false_pass_ids": [],
+        "false_block_ids": []
+      }
+    },
+    {
+      "name": "cross-encoder/nli-distilroberta-base",
+      "license": "apache-2.0",
+      "labels": {
+        "0": "contradiction",
+        "1": "entailment",
+        "2": "neutral"
+      },
+      "threshold": 0.9,
+      "pack_seconds": 1.072,
+      "pack_pairs": 102,
+      "pack_ms_per_pair": 10.51,
+      "research_seconds": 0.103,
+      "research_pairs": 10,
+      "research_ms_per_pair": 10.33,
+      "pack": {
+        "false_pass_k": 0,
+        "false_pass_n": 178,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.021126
+        ],
+        "false_block_k": 1,
+        "false_block_n": 102,
+        "false_block_rate": 0.009804,
+        "false_block_wilson95": [
+          0.001733,
+          0.053459
+        ],
+        "vetoes": 1,
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "dev-t038"
+        ]
+      },
+      "research": {
+        "false_pass_k": 0,
+        "false_pass_n": 30,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.113517
+        ],
+        "false_block_k": 0,
+        "false_block_n": 10,
+        "false_block_rate": 0.0,
+        "false_block_wilson95": [
+          0.0,
+          0.27754
+        ],
+        "vetoes": 0,
+        "false_pass_ids": [],
+        "false_block_ids": []
+      }
+    },
+    {
+      "name": "cross-encoder/nli-deberta-v3-small",
+      "license": "apache-2.0",
+      "labels": {
+        "0": "contradiction",
+        "1": "entailment",
+        "2": "neutral"
+      },
+      "threshold": 0.9,
+      "pack_seconds": 1.511,
+      "pack_pairs": 102,
+      "pack_ms_per_pair": 14.81,
+      "research_seconds": 0.143,
+      "research_pairs": 10,
+      "research_ms_per_pair": 14.34,
+      "pack": {
+        "false_pass_k": 0,
+        "false_pass_n": 178,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.021126
+        ],
+        "false_block_k": 2,
+        "false_block_n": 102,
+        "false_block_rate": 0.019608,
+        "false_block_wilson95": [
+          0.005394,
+          0.068694
+        ],
+        "vetoes": 2,
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "dev-t038",
+          "dev-t101"
+        ]
+      },
+      "research": {
+        "false_pass_k": 0,
+        "false_pass_n": 30,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.113517
+        ],
+        "false_block_k": 0,
+        "false_block_n": 10,
+        "false_block_rate": 0.0,
+        "false_block_wilson95": [
+          0.0,
+          0.27754
+        ],
+        "vetoes": 0,
+        "false_pass_ids": [],
+        "false_block_ids": []
+      }
+    }
+  ],
+  "picked_reason": "lowest added false-blocks among models that did not raise false-pass; not wired in. AGTM_NLI_DIR stays unset so CI matches the rules baseline."
+}

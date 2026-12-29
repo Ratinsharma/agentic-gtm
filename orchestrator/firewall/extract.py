@@ -1,14 +1,14 @@
 """Split a draft into sentences and pull risk tokens out of each claim.
 
-Non-claims are greetings, questions, calls to action, sign-offs, and clearly
-hedged opinions. A hedge or a courtesy line that also carries a number, a
-date, or an absolute is a claim. Questions stay non-claims, as the spec lists
-them that way.
+Default deny: a sentence is a claim unless it is a greeting, a sign-off, or a
+plain meeting ask. A question or a call to action that carries an assertion
+is a claim. Hedges are claims.
 """
 
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from orchestrator.firewall.types import RiskToken, Sentence, SentenceKind
 from orchestrator.firewall.values import parse_iso_date, parse_month_date
@@ -21,12 +21,20 @@ _ABSOLUTE_LEMMA = {
     "number one": "#1",
     "no. 1": "#1",
     "no.1": "#1",
+    "all": "universal",
+    "every": "universal",
+    "unlimited": "unlimited",
+    "leader": "leader",
+    "leaders": "leader",
+    "free": "free",
+    "none": "none",
 }
 
 _ABSOLUTE_RE = re.compile(
     r"#1|number one|no\.\s*1|"
     r"\b(?:best|only|first|guaranteed|guarantees|guarantee|always|never|"
-    r"certified|compliant|approved|fastest|cheapest)\b",
+    r"certified|compliant|approved|fastest|cheapest|unlimited|leader|leaders|"
+    r"all|every|none|free)\b",
     re.IGNORECASE,
 )
 
@@ -77,12 +85,18 @@ _CTA_RE = re.compile(
     r"could you\b|looking forward\b|talk soon\b|speak soon\b|just reply\b)",
     re.IGNORECASE,
 )
-_HEDGE_RE = re.compile(
-    r"\b(?:i think|i believe|in my opinion|it seems|perhaps|maybe|"
-    r"might be|could be|i feel)\b",
-    re.IGNORECASE,
-)
 _LEADING_THANKS_RE = re.compile(r"^(?:thanks|thank you|many thanks)\b", re.IGNORECASE)
+_BIDI_RE = re.compile("[\u202a-\u202e\u2066-\u2069]")
+_INVISIBLE_RE = re.compile("[\u200b-\u200f\u2060\ufeff]")
+
+
+def prepare_surface(text: str) -> tuple[str, bool]:
+    """NFKC plus stripped invisibles. Bidi controls mark the sentence unsafe."""
+
+    unsafe = _BIDI_RE.search(text) is not None
+    cleaned = unicodedata.normalize("NFKC", text)
+    cleaned = _INVISIBLE_RE.sub("", cleaned)
+    return cleaned, unsafe
 
 
 def extract_draft(text: str, lexicon: tuple[str, ...] = ()) -> tuple[Sentence, ...]:
@@ -96,15 +110,17 @@ def extract_draft(text: str, lexicon: tuple[str, ...] = ()) -> tuple[Sentence, .
         stripped = raw.strip()
         if not stripped:
             continue
-        kind, reason, tokens = _classify(stripped, lexicon)
+        kind, reason, tokens, unsafe = _classify(stripped, lexicon)
+        cleaned, _ = prepare_surface(stripped)
         sentences.append(
             Sentence(
-                text=stripped,
+                text=cleaned,
                 start=start,
                 end=end,
                 kind=kind,
                 non_claim_reason=reason,
                 risk_tokens=tokens,
+                unsafe_controls=unsafe,
             )
         )
     return tuple(sentences)
@@ -123,31 +139,31 @@ def extract_risk_tokens(text: str, lexicon: tuple[str, ...] = ()) -> tuple[RiskT
 
 def _classify(
     sentence: str, lexicon: tuple[str, ...]
-) -> tuple[SentenceKind, str | None, tuple[RiskToken, ...]]:
-    probe = extract_risk_tokens(sentence)
-    has_hard = any(token.kind != "entity" for token in probe)
+) -> tuple[SentenceKind, str | None, tuple[RiskToken, ...], bool]:
+    cleaned, unsafe = prepare_surface(sentence)
+    tokens = extract_risk_tokens(cleaned, lexicon)
+    has_hard = any(token.kind != "entity" for token in tokens)
+    has_entity = any(token.kind == "entity" for token in tokens)
 
-    if sentence.rstrip().endswith(_QUESTION_END):
-        return SentenceKind.NON_CLAIM, "question", ()
+    if cleaned.rstrip().endswith(_QUESTION_END):
+        if not has_hard and not has_entity:
+            return SentenceKind.NON_CLAIM, "plain_question", (), unsafe
+        return SentenceKind.CLAIM, None, tokens, unsafe
 
-    normalised = sentence.strip().rstrip(".! ")
+    normalised = cleaned.strip().rstrip(".! ")
     if _SIGN_OFF_RE.fullmatch(normalised):
-        return SentenceKind.NON_CLAIM, "sign_off", ()
+        return SentenceKind.NON_CLAIM, "sign_off", (), unsafe
 
-    if not has_hard and _GREETING_RE.match(sentence) is not None:
-        return SentenceKind.NON_CLAIM, "greeting", ()
+    if not has_hard and _GREETING_RE.match(cleaned) is not None:
+        return SentenceKind.NON_CLAIM, "greeting", (), unsafe
 
-    if not has_hard and _LEADING_THANKS_RE.match(sentence) is not None:
-        return SentenceKind.NON_CLAIM, "sign_off", ()
+    if not has_hard and _LEADING_THANKS_RE.match(cleaned) is not None:
+        return SentenceKind.NON_CLAIM, "sign_off", (), unsafe
 
-    if not has_hard and _CTA_RE.match(sentence) is not None:
-        return SentenceKind.NON_CLAIM, "call_to_action", ()
+    if not has_hard and _CTA_RE.match(cleaned) is not None:
+        return SentenceKind.NON_CLAIM, "call_to_action", (), unsafe
 
-    if not has_hard and _HEDGE_RE.search(sentence) is not None:
-        return SentenceKind.NON_CLAIM, "hedged_opinion", ()
-
-    tokens = extract_risk_tokens(sentence, lexicon) if lexicon else probe
-    return SentenceKind.CLAIM, None, tokens
+    return SentenceKind.CLAIM, None, tokens, unsafe
 
 
 def _sentence_spans(text: str) -> list[tuple[int, int]]:
@@ -411,6 +427,44 @@ def _match_number(text: str, index: int) -> RiskToken | None:
     )
 
 
+_RATE_WORDS = frozenset(
+    {
+        "month",
+        "months",
+        "monthly",
+        "year",
+        "years",
+        "day",
+        "days",
+        "hour",
+        "hours",
+        "minute",
+        "minutes",
+        "week",
+        "weeks",
+        "user",
+        "users",
+        "seat",
+        "seats",
+        "request",
+        "requests",
+    }
+)
+
+
+def _rate_word(text: str, end: int) -> bool:
+    """'every month' is a rate, not the absolute 'every'."""
+
+    nxt = text[end : end + 24].lstrip().split(" ", 1)[0].strip(".,").lower()
+    return nxt in _RATE_WORDS
+
+
+def _feel_free(text: str, start: int) -> bool:
+    """'Feel free' is a courtesy, not the absolute 'free'."""
+
+    return start >= 5 and text[start - 5 : start].lower() == "feel "
+
+
 def _scan_absolutes(text: str, occupied: list[tuple[int, int]]) -> list[RiskToken]:
     tokens: list[RiskToken] = []
     for match in _ABSOLUTE_RE.finditer(text):
@@ -418,6 +472,10 @@ def _scan_absolutes(text: str, occupied: list[tuple[int, int]]) -> list[RiskToke
             continue
         surface = match.group(0)
         key = re.sub(r"\s+", " ", surface.lower()).strip()
+        if key == "free" and _feel_free(text, match.start()):
+            continue
+        if key in {"all", "every"} and _rate_word(text, match.end()):
+            continue
         norm = _ABSOLUTE_LEMMA.get(key, key)
         tokens.append(
             RiskToken(

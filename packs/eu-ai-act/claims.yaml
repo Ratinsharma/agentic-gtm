@@ -24,6 +24,8 @@ claims:
   - Chapter II
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-1.1-2
   card_id: '1.1'
   counsel_status: pending
@@ -63,6 +65,8 @@ claims:
   - Annex III
   source_url: https://eur-lex.europa.eu/eli/reg/2026/1744/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-1.2-1
   card_id: '1.2'
   counsel_status: pending
@@ -72,6 +76,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-1.2-2
   card_id: '1.2'
   counsel_status: pending
@@ -81,6 +87,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-2.1-1
   card_id: '2.1'
   counsel_status: pending
@@ -94,6 +102,8 @@ claims:
   - Annex III
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-2.1-2
   card_id: '2.1'
   counsel_status: pending
@@ -103,6 +113,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-2.2-1
   card_id: '2.2'
   counsel_status: pending
@@ -119,6 +131,8 @@ claims:
   - Annex III
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-2.2-2
   card_id: '2.2'
   counsel_status: pending
@@ -134,6 +148,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-3.1-1
   card_id: '3.1'
   counsel_status: pending
@@ -149,6 +165,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-3.1-2
   card_id: '3.1'
   counsel_status: pending
@@ -158,6 +176,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-4.1-1
   card_id: '4.1'
   counsel_status: pending
@@ -170,6 +190,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-4.1-2
   card_id: '4.1'
   counsel_status: pending
@@ -179,6 +201,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-4.2-1
   card_id: '4.2'
   counsel_status: pending
@@ -191,6 +215,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-4.2-2
   card_id: '4.2'
   counsel_status: pending
@@ -200,6 +226,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-5.1-1
   card_id: '5.1'
   counsel_status: pending
@@ -212,6 +240,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-5.1-2
   card_id: '5.1'
   counsel_status: pending
@@ -221,6 +251,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-6.1-1
   card_id: '6.1'
   counsel_status: pending
@@ -237,6 +269,8 @@ claims:
   - AI Act
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-6.1-2
   card_id: '6.1'
   counsel_status: pending
@@ -246,6 +280,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-7.1-1
   card_id: '7.1'
   counsel_status: pending
@@ -268,6 +304,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2026/1744/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-7.1-2
   card_id: '7.1'
   counsel_status: pending
@@ -277,6 +315,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-7.2-1
   card_id: '7.2'
   counsel_status: pending
@@ -289,6 +329,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-7.2-2
   card_id: '7.2'
   counsel_status: pending
@@ -298,6 +340,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-7.3-1
   card_id: '7.3'
   counsel_status: pending
@@ -310,6 +354,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-7.3-2
   card_id: '7.3'
   counsel_status: pending
@@ -319,6 +365,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-8.1-1
   card_id: '8.1'
   counsel_status: pending
@@ -331,6 +379,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-8.1-2
   card_id: '8.1'
   counsel_status: pending
@@ -340,6 +390,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-9.1-1
   card_id: '9.1'
   counsel_status: pending
@@ -355,6 +407,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-9.1-2
   card_id: '9.1'
   counsel_status: pending
@@ -364,6 +418,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-10.1-1
   card_id: '10.1'
   counsel_status: pending
@@ -373,6 +429,8 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"
 - id: EU-10.1-2
   card_id: '10.1'
   counsel_status: pending
@@ -385,3 +443,5 @@ claims:
   entities: []
   source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
   as_of: "2026-09-22"
+  owner: eu-ai-act export
+  expires: "2027-09-22"

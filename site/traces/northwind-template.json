@@ -85,7 +85,7 @@
         {
           "claim_text": "Fieldstone records an evidence receipt for every buyer-facing sentence it ships.",
           "verdict": "SUPPORTED",
-          "reason": "every risk token is in FS-RECEIPT; lexical Jaccard 1.00",
+          "reason": "exact live claim FS-RECEIPT",
           "source_type": "approved_claim",
           "source_id": "FS-RECEIPT",
           "url": "https://fieldstone.example/docs/receipts",
@@ -94,12 +94,14 @@
             0,
             80
           ],
-          "source_sha256": "0a92a9d30ca10061bf941793d09e883e7bda724aae48d73e3de3d553cd7077e7"
+          "source_sha256": "0a92a9d30ca10061bf941793d09e883e7bda724aae48d73e3de3d553cd7077e7",
+          "model": "rules",
+          "model_version": "1"
         },
         {
           "claim_text": "Fieldstone Starter costs US$49 per user per month.",
           "verdict": "SUPPORTED",
-          "reason": "every risk token is in FS-PRICE-STARTER; lexical Jaccard 1.00",
+          "reason": "exact live claim FS-PRICE-STARTER",
           "source_type": "approved_claim",
           "source_id": "FS-PRICE-STARTER",
           "url": "https://fieldstone.example/pricing",
@@ -108,12 +110,14 @@
             0,
             50
           ],
-          "source_sha256": "d0cacb1d9bdbb5cde5bdf8d1060ed284389eac94826616ccc73da4dac47b21f4"
+          "source_sha256": "d0cacb1d9bdbb5cde5bdf8d1060ed284389eac94826616ccc73da4dac47b21f4",
+          "model": "rules",
+          "model_version": "1"
         },
         {
           "claim_text": "Northwind Robotics employs 48 people in Cork.",
           "verdict": "SUPPORTED",
-          "reason": "verbatim research quote northwind-robotics-about-0",
+          "reason": "clean research quote northwind-robotics-about-0",
           "source_type": "research",
           "source_id": "northwind-robotics-about-0",
           "url": "https://northwind.example/about",
@@ -122,12 +126,14 @@
             0,
             45
           ],
-          "source_sha256": "eac812e9e778aabe9e51260f957025f962b4235cc965981fe2585e0539d1dd79"
+          "source_sha256": "eac812e9e778aabe9e51260f957025f962b4235cc965981fe2585e0539d1dd79",
+          "model": "rules",
+          "model_version": "1"
         },
         {
           "claim_text": "Northwind Robotics ships warehouse robots from Cork.",
           "verdict": "SUPPORTED",
-          "reason": "verbatim research quote northwind-robotics-about-46",
+          "reason": "clean research quote northwind-robotics-about-46",
           "source_type": "research",
           "source_id": "northwind-robotics-about-46",
           "url": "https://northwind.example/about",
@@ -136,12 +142,14 @@
             46,
             98
           ],
-          "source_sha256": "eac812e9e778aabe9e51260f957025f962b4235cc965981fe2585e0539d1dd79"
+          "source_sha256": "eac812e9e778aabe9e51260f957025f962b4235cc965981fe2585e0539d1dd79",
+          "model": "rules",
+          "model_version": "1"
         },
         {
           "claim_text": "Northwind Robotics opened a service desk in Galway in 2024.",
           "verdict": "SUPPORTED",
-          "reason": "verbatim research quote northwind-robotics-news-0",
+          "reason": "clean research quote northwind-robotics-news-0",
           "source_type": "research",
           "source_id": "northwind-robotics-news-0",
           "url": "https://northwind.example/news",
@@ -150,7 +158,9 @@
             0,
             59
           ],
-          "source_sha256": "10c51d01beb118474d019b8ee3ef70c2c6647b1f3438342109e31e962c2a4773"
+          "source_sha256": "10c51d01beb118474d019b8ee3ef70c2c6647b1f3438342109e31e962c2a4773",
+          "model": "rules",
+          "model_version": "1"
         }
       ]
     }
@@ -159,7 +169,7 @@
     {
       "claim_text": "Fieldstone records an evidence receipt for every buyer-facing sentence it ships.",
       "verdict": "SUPPORTED",
-      "reason": "every risk token is in FS-RECEIPT; lexical Jaccard 1.00",
+      "reason": "exact live claim FS-RECEIPT",
       "source_type": "approved_claim",
       "source_id": "FS-RECEIPT",
       "url": "https://fieldstone.example/docs/receipts",
@@ -168,12 +178,14 @@
         0,
         80
       ],
-      "source_sha256": "0a92a9d30ca10061bf941793d09e883e7bda724aae48d73e3de3d553cd7077e7"
+      "source_sha256": "0a92a9d30ca10061bf941793d09e883e7bda724aae48d73e3de3d553cd7077e7",
+      "model": "rules",
+      "model_version": "1"
     },
     {
       "claim_text": "Fieldstone Starter costs US$49 per user per month.",
       "verdict": "SUPPORTED",
-      "reason": "every risk token is in FS-PRICE-STARTER; lexical Jaccard 1.00",
+      "reason": "exact live claim FS-PRICE-STARTER",
       "source_type": "approved_claim",
       "source_id": "FS-PRICE-STARTER",
       "url": "https://fieldstone.example/pricing",
@@ -182,12 +194,14 @@
         0,
         50
       ],
-      "source_sha256": "d0cacb1d9bdbb5cde5bdf8d1060ed284389eac94826616ccc73da4dac47b21f4"
+      "source_sha256": "d0cacb1d9bdbb5cde5bdf8d1060ed284389eac94826616ccc73da4dac47b21f4",
+      "model": "rules",
+      "model_version": "1"
     },
     {
       "claim_text": "Northwind Robotics employs 48 people in Cork.",
       "verdict": "SUPPORTED",
-      "reason": "verbatim research quote northwind-robotics-about-0",
+      "reason": "clean research quote northwind-robotics-about-0",
       "source_type": "research",
       "source_id": "northwind-robotics-about-0",
       "url": "https://northwind.example/about",
@@ -196,12 +210,14 @@
         0,
         45
       ],
-      "source_sha256": "eac812e9e778aabe9e51260f957025f962b4235cc965981fe2585e0539d1dd79"
+      "source_sha256": "eac812e9e778aabe9e51260f957025f962b4235cc965981fe2585e0539d1dd79",
+      "model": "rules",
+      "model_version": "1"
     },
     {
       "claim_text": "Northwind Robotics ships warehouse robots from Cork.",
       "verdict": "SUPPORTED",
-      "reason": "verbatim research quote northwind-robotics-about-46",
+      "reason": "clean research quote northwind-robotics-about-46",
       "source_type": "research",
       "source_id": "northwind-robotics-about-46",
       "url": "https://northwind.example/about",
@@ -210,12 +226,14 @@
         46,
         98
       ],
-      "source_sha256": "eac812e9e778aabe9e51260f957025f962b4235cc965981fe2585e0539d1dd79"
+      "source_sha256": "eac812e9e778aabe9e51260f957025f962b4235cc965981fe2585e0539d1dd79",
+      "model": "rules",
+      "model_version": "1"
     },
     {
       "claim_text": "Northwind Robotics opened a service desk in Galway in 2024.",
       "verdict": "SUPPORTED",
-      "reason": "verbatim research quote northwind-robotics-news-0",
+      "reason": "clean research quote northwind-robotics-news-0",
       "source_type": "research",
       "source_id": "northwind-robotics-news-0",
       "url": "https://northwind.example/news",
@@ -224,7 +242,9 @@
         0,
         59
       ],
-      "source_sha256": "10c51d01beb118474d019b8ee3ef70c2c6647b1f3438342109e31e962c2a4773"
+      "source_sha256": "10c51d01beb118474d019b8ee3ef70c2c6647b1f3438342109e31e962c2a4773",
+      "model": "rules",
+      "model_version": "1"
     }
   ],
   "injection_events": [],

@@ -134,7 +134,7 @@ def test_empty_span_does_not_overlap_and_guard_flags_quotes():
     updated, events = apply_injection_guard(page, (fact, clean), "https://northwind.example/about")
     by_id = {item.fact_id: item for item in updated}
     assert by_id["poison"].injection_flagged is True
-    assert by_id["headcount"].injection_flagged is False
+    assert by_id["headcount"].injection_flagged is True
     assert events
     assert events[0]["source"] == "https://northwind.example/about"
     assert "decoded_from" not in events[0] or isinstance(events[0].get("decoded_from"), str)

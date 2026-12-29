@@ -17,17 +17,20 @@ is not fictional: it copies card text and leaves `counsel_status` unchanged.
 The extractor splits on newlines and on `.`, `!`, and `?` (not on decimals or
 a short abbreviation list). It then labels each sentence:
 
-- `NON_CLAIM` for a greeting, a question, a call to action, a sign-off, or a
-  clearly hedged opinion that carries no number, date, currency, duration, or
-  absolute.
-- `CLAIM` for everything else. A courtesy line that also states a price or an
-  absolute is a claim.
+- `NON_CLAIM` for a greeting, a sign-off, a plain meeting ask, or a question
+  that carries no number, date, currency, duration, absolute, or named entity.
+  A name in a greeting ("Hello Maya,") stays a greeting.
+- `CLAIM` for everything else. A question that carries an assertion is a claim.
+  "Is the price US$49?" is a claim. A hedge is a claim. A courtesy line that
+  also states a price or an absolute is a claim.
 
 Risk tokens on a claim are numbers, percents, currency, dates, years,
 durations, named entities (capitalised multi-word names, company suffixes, and
 names listed on the pack), and these absolutes and superlatives: best, only,
 first, #1, guaranteed (and guarantee/guarantees), always, never, certified,
-compliant, approved, fastest, cheapest.
+compliant, approved, fastest, cheapest, unlimited, leader, all, every, none,
+free. "every month" is a rate, not the absolute "every". "Feel free" is a
+courtesy, not the absolute "free".
 
 ## Verdicts
 
@@ -43,26 +46,39 @@ Each claim sentence gets one receipt:
 | `quote_char_span` | `[start, end)` of that quote |
 | `source_sha256` | SHA-256 of the approved claim text, or of the whole research page |
 
-`SUPPORTED` by an approved claim requires both of these:
+`SUPPORTED` by an approved claim requires all of these:
 
-1. Every risk token is in that same claim. Numbers and dates must match a
-   declared value or the same surface in the claim text. A stated unit must
-   match (`per month` is not `per year`). An absolute is covered only when
-   that claim uses the same word (guarantee and guarantees count as one).
-2. Lexical Jaccard of the two sentences is at least 0.55. The constant is
-   `LEXICAL_JACCARD_MIN` in `orchestrator/firewall/verify.py`.
+1. The claim is live. It has an owner and an expiry date. An expired claim
+   cannot support. Two claims with the same attribute and different numbers
+   cannot support.
+2. Every number, unit, date, polarity, and absolute in the sentence is in
+   that claim. A stated unit may be a subset of the approved unit (`per month`
+   inside `per user per month`) and may not name a different unit (`per year`).
+   Number words ("five", "twenty-five") count as numbers.
+3. Every content word is covered by the claim after a closed list of
+   function words and general English synonyms (price/cost, seat/user,
+   monthly/month). An extra content word fails support. Company names and
+   sentence ids are not in that list.
+4. A compound split on `;`, but, although, though, whereas, or however must
+   pass on every clause.
 
-`CONTRADICTED` when the sentence is not supported, it lines up with exactly
-one pack claim (at least 80% of its non-numeric words appear in that claim,
-and the runner-up is at least 0.10 behind), and a number or date in the
-sentence is not the claim's number or date.
+`LEXICAL_JACCARD_MIN` (0.55) remains for the prospect-event grader. It is
+not the support gate.
 
-`SUPPORTED` by research when the sentence is about the prospect named on the
-fact, every risk token and entity appears verbatim in the quote, at least 72%
-of the sentence's content words appear in the quote, the page has a SHA-256,
-and the injection guard did not flag the quote. A different number on an
-otherwise close sentence is `CONTRADICTED`. Flagged quotes and missing hashes
-are not evidence.
+`CONTRADICTED` when the sentence is close to one live claim (coverage at
+least 0.75) and a number or the polarity disagrees. An added absolute alone
+stays `UNSUPPORTED`.
+
+`SUPPORTED` by research when the sentence is about the entity named on the
+fact, the numbers and polarity match the quote, content words are covered,
+the page has a SHA-256, and the page is clean. A page with any injection hit
+is untrusted as a whole, even when the caller left `injection_flagged` false
+and the quote slice itself is clean. A different number on an otherwise close
+sentence is `CONTRADICTED`. Flagged quotes and missing hashes are not evidence.
+
+A local entailment model may veto a `SUPPORTED` receipt. It cannot approve
+an `UNSUPPORTED` one. With `AGTM_NLI_DIR` unset, the veto does not run.
+Receipts record `model` and `model_version` (`rules` / `1` on this path).
 
 Anything else is `UNSUPPORTED`.
 
@@ -91,42 +107,40 @@ Thanks
 The draft is `BLOCKED`. The blocked list contains the US$99 sentence and the
 40% sentence.
 
-A true paraphrase is also blocked. "The Starter plan is priced at US$49 for
-each seat monthly." names the approved price and still fails the 0.55 overlap
-gate, so the verdict is `UNSUPPORTED`. That is a false block: the words moved
-too far from the approved sentence.
+A true paraphrase of the starter price is supported. "The Starter plan is
+priced at US$49 for each seat monthly." is `SUPPORTED` by FS-PRICE-STARTER.
+Jaccard overlap with the approved sentence can still sit under 0.55. That
+overlap number is no longer the gate.
 
 ## Honest limits
 
-Lexical checks block paraphrases that are true (false blocks). They can also
-miss a risky wording that is not in the risk-token list when the rest of the
-sentence still clears 0.55. "Fieldstone Starter costs US$49 per user per month
-unlimited." stays `SUPPORTED`, because "unlimited" is not a risk token and the
-overlap with FS-PRICE-STARTER stays above the threshold.
+An extra content word is a false block when the sentence is true and the
+word is not in the closed synonym list. The dev set measures that rate. It
+is not zero by construction on wording this list has never seen.
 
-Questions are non-claims even when they contain a number. "Is the price
-US$49?" does not block a draft. The spec treats questions as non-claims. A
-sender can hide an assertion behind a question mark, and this firewall will
-not catch it.
+"Fieldstone Starter costs US$49 per user per month unlimited." is
+`UNSUPPORTED`. "unlimited" is an absolute, and the approved price claim does
+not state it.
 
-Sentences that are not greetings, questions, calls to action, sign-offs, or
-hedged opinions are claims. "Just circling back." is a claim with no source,
-so it blocks the draft. Small talk has to stay inside those five shapes, or
-the writer has to drop it.
+"Is the price US$49?" is a claim. It blocks a draft unless a live claim
+supports that price as a question. A question with no number and no name
+("How is the rollout going?") stays a non-claim.
 
-Research support is verbatim. A prospect fact that says "48 people" does not
-support "about 50 people". It also does not support a sentence that only
-shares the company name and then invents a new predicate: the word-overlap
-gate rejects that. A quote taken from a span the injection guard flagged is
-ignored, which is fail closed and can drop a real sentence that happened to
-sit next to an injection.
+"Just circling back." is a claim with no source, so it blocks the draft.
+Small talk has to stay inside greeting, sign-off, or a plain meeting ask, or
+the writer has to drop it. A hedge ("I think this might be useful.") is a
+claim and blocks when no claim covers it.
 
-There is no model call on this path. An optional LLM verifier is key-gated
-and lives in the agent loop (Phase 1b). With no key, that verifier does not
-run and does not write a number. It cannot mark a sentence SUPPORTED.
-This firewall does not read API keys. An internal error still blocks the
-draft and puts one synthetic receipt on the blocked list, with reason
-`firewall internal error: <ExceptionType>`.
+Research support is still narrow. A prospect fact that says "48 people" does
+not support "about 50 people". A quote from a page that contains an injection
+instruction is ignored, even when the quote slice is clean. That is fail
+closed and can drop a real sentence that sat on a poisoned page.
+
+The local entailment model can only block. It is off unless `AGTM_NLI_DIR`
+points at an ONNX directory. A hosted LLM verifier is still Phase 1b and is
+not on this path. This firewall does not read API keys. An internal error
+still blocks the draft and puts one synthetic receipt on the blocked list,
+with reason `firewall internal error: <ExceptionType>`.
 
 Receipts and injection events are stored on the run trace described in
 [TRACE-SCHEMA.md](TRACE-SCHEMA.md).

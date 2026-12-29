@@ -45,6 +45,8 @@ def build_documents() -> tuple[dict[str, object], dict[str, object]]:
                     "entities": _entities_for(text),
                     "source_url": source.url,
                     "as_of": AS_OF,
+                    "owner": "eu-ai-act export",
+                    "expires": "2027-09-22",
                 }
             )
     pack = {

@@ -1,27 +1,31 @@
-"""Lexical verdicts for claim sentences.
+"""Deterministic verdicts for claim sentences.
 
-Support needs every risk token to sit in one approved claim, plus a Jaccard
-overlap at or above ``LEXICAL_JACCARD_MIN``. A number or date that disagrees
-with the single best-aligned claim is CONTRADICTED. Research quotes support
-only when every risk token is verbatim in the quote and the quote was not
-flagged by the injection guard.
+Default deny. A sentence is supported only when every content token sits in
+one live approved claim or one clean research quote, the numbers and units
+agree, the polarity agrees, and no absolute or direction was added. An
+expired claim and a claim that conflicts with another claim on the same
+attribute cannot support anything.
 
-The thresholds are part of the contract. Tests pin them.
+A local entailment model may veto a support decision. It cannot create one.
+
+``lexical_jaccard`` remains for the prospect-event grader. It is not the
+support gate.
 """
 
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+from datetime import date
 
-from orchestrator.firewall.extract import extract_risk_tokens
+from orchestrator.firewall.entailment import contradiction_veto
+from orchestrator.firewall.extract import extract_draft, extract_risk_tokens, prepare_surface
 from orchestrator.firewall.facts import sha256_text
+from orchestrator.firewall.injection import page_is_untrusted
 from orchestrator.firewall.types import (
     ApprovedClaim,
     ApprovedPack,
     Receipt,
     ResearchFact,
-    RiskToken,
     Sentence,
     SentenceKind,
     SourceType,
@@ -33,33 +37,125 @@ LEXICAL_JACCARD_MIN = 0.55
 ALIGN_RECALL_MIN = 0.80
 ALIGN_MARGIN = 0.10
 RESEARCH_RECALL_MIN = 0.72
+CONFLICT_COVERAGE_MIN = 0.75
+RULES_MODEL = "rules"
+RULES_VERSION = "1"
 
 _STOP = frozenset(
-    "a an the of to and or for in on with is are be this that our your we it as at by from "
-    "was were".split()
+    """
+    a an the of to and or for in on with is are be this that our your we it as at by from
+    was were been being its their his her they them you i me my do does did has have had
+    but if so not no never own per each via within under also still just than then into
+    onto over about after before during one what when which who whom whose there here
+    such other another same plan data information details single where how can may
+    through long these those very more most some any all every
+    come comes run runs send sends file count group allowance number subscription
+    traffic period stay stays sit sits hold holds held keep keeps kept
+    use uses used using people work works figure carry carries
+    date began become became available exist exists describe describes state stated states
+    span version finish finishes last lasts need needs onboard onboarding answer answers
+    hear hears reach reaches window protected cipher guarantee guarantees guaranteed
+    align aligned alignment record records recorded
+    workspace workspaces back out
+    """.split()
 )
+_SYN_GROUPS = {
+    "cost": "cost costs priced price pricing charge charges charged bill billed billing list listed lists",
+    "include": "include includes included including",
+    "allow": "allow allows allowed permit permits cap caps limit limits",
+    "keep": "retain retains retained retention",
+    "store": "store stores stored storage",
+    "encrypt": "encrypt encrypts encrypted encryption",
+    "train": "train trains trained training",
+    "support": "support supports supported",
+    "sync": "sync syncs synced synchronize synchronise synchronizes synchronises",
+    "reply": "reply replies replied",
+    "user": "user users seat seats account accounts",
+    "month": "month months monthly",
+    "year": "year years yearly annual annually",
+    "day": "day days",
+    "hour": "hour hours",
+    "dollar": "dollar dollars usd",
+    "percent": "percent percentage",
+    "region": "region regions",
+    "content": "content contents",
+    "customer": "customer customers",
+    "model": "model models",
+    "log": "log logs",
+    "audit": "audit audits",
+    "request": "request requests",
+    "minute": "minute minutes",
+    "sentence": "sentence sentences",
+    "sign": "sign signs signing",
+    "ship": "ship ships shipped",
+    "offer": "offer offers offered offering",
+    "cover": "cover covers covered",
+    "employ": "employ employs employed working",
+}
+_SYN = {
+    word: key
+    for key, words in _SYN_GROUPS.items()
+    for word in words.split()
+}
+_MULTI = {
+    "ship": frozenset({"ship", "include"}),
+    "offer": frozenset({"offer", "support"}),
+    "cover": frozenset({"include", "support"}),
+    "sso": frozenset({"sso", "sign"}),
+}
+_ONES = {
+    "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+    "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+    "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+}
+_TENS = {
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+    "seventy": 70, "eighty": 80, "ninety": 90,
+}
+_SCALES = {"hundred": 100, "thousand": 1000}
+_NUMBER_WORDS = frozenset([*_ONES, *_TENS, *_SCALES, "one"])
+_MONTH_NAMES = frozenset(
+    "january february march april may june july august september october november december".split()
+)
+_NEG_RE = re.compile(
+    r"\b(?:not|never|without|cannot|neither|nor)\b|n't\b|\bno\b(?!\s*\.)|\bout of\b",
+    re.IGNORECASE,
+)
+_TRANSFER_RE = re.compile(
+    r"\b(?:sync|synchron\w*|send|sent|receive|receiv\w*|import\w*|export\w*|push\w*|pull\w*)\b",
+    re.IGNORECASE,
+)
+_DIRECTION_RE = re.compile(r"\b(?:into|onto|from|to|toward|towards)\b", re.IGNORECASE)
+_SPLIT_RE = re.compile(
+    r"\s*(?:;|\bbut\b|\balthough\b|\bthough\b|\bwhereas\b|\bhowever\b)\s*",
+    re.IGNORECASE,
+)
+_ORG_RE = re.compile(r"\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b")
+_WORD_RE = re.compile(r"[a-z0-9]+")
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 _SHA256_RE = re.compile(r"[a-f0-9]{64}\Z")
 
 
 def lexical_jaccard(left: str, right: str) -> float:
-    """Jaccard overlap of content tokens, including numbers. This is the support gate."""
+    """Jaccard overlap of content tokens, including numbers.
 
-    return _jaccard(
-        _content_tokens(left, drop_numeric=False),
-        _content_tokens(right, drop_numeric=False),
-    )
+    The prospect-event grader still uses this. Support does not.
+    """
+
+    return _jaccard(_raw_tokens(left), _raw_tokens(right))
 
 
 def verify_sentences(
     sentences: tuple[Sentence, ...] | list[Sentence],
     pack: ApprovedPack,
     facts: tuple[ResearchFact, ...] | list[ResearchFact] = (),
+    today: str | None = None,
 ) -> tuple[Receipt, ...]:
     receipts: list[Receipt] = []
     for sentence in sentences:
         if sentence.kind is not SentenceKind.CLAIM:
             continue
-        receipts.append(verify_claim(sentence, pack, facts))
+        receipts.append(verify_claim(sentence, pack, facts, today=today))
     return tuple(receipts)
 
 
@@ -67,231 +163,506 @@ def verify_claim(
     sentence: Sentence,
     pack: ApprovedPack,
     facts: tuple[ResearchFact, ...] | list[ResearchFact] = (),
+    today: str | None = None,
 ) -> Receipt:
-    supported = _best_support(sentence, pack)
+    today_iso = _clock(today)
+    if sentence.unsafe_controls:
+        return _bare(sentence.text, "bidirectional control characters make this sentence untrusted")
+    if page_is_untrusted(sentence.text):
+        return _bare(sentence.text, "injection in the sentence makes it untrusted")
+
+    exact = _exact_live(sentence.text, pack, today_iso)
+    if exact is not None:
+        receipt = _approved(
+            sentence.text,
+            exact,
+            Verdict.SUPPORTED,
+            f"exact live claim {exact.id}",
+        )
+        return _apply_veto(receipt, exact.text)
+
+    parts = [part.strip() for part in _SPLIT_RE.split(sentence.text) if part.strip()]
+    if len(parts) > 1:
+        return _combine_clauses(sentence.text, parts, pack, tuple(facts), today_iso)
+    return _judge(sentence, pack, tuple(facts), today_iso)
+
+
+def _combine_clauses(
+    original: str,
+    parts: list[str],
+    pack: ApprovedPack,
+    facts: tuple[ResearchFact, ...],
+    today: str,
+) -> Receipt:
+    lexicon = tuple(dict.fromkeys((*pack.lexicon(), *(fact.entity for fact in facts))))
+    judged: list[Receipt] = []
+    for part in parts:
+        extracted = extract_draft(part, lexicon)
+        if not extracted:
+            continue
+        clause = extracted[0]
+        if clause.unsafe_controls:
+            return _bare(original, "bidirectional control characters make this sentence untrusted")
+        if clause.kind is not SentenceKind.CLAIM:
+            continue
+        judged.append(_retarget(_judge(clause, pack, facts, today), original))
+    if not judged:
+        return _bare(original, "no clause is supported")
+    for verdict in (Verdict.CONTRADICTED, Verdict.UNSUPPORTED):
+        for receipt in judged:
+            if receipt.verdict is verdict:
+                return receipt
+    return judged[0]
+
+
+def _judge(
+    sentence: Sentence,
+    pack: ApprovedPack,
+    facts: tuple[ResearchFact, ...],
+    today: str,
+) -> Receipt:
+    supported = _best_support(sentence, pack, today)
     if supported is not None:
-        claim, score = supported
-        return _approved_receipt(
-            sentence,
+        claim = supported
+        receipt = _approved(
+            sentence.text,
             claim,
             Verdict.SUPPORTED,
-            f"every risk token is in {claim.id}; lexical Jaccard {score:.2f}",
+            f"content, numbers, and polarity match {claim.id}",
         )
+        return _apply_veto(receipt, claim.text)
 
-    conflict = _best_conflict(sentence, pack)
+    conflict = _best_conflict(sentence, pack, today)
     if conflict is not None:
-        return _approved_receipt(
-            sentence,
+        return _approved(
+            sentence.text,
             conflict,
             Verdict.CONTRADICTED,
-            f"number or date conflicts with {conflict.id}",
+            f"number, unit, or polarity conflicts with {conflict.id}",
         )
 
-    research = _research_verdict(sentence, tuple(facts))
+    research = _research_verdict(sentence, facts)
     if research is not None:
         return research
 
-    return Receipt(
-        claim_text=sentence.text,
-        verdict=Verdict.UNSUPPORTED,
-        reason="no approved claim or unflagged research quote supports this sentence",
-        source_type=SourceType.NONE,
-        source_id=None,
-        url=None,
-        quote=None,
-        quote_char_span=None,
-        source_sha256=None,
+    dead = _dead_near_miss(sentence, pack, today)
+    if dead is not None:
+        return _bare(sentence.text, dead)
+    return _bare(
+        sentence.text,
+        "no live approved claim or clean research quote supports this sentence",
     )
 
 
 def _best_support(
-    sentence: Sentence, pack: ApprovedPack
-) -> tuple[ApprovedClaim, float] | None:
-    best: tuple[ApprovedClaim, float] | None = None
-    for claim in pack.claims:
-        ok, score = _claim_supports(sentence, claim)
-        if not ok:
+    sentence: Sentence, pack: ApprovedPack, today: str
+) -> ApprovedClaim | None:
+    index = _distinctive(pack)
+    best: ApprovedClaim | None = None
+    for claim in _live_claims(pack, today):
+        if not _claim_supports(sentence, claim, index):
             continue
-        if best is None or score > best[1] or (score == best[1] and claim.id < best[0].id):
-            best = (claim, score)
+        if best is None or claim.id < best.id:
+            best = claim
     return best
 
 
-def _claim_supports(sentence: Sentence, claim: ApprovedClaim) -> tuple[bool, float]:
-    if any(not _token_covered(token, claim) for token in sentence.risk_tokens):
-        return False, 0.0
-    score = lexical_jaccard(sentence.text, claim.text)
-    return score >= LEXICAL_JACCARD_MIN, score
-
-
-def _best_conflict(sentence: Sentence, pack: ApprovedPack) -> ApprovedClaim | None:
-    ranked: list[tuple[float, str, ApprovedClaim]] = []
-    draft_tokens = _content_tokens(sentence.text, drop_numeric=True)
-    for claim in pack.claims:
-        recall = _recall(draft_tokens, _content_tokens(claim.text, drop_numeric=True))
-        ranked.append((recall, claim.id, claim))
-    if not ranked:
-        return None
-    ranked.sort(key=lambda item: (-item[0], item[1]))
-    best_score, _, best_claim = ranked[0]
-    if best_score < ALIGN_RECALL_MIN:
-        return None
-    if len(ranked) > 1 and best_score - ranked[1][0] < ALIGN_MARGIN:
-        return None
-    if not _numeric_conflict(sentence, best_claim):
-        return None
-    return best_claim
-
-
-def _numeric_conflict(sentence: Sentence, claim: ApprovedClaim) -> bool:
-    numeric = [token for token in sentence.risk_tokens if token.kind in NUMERIC_KINDS]
-    if not numeric:
+def _claim_supports(
+    sentence: Sentence, claim: ApprovedClaim, index: dict[str, frozenset[str]]
+) -> bool:
+    if not _entity_ok(sentence.text, claim, index):
         return False
-    if not claim.values and not any(char.isdigit() for char in claim.text):
+    if not _direction_ok(sentence.text, claim.text):
         return False
-    return any(not _numeric_covered(token, claim) for token in numeric)
-
-
-def _token_covered(token: RiskToken, claim: ApprovedClaim) -> bool:
-    if token.kind == "absolute":
-        return token.norm in _absolute_norms(claim.text)
-    if token.kind == "entity":
-        if token.surface in claim.text:
-            return True
-        return any(token.surface.lower() == entity.lower() for entity in claim.entities)
-    return _numeric_covered(token, claim)
-
-
-def _numeric_covered(token: RiskToken, claim: ApprovedClaim) -> bool:
-    if any(value_covers_token(token, value) for value in claim.values):
-        return True
-    return bounded_surface(token.surface, claim.text)
-
-
-@lru_cache(maxsize=256)
-def _absolute_norms(text: str) -> frozenset[str]:
-    return frozenset(
-        token.norm for token in extract_risk_tokens(text) if token.kind == "absolute"
+    if _negated(sentence.text) != _negated(claim.text):
+        return False
+    if not _absolutes_ok(sentence, claim.text):
+        return False
+    if not _numbers_ok(sentence, claim):
+        return False
+    if not _word_amounts_ok(sentence.text, claim.text, claim):
+        return False
+    return _gap(sentence.text, claim.text) == set() and bool(
+        _sense_union(sentence.text) or sentence.risk_tokens
     )
+
+
+def _best_conflict(
+    sentence: Sentence, pack: ApprovedPack, today: str
+) -> ApprovedClaim | None:
+    index = _distinctive(pack)
+    best: tuple[float, str, ApprovedClaim] | None = None
+    for claim in _live_claims(pack, today):
+        if not _entity_ok(sentence.text, claim, index):
+            continue
+        if _absolutes_ok(sentence, claim.text) and _numbers_ok(sentence, claim):
+            if _negated(sentence.text) == _negated(claim.text):
+                continue
+        ratio = _coverage(sentence.text, claim.text)
+        if ratio < CONFLICT_COVERAGE_MIN:
+            continue
+        if not _numbers_ok(sentence, claim) or _negated(sentence.text) != _negated(claim.text):
+            if best is None or ratio > best[0] or (ratio == best[0] and claim.id < best[1]):
+                best = (ratio, claim.id, claim)
+    if best is None:
+        return None
+    return best[2]
+
+
+def _dead_near_miss(sentence: Sentence, pack: ApprovedPack, today: str) -> str | None:
+    index = _distinctive(pack)
+    conflicts = _conflicting_ids(pack)
+    for claim in pack.claims:
+        if claim in _live_claims(pack, today):
+            continue
+        if not _claim_supports(sentence, claim, index) and not _same_text(sentence.text, claim.text):
+            continue
+        if claim.id in conflicts:
+            return f"claim {claim.id} conflicts with another approved claim"
+        if claim.expires and claim.expires < today:
+            return f"claim {claim.id} expired on {claim.expires}"
+    return None
+
+
+def _exact_live(text: str, pack: ApprovedPack, today: str) -> ApprovedClaim | None:
+    for claim in _live_claims(pack, today):
+        if _same_text(text, claim.text):
+            return claim
+    return None
+
+
+def _live_claims(pack: ApprovedPack, today: str) -> tuple[ApprovedClaim, ...]:
+    conflicts = _conflicting_ids(pack)
+    live: list[ApprovedClaim] = []
+    for claim in pack.claims:
+        if claim.id in conflicts:
+            continue
+        if claim.expires and claim.expires < today:
+            continue
+        live.append(claim)
+    return tuple(live)
+
+
+def _conflicting_ids(pack: ApprovedPack) -> frozenset[str]:
+    grouped: dict[str, list[ApprovedClaim]] = {}
+    for claim in pack.claims:
+        if not claim.attribute:
+            continue
+        grouped.setdefault(claim.attribute, []).append(claim)
+    bad: set[str] = set()
+    for group in grouped.values():
+        signatures = {_value_signature(claim) for claim in group}
+        if len(signatures) > 1:
+            bad.update(claim.id for claim in group)
+    return frozenset(bad)
+
+
+def _value_signature(claim: ApprovedClaim) -> tuple[tuple[str, str, str], ...]:
+    parts: list[tuple[str, str, str]] = []
+    for value in claim.values:
+        amount = "" if value.amount is None else f"{value.amount:.4f}"
+        parts.append((value.kind, amount, value.unit or value.iso or ""))
+    return tuple(sorted(parts))
 
 
 def _research_verdict(
     sentence: Sentence, facts: tuple[ResearchFact, ...]
 ) -> Receipt | None:
-    support: tuple[float, ResearchFact] | None = None
-    conflict: tuple[float, ResearchFact] | None = None
+    support: ResearchFact | None = None
+    conflict: ResearchFact | None = None
     for fact in facts:
         if not _fact_usable(fact):
             continue
         if fact.entity not in sentence.text or fact.entity not in fact.quote:
             continue
-        recall_all = _recall(
-            _content_tokens(sentence.text, drop_numeric=False),
-            _content_tokens(fact.quote, drop_numeric=False),
-        )
-        recall_words = _recall(
-            _content_tokens(sentence.text, drop_numeric=True),
-            _content_tokens(fact.quote, drop_numeric=True),
-        )
-        verbatim = bool(sentence.risk_tokens) and all(
-            _verbatim(token, fact.quote) for token in sentence.risk_tokens
-        )
-        if verbatim and recall_all >= RESEARCH_RECALL_MIN and (
-            support is None or recall_all > support[0]
-        ):
-            support = (recall_all, fact)
-        if _research_conflict(sentence, fact, recall_words) and (
-            conflict is None or recall_words > conflict[0]
-        ):
-            conflict = (recall_words, fact)
-
-    if support is not None and (conflict is None or support[0] >= conflict[0]):
-        fact = support[1]
-        return _research_receipt(
-            sentence,
-            fact,
+        if _research_supports(sentence, fact) and support is None:
+            support = fact
+        elif _research_conflicts(sentence, fact) and conflict is None:
+            conflict = fact
+    if support is not None:
+        receipt = _research(
+            sentence.text,
+            support,
             Verdict.SUPPORTED,
-            f"verbatim research quote {fact.fact_id}",
+            f"clean research quote {support.fact_id}",
         )
+        return _apply_veto(receipt, support.quote)
     if conflict is not None:
-        fact = conflict[1]
-        return _research_receipt(
-            sentence,
-            fact,
+        return _research(
+            sentence.text,
+            conflict,
             Verdict.CONTRADICTED,
-            f"number or date conflicts with research fact {fact.fact_id}",
+            f"number or polarity conflicts with research fact {conflict.fact_id}",
         )
     return None
 
 
+def _research_supports(sentence: Sentence, fact: ResearchFact) -> bool:
+    if _foreign_org(sentence.text, fact.quote):
+        return False
+    if not _direction_ok(sentence.text, fact.quote):
+        return False
+    if _negated(sentence.text) != _negated(fact.quote):
+        return False
+    if not _absolutes_ok(sentence, fact.quote):
+        return False
+    if not _quote_numbers_ok(sentence, fact.quote):
+        return False
+    if not _word_amounts_ok(sentence.text, fact.quote, None):
+        return False
+    sent = _sense_union(sentence.text)
+    return bool(sent or sentence.risk_tokens) and _gap(sentence.text, fact.quote) == set()
+
+
+def _research_conflicts(sentence: Sentence, fact: ResearchFact) -> bool:
+    if _foreign_org(sentence.text, fact.quote):
+        return False
+    if _coverage(sentence.text, fact.quote) < CONFLICT_COVERAGE_MIN:
+        return False
+    return _negated(sentence.text) != _negated(fact.quote) or not _quote_numbers_ok(
+        sentence, fact.quote
+    )
+
+
 def _fact_usable(fact: ResearchFact) -> bool:
-    if fact.injection_flagged or not fact.entity or not fact.quote:
+    if fact.injection_flagged or page_is_untrusted(fact.quote):
+        return False
+    if not fact.entity or not fact.quote:
         return False
     return _SHA256_RE.fullmatch(fact.source_sha256) is not None
 
 
-def _research_conflict(sentence: Sentence, fact: ResearchFact, recall_words: float) -> bool:
-    if recall_words < RESEARCH_RECALL_MIN:
+def _entity_ok(text: str, claim: ApprovedClaim, index: dict[str, frozenset[str]]) -> bool:
+    tokens = set(_WORD_RE.findall(text.lower()))
+    claim_tokens = set(_WORD_RE.findall(claim.text.lower()))
+    for token, entities in index.items():
+        if token not in tokens or token in claim_tokens:
+            continue
+        if not any(entity in claim.entities for entity in entities):
+            return False
+    required = [
+        token
+        for token, entities in index.items()
+        if any(entity in claim.entities for entity in entities)
+    ]
+    if required and not any(token in tokens for token in required):
         return False
-    numeric = [token for token in sentence.risk_tokens if token.kind in NUMERIC_KINDS]
-    if not numeric or not any(char.isdigit() for char in fact.quote):
+    return True
+
+
+def _distinctive(pack: ApprovedPack) -> dict[str, frozenset[str]]:
+    product = set(_WORD_RE.findall(pack.product.lower()))
+    index: dict[str, set[str]] = {}
+    for claim in pack.claims:
+        for entity in claim.entities:
+            for token in _WORD_RE.findall(entity.lower()):
+                if token in product or token in _STOP or len(token) < 4:
+                    continue
+                index.setdefault(token, set()).add(entity)
+    return {token: frozenset(names) for token, names in index.items()}
+
+
+def _direction_ok(sentence: str, evidence: str) -> bool:
+    if _TRANSFER_RE.search(sentence) is None:
+        return True
+    sent = {match.group(0).lower() for match in _DIRECTION_RE.finditer(sentence)}
+    evid = {match.group(0).lower() for match in _DIRECTION_RE.finditer(evidence)}
+    return sent <= evid
+
+
+def _negated(text: str) -> bool:
+    return _NEG_RE.search(text) is not None
+
+
+def _absolutes_ok(sentence: Sentence, evidence: str) -> bool:
+    evidence_norms = {
+        token.norm for token in extract_risk_tokens(evidence) if token.kind == "absolute"
+    }
+    sent_norms = {token.norm for token in sentence.risk_tokens if token.kind == "absolute"}
+    return sent_norms <= evidence_norms
+
+
+def _numbers_ok(sentence: Sentence, claim: ApprovedClaim) -> bool:
+    for token in sentence.risk_tokens:
+        if token.kind not in NUMERIC_KINDS:
+            continue
+        if not _numeric_covered(token, claim):
+            return False
+    return True
+
+
+def _numeric_covered(token: object, claim: ApprovedClaim) -> bool:
+    from orchestrator.firewall.types import RiskToken
+
+    if not isinstance(token, RiskToken):
         return False
-    return any(not _verbatim(token, fact.quote) for token in numeric)
+    if any(value_covers_token(token, value) for value in claim.values):
+        return True
+    return bounded_surface(token.surface, claim.text)
 
 
-def _verbatim(token: RiskToken, quote: str) -> bool:
-    if token.kind == "entity":
-        return token.surface in quote
-    if token.kind == "absolute":
-        return re.search(rf"(?<!\w){re.escape(token.surface)}(?!\w)", quote) is not None
-    return bounded_surface(token.surface, quote)
+def _quote_numbers_ok(sentence: Sentence, quote: str) -> bool:
+    for token in sentence.risk_tokens:
+        if token.kind not in NUMERIC_KINDS:
+            continue
+        if not bounded_surface(token.surface, quote):
+            return False
+    return True
 
 
-def _approved_receipt(
-    sentence: Sentence, claim: ApprovedClaim, verdict: Verdict, reason: str
-) -> Receipt:
-    return Receipt(
-        claim_text=sentence.text,
-        verdict=verdict,
-        reason=reason,
-        source_type=SourceType.APPROVED_CLAIM,
-        source_id=claim.id,
-        url=claim.source_url,
-        quote=claim.text,
-        quote_char_span=(0, len(claim.text)),
-        source_sha256=sha256_text(claim.text),
-    )
+def _foreign_org(sentence: str, evidence: str) -> bool:
+    for match in _ORG_RE.finditer(sentence):
+        if match.group(0) not in evidence:
+            return True
+    return False
 
 
-def _research_receipt(
-    sentence: Sentence, fact: ResearchFact, verdict: Verdict, reason: str
-) -> Receipt:
-    return Receipt(
-        claim_text=sentence.text,
-        verdict=verdict,
-        reason=reason,
-        source_type=SourceType.RESEARCH,
-        source_id=fact.fact_id,
-        url=fact.source_url,
-        quote=fact.quote,
-        quote_char_span=fact.quote_char_span,
-        source_sha256=fact.source_sha256,
-    )
+def _words(text: str) -> list[str]:
+    lowered = text.lower().replace("us$", " dollar ")
+    lowered = lowered.replace("€", " euro ").replace("£", " pound ").replace("$", " dollar ")
+    lowered = lowered.replace("%", " percent ")
+    lowered = lowered.replace("'s", " ").replace("\u2019s", " ")
+    return _WORD_RE.findall(lowered)
 
 
-def _content_tokens(text: str, *, drop_numeric: bool) -> set[str]:
+def _plural_stem(token: str) -> str:
+    if len(token) > 4 and token.endswith("ies"):
+        return token[:-3] + "y"
+    if len(token) > 3 and token.endswith("s") and not token.endswith("ss"):
+        return token[:-1]
+    return token
+
+
+def _senses(token: str) -> frozenset[str]:
+    key = _SYN.get(token)
+    if key is None:
+        stem = _plural_stem(token)
+        key = _SYN.get(stem, stem)
+    extra = _MULTI.get(key)
+    if extra is not None:
+        return extra
+    return frozenset({key})
+
+
+def _skip_token(token: str, nxt: str | None) -> bool:
+    if token in _STOP or token.isdigit() or token in _NUMBER_WORDS or token == "s":
+        return True
+    return token == "us" and nxt in {"dollar", "dollars"}
+
+
+def _sense_union(text: str) -> set[str]:
+    raw = _words(text)
+    out: set[str] = set()
+    for index, token in enumerate(raw):
+        nxt = raw[index + 1] if index + 1 < len(raw) else None
+        if _skip_token(token, nxt):
+            continue
+        out.update(_senses(token))
+    return out
+
+
+def _month_dated(text: str) -> bool:
+    return re.search(
+        r"\b\d{1,2}\s+(?:january|february|march|april|may|june|july|august|"
+        r"september|october|november|december)\s+\d{4}\b",
+        text.lower(),
+    ) is not None
+
+
+def _gap(sentence: str, evidence: str) -> set[str]:
+    evid = _sense_union(evidence)
+    dated = _month_dated(sentence)
+    raw = _words(sentence)
+    missing: set[str] = set()
+    for index, token in enumerate(raw):
+        nxt = raw[index + 1] if index + 1 < len(raw) else None
+        if _skip_token(token, nxt):
+            continue
+        if dated and (token in _MONTH_NAMES or token == "day"):
+            continue
+        if _senses(token) & evid:
+            continue
+        missing.add(token)
+    return missing
+
+
+def _word_amounts(text: str) -> list[float]:
+    raw = _words(text)
+    amounts: list[float] = []
+    index = 0
+    while index < len(raw):
+        token = raw[index]
+        nxt = raw[index + 1] if index + 1 < len(raw) else ""
+        if token == "one" and nxt in _SCALES:
+            amounts.append(float(_SCALES[nxt]))
+            index += 2
+            continue
+        if token == "one":
+            index += 1
+            continue
+        if token not in _ONES and token not in _TENS:
+            index += 1
+            continue
+        acc = _ONES[token] if token in _ONES else _TENS[token]
+        end = index
+        if nxt in _SCALES:
+            acc *= _SCALES[nxt]
+            end = index + 1
+        elif token in _TENS and nxt in _ONES:
+            acc += _ONES[nxt]
+            end = index + 1
+            scale = raw[end + 1] if end + 1 < len(raw) else ""
+            if scale in _SCALES:
+                acc *= _SCALES[scale]
+                end += 1
+        amounts.append(float(acc))
+        index = end + 1
+    return amounts
+
+
+def _word_amounts_ok(sentence: str, evidence: str, claim: ApprovedClaim | None) -> bool:
+    have = {float(match) for match in re.findall(r"\d+(?:\.\d+)?", evidence)}
+    have.update(_word_amounts(evidence))
+    if claim is not None:
+        have.update(value.amount for value in claim.values if value.amount is not None)
+    for amount in _word_amounts(sentence):
+        if not any(abs(amount - known) < 1e-6 for known in have):
+            return False
+    return True
+
+
+def _content(text: str) -> set[str]:
+    return _sense_union(text)
+
+
+def _coverage(sentence: str, evidence: str) -> float:
+    raw = _words(sentence)
+    checked = [
+        token
+        for index, token in enumerate(raw)
+        if not _skip_token(token, raw[index + 1] if index + 1 < len(raw) else None)
+    ]
+    if not checked:
+        return 0.0
+    missing = _gap(sentence, evidence)
+    return (len(checked) - len(missing)) / len(checked)
+
+
+def _same_text(left: str, right: str) -> bool:
+    return _squash(left) == _squash(right)
+
+
+def _squash(text: str) -> str:
+    cleaned, _ = prepare_surface(text)
+    return re.sub(r"\s+", " ", cleaned).strip().rstrip(".").lower()
+
+
+def _raw_tokens(text: str) -> set[str]:
     lowered = text.lower().replace("us$", " usd ")
     lowered = lowered.replace("€", " eur ").replace("£", " gbp ").replace("$", " usd ")
     lowered = lowered.replace("%", " percent ")
     lowered = re.sub(r"[^a-z0-9]+", " ", lowered)
-    tokens: set[str] = set()
-    for token in lowered.split():
-        if token in _STOP:
-            continue
-        if drop_numeric and re.fullmatch(r"\d+(?:\.\d+)?", token):
-            continue
-        tokens.add(token)
-    return tokens
+    return {token for token in lowered.split() if token and token not in _STOP}
 
 
 def _jaccard(left: set[str], right: set[str]) -> float:
@@ -302,7 +673,100 @@ def _jaccard(left: set[str], right: set[str]) -> float:
     return len(left & right) / len(left | right)
 
 
-def _recall(part: set[str], whole: set[str]) -> float:
-    if not part:
-        return 0.0
-    return len(part & whole) / len(part)
+def _clock(today: str | None) -> str:
+    if today is None:
+        return date.today().isoformat()
+    if _DATE_RE.fullmatch(today) is None:
+        raise ValueError("today must be YYYY-MM-DD")
+    return today
+
+
+def _apply_veto(receipt: Receipt, premise: str) -> Receipt:
+    if receipt.verdict is not Verdict.SUPPORTED or not premise:
+        return receipt
+    veto = contradiction_veto(premise, receipt.claim_text)
+    if veto is None:
+        return receipt
+    return Receipt(
+        claim_text=receipt.claim_text,
+        verdict=Verdict.CONTRADICTED,
+        reason=f"local entailment veto {veto.model} {veto.label} {veto.score:.2f}",
+        source_type=receipt.source_type,
+        source_id=receipt.source_id,
+        url=receipt.url,
+        quote=receipt.quote,
+        quote_char_span=receipt.quote_char_span,
+        source_sha256=receipt.source_sha256,
+        model=veto.model,
+        model_version=veto.version,
+    )
+
+
+def _approved(
+    text: str, claim: ApprovedClaim, verdict: Verdict, reason: str
+) -> Receipt:
+    return Receipt(
+        claim_text=text,
+        verdict=verdict,
+        reason=reason,
+        source_type=SourceType.APPROVED_CLAIM,
+        source_id=claim.id,
+        url=claim.source_url,
+        quote=claim.text,
+        quote_char_span=(0, len(claim.text)),
+        source_sha256=sha256_text(claim.text),
+        model=RULES_MODEL,
+        model_version=RULES_VERSION,
+    )
+
+
+def _research(
+    text: str, fact: ResearchFact, verdict: Verdict, reason: str
+) -> Receipt:
+    return Receipt(
+        claim_text=text,
+        verdict=verdict,
+        reason=reason,
+        source_type=SourceType.RESEARCH,
+        source_id=fact.fact_id,
+        url=fact.source_url,
+        quote=fact.quote,
+        quote_char_span=fact.quote_char_span,
+        source_sha256=fact.source_sha256,
+        model=RULES_MODEL,
+        model_version=RULES_VERSION,
+    )
+
+
+def _bare(text: str, reason: str) -> Receipt:
+    return Receipt(
+        claim_text=text,
+        verdict=Verdict.UNSUPPORTED,
+        reason=reason,
+        source_type=SourceType.NONE,
+        source_id=None,
+        url=None,
+        quote=None,
+        quote_char_span=None,
+        source_sha256=None,
+        model=RULES_MODEL,
+        model_version=RULES_VERSION,
+    )
+
+
+def _retarget(receipt: Receipt, text: str) -> Receipt:
+    if receipt.claim_text == text:
+        return receipt
+    return Receipt(
+        claim_text=text,
+        verdict=receipt.verdict,
+        reason=receipt.reason,
+        source_type=receipt.source_type,
+        source_id=receipt.source_id,
+        url=receipt.url,
+        quote=receipt.quote,
+        quote_char_span=receipt.quote_char_span,
+        source_sha256=receipt.source_sha256,
+        model=receipt.model,
+        model_version=receipt.model_version,
+    )

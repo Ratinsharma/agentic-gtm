@@ -1,8 +1,8 @@
 """Shared types for the Claim Firewall.
 
-The firewall is deterministic and does not touch the network. Verdicts are
-lexical: a sentence is supported only by an approved claim or by a verbatim
-research quote.
+The firewall does not touch the network. A sentence is supported only by a
+live approved claim or by a clean research quote. A local entailment model
+may block. It cannot approve.
 """
 
 from __future__ import annotations
@@ -56,6 +56,7 @@ class Sentence:
     kind: SentenceKind
     non_claim_reason: str | None
     risk_tokens: tuple[RiskToken, ...]
+    unsafe_controls: bool = False
 
     @property
     def entities(self) -> tuple[str, ...]:
@@ -81,6 +82,8 @@ class ApprovedClaim:
     source_url: str
     as_of: str
     attribute: str = ""
+    owner: str = ""
+    expires: str = ""
 
 
 @dataclass(frozen=True)
@@ -103,7 +106,8 @@ class ResearchFact:
     """A verbatim quote taken from one fetched page.
 
     ``source_sha256`` is the hash of the whole page, not of the quote.
-    ``injection_flagged`` facts are not evidence.
+    ``injection_flagged`` facts are not evidence. A page with any injection
+    hit is untrusted as a whole, so every quote from that page is flagged.
     """
 
     fact_id: str
@@ -127,6 +131,8 @@ class Receipt:
     quote: str | None
     quote_char_span: tuple[int, int] | None
     source_sha256: str | None
+    model: str | None = None
+    model_version: str | None = None
 
     def to_dict(self) -> dict[str, object]:
         span = list(self.quote_char_span) if self.quote_char_span is not None else None
@@ -140,6 +146,8 @@ class Receipt:
             "quote": self.quote,
             "quote_char_span": span,
             "source_sha256": self.source_sha256,
+            "model": self.model,
+            "model_version": self.model_version,
         }
 
 
