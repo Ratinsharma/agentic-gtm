@@ -1,7 +1,8 @@
 """Measure paraphrase agreement with a local NLI model already on disk.
 
 No download. ``local_files_only`` is set. Dev text stays on this machine.
-The shipping default stays model-off. This script only reports.
+The shipped default loads the local model. This script reports both paths.
+The off path sets AGTM_NLI_DISABLE=1. The on path uses the cached model.
 """
 
 from __future__ import annotations
@@ -126,6 +127,7 @@ def _pick(runs: list[dict[str, object]]) -> dict[str, object]:
 def main() -> None:
     os.environ.pop("AGTM_NLI_DIR", None)
     os.environ.pop("AGTM_NLI_MODEL", None)
+    os.environ["AGTM_NLI_DISABLE"] = "1"
     dev = _dev()
     untuned = [{**row, "category": "untuned"} for row in _untuned_rows()]
     off = {
@@ -134,6 +136,7 @@ def main() -> None:
         "untuned": _rates(dev, dev.measure(untuned)),
     }
     print("off", off["pack"]["false_pass_k"], off["pack"]["false_block_k"], flush=True)
+    os.environ.pop("AGTM_NLI_DISABLE", None)
     runs: list[dict[str, object]] = []
     for name in MODELS:
         tokenizer, model = _load(name)

@@ -2,7 +2,8 @@
 
 Downloads public weights and runs on CPU. Dev-set text stays on this machine.
 A model may block a rules-supported sentence. It cannot approve one.
-The shipping path stays rules-only unless AGTM_NLI_DIR is set.
+This file is the contradiction-veto benchmark. The shipping checker is the
+pinned local model at entailment min 0.80, not this script.
 """
 
 from __future__ import annotations
@@ -202,8 +203,8 @@ def main() -> None:
         )
         report["picked"] = best["name"]
         report["picked_reason"] = (
-            "lowest added false-blocks among models that did not raise false-pass; "
-            "not wired in. AGTM_NLI_DIR stays unset so CI matches the rules baseline."
+            "lowest added false-blocks among models that did not raise false-pass. "
+            "Recorded pick only. The shipping gate is entailment min 0.80."
         )
     OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(OUT)

@@ -1,56 +1,25 @@
 # agentic-gtm
 
-A buyer-facing sentence is blocked unless an approved claim or a human-confirmed quote covers it. A human sends. This repository has no send function.
+Evidence or silence: a guardrailed BDR agent. Every claim it makes to a buyer cites an approved source or a verbatim quote — or it is blocked. A human sends.
 
 ![Walkthrough: a blocked claim, an ignored injection, and a draft waiting for a human.](assets/demo.gif)
 
-## Install
+- **Claim Firewall with receipts.** A sentence is blocked unless an approved claim or a verbatim quote covers it. The receipt names the source.
+- **Prompt-injection guard measured in an eval.** Hits in untrusted pages are excluded from evidence and logged. The harness is `evals/firewall/`. No results file is committed yet.
+- **Deterministic EU AI Act objection copilot that cites or refuses.** It returns one of 15 cards or it refuses. Counsel status is pending. Not legal advice.
 
 ```bash
 pip install -e ".[dev]"
-agentic-gtm doctor
+# or: uv venv && uv pip install -e ".[dev]"
 agentic-gtm agent draft --account harbourline-logistics --writer scripted-naive
-```
-
-## Your company
-
-`init` creates an empty pack. `import` only proposes sentences. `approve` accepts one claim at a time.
-
-```bash
-agentic-gtm init --workspace ./co --name acme --product Acme
-agentic-gtm import --workspace ./co --name acme --from ./notes.md
-agentic-gtm approve --workspace ./co --name acme --id ACME-001 --owner you --expires 2027-12-31 --source-url file:./notes.md
-```
-
-## One run, then a person
-
-```bash
-agentic-gtm work --store gtm.db --account harbourline-logistics --pack fieldstone-demo
-agentic-gtm decide --store gtm.db --run RUN --action approve
-agentic-gtm morning --book book.json --today 2026-12-29 --pages pages.json --product Fieldstone
-```
-
-`morning` reads local snapshots. It does not fetch. A quiet day prints nothing.
-
-## Two-minute demo
-
-```bash
-py -3 scripts/demo_two_minutes.py
-```
-
-No API key. The script prints `nothing was sent`.
-
-## What was measured
-
-Numbers: [`evals/section4.json`](evals/section4.json). Shipping default is rules only (false-pass 0/178 on the dev pack, false-block 100/102). A local model is optional and is not the default. The sealed holdout, the clean-machine clock, and the injection behaviour-change rate are not measured. Limits: [docs/LIMITS.md](docs/LIMITS.md).
-
-The objection copilot returns one of 15 cards or refuses. Counsel status is pending. Not legal advice.
-
-```bash
 agentic-gtm ask "How do we know this AI system is not high-risk?"
+agentic-gtm-copilot --demo
 ```
 
-On 120 synthetic paraphrases the router gave 0 wrong cards (1 direct, 26 clarify, 93 refuse). Source `benchmarks/objection-copilot/heldout_paraphrases.v1.results.json`. Unreviewed.
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Ratinsharma/agentic-gtm)
+```bash
+claude mcp add agentic-gtm -- agentic-gtm-mcp
+```
 
 ```mermaid
 flowchart LR
@@ -62,13 +31,41 @@ flowchart LR
   firewall -->|blocked| writer
 ```
 
+| What | Result |
+| --- | --- |
+| Firewall eval (unsupported claims per 100 drafts, and how many the firewall stops) | Not yet run |
+| Held-out objection router | top-1 1 of 120 (0.0083); clarify 26 of 120 (0.2167); clarify-gold-category 0 of 120 (0.0000); wrong-card 0; refusal on negatives 24 of 24 (1.0000). Synthetic, authored by a coding agent, unreviewed. Source `benchmarks/objection-copilot/heldout_paraphrases.v1.results.json`. |
+
+On 120 messy synthetic paraphrases (authored by a coding agent, unreviewed) the deterministic router gave 0 wrong cards. It answered 1 directly, asked to clarify 26, and refused 93. It fails safe; coverage is the job of the LLM normalizer at the edge, whose eval is key-gated and not yet run. This is a design trade-off, not a success or a failure.
+
 ## Also in this repo
 
-Personal project by Ratin Sharma. No company, customers, or service.
+Personal portfolio project by Ratin Sharma. No company, customers or service.
 
-- [Claim Firewall](docs/CLAIM-FIREWALL.md), [limits](docs/LIMITS.md), [agent loop](docs/AGENT.md), [tracing](docs/OTEL.md).
-- [MCP](docs/MCP.md). Skills: [evidence or silence](skills/evidence-or-silence/SKILL.md), [EU AI Act objection](skills/eu-ai-act-objection/SKILL.md).
-- The human copies `outbox/<id>.md`. Nothing here sends mail.
+Limits, and the entailment rates with the model on and off: [docs/LIMITS.md](docs/LIMITS.md).
+
+```bash
+py -3 scripts/demo_two_minutes.py
+agentic-gtm init --workspace ./co --name acme --product Acme
+agentic-gtm work --store gtm.db --account harbourline-logistics --pack fieldstone-demo
+agentic-gtm morning --book book.json --today 2026-12-29 --pages pages.json --product Fieldstone
+```
+
+No API key. The demo prints `nothing was sent`. `morning` reads local files. It does not fetch.
+
+- [A BDR week](docs/BDR-WEEK.md) maps the repo onto Monday–Friday. No results are claimed there.
+- [MCP server and Claude Skills](docs/MCP.md). Skills: [evidence or silence](skills/evidence-or-silence/SKILL.md) and [EU AI Act objection](skills/eu-ai-act-objection/SKILL.md).
+- Research swarm: [`orchestrator/run_swarm.py`](orchestrator/run_swarm.py) and [`research-swarm/README.md`](research-swarm/README.md).
+- CRM sync: [`workflows/crm_sync.py`](workflows/crm_sync.py). The agent does not write to a CRM.
+- Legal templates, not in use: [pilot terms](templates/legal/PILOT-TERMS-DRAFT.md) and [privacy notice](templates/legal/PRIVACY-NOTICE-DRAFT.md).
+- Trace viewer: [`site/index.html`](site/index.html). Serve the `site/` directory over HTTP. There is no deploy workflow in this repository.
+- [Agent loop](docs/AGENT.md), [Claim Firewall](docs/CLAIM-FIREWALL.md), [firewall eval](docs/EVAL-FIREWALL.md), [tracing](docs/OTEL.md).
+- Local entailment is on by default. One setup command: `pip install -e ".[nli]" && python -c "from huggingface_hub import snapshot_download; snapshot_download('cross-encoder/nli-deberta-v3-xsmall', revision='a150876415327c80daeff35ca6f68f5ed8cf5c24')"`
+- Objection copilot readiness, including the counsel gate: [`docs/READINESS.md`](docs/READINESS.md).
+
+The human copies `outbox/<id>.md`. This repository does not send email.
 
 [![CI](https://github.com/Ratinsharma/agentic-gtm/actions/workflows/ci.yml/badge.svg)](https://github.com/Ratinsharma/agentic-gtm/actions/workflows/ci.yml)
+[![Links](https://github.com/Ratinsharma/agentic-gtm/actions/workflows/links.yml/badge.svg)](https://github.com/Ratinsharma/agentic-gtm/actions/workflows/links.yml)
+[![Security](https://github.com/Ratinsharma/agentic-gtm/actions/workflows/security.yml/badge.svg)](https://github.com/Ratinsharma/agentic-gtm/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)

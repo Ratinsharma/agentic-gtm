@@ -135,22 +135,22 @@ class RunStore:
         return self._human(run_id, "override", reason.strip(), None)
 
     def counts(self) -> dict[str, int]:
-        names = (
-            "account",
-            "contact",
-            "signal",
-            "source",
-            "evidence",
-            "product_claim",
-            "draft",
-            "sentence",
-            "receipt",
-            "decision",
-            "outcome",
-            "audit",
-        )
+        queries = {
+            "account": "select count(*) from account",
+            "contact": "select count(*) from contact",
+            "signal": "select count(*) from signal",
+            "source": "select count(*) from source",
+            "evidence": "select count(*) from evidence",
+            "product_claim": "select count(*) from product_claim",
+            "draft": "select count(*) from draft",
+            "sentence": "select count(*) from sentence",
+            "receipt": "select count(*) from receipt",
+            "decision": "select count(*) from decision",
+            "outcome": "select count(*) from outcome",
+            "audit": "select count(*) from audit",
+        }
         with self._session() as conn:
-            return {name: int(conn.execute(f"select count(*) from {name}").fetchone()[0]) for name in names}
+            return {name: int(conn.execute(sql).fetchone()[0]) for name, sql in queries.items()}
 
     def queue_facts(self) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
         """Read drafts waiting on a person, and the claims copied onto those runs."""
@@ -297,8 +297,13 @@ class RunStore:
                         conn.execute("delete from sentence where draft_id = ?", (draft_id,))
                         conn.execute("delete from receipt where draft_id = ?", (draft_id,))
                     conn.execute("delete from draft where run_id = ?", (run_id,))
-                    for table in ("signal", "source", "evidence", "product_claim", "decision", "outcome", "failure"):
-                        conn.execute(f"delete from {table} where run_id = ?", (run_id,))
+                    conn.execute("delete from signal where run_id = ?", (run_id,))
+                    conn.execute("delete from source where run_id = ?", (run_id,))
+                    conn.execute("delete from evidence where run_id = ?", (run_id,))
+                    conn.execute("delete from product_claim where run_id = ?", (run_id,))
+                    conn.execute("delete from decision where run_id = ?", (run_id,))
+                    conn.execute("delete from outcome where run_id = ?", (run_id,))
+                    conn.execute("delete from failure where run_id = ?", (run_id,))
                     conn.execute("delete from run where id = ?", (run_id,))
                 conn.execute("delete from contact where account_id = ?", (account_id,))
                 conn.execute("delete from account where id = ?", (account_id,))
@@ -415,7 +420,8 @@ class RunStore:
         if action == "edit":
             if current not in {"awaiting_human", "blocked"}:
                 raise GtmError("edit waits for a draft")
-            assert text is not None
+            if text is None:
+                raise GtmError("edit needs text")
             self._store_verification(conn, run_id, text, version=self._next_version(conn, run_id))
             status = conn.execute("select decision_status from run where id = ?", (run_id,)).fetchone()
             nxt = "awaiting_human" if status["decision_status"] == "SHIPPABLE" else "blocked"
