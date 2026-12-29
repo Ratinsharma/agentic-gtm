@@ -42,6 +42,17 @@ On 120 messy synthetic paraphrases (authored by a coding agent, unreviewed) the 
 
 Personal portfolio project by Ratin Sharma. No company, customers or service.
 
+Limits, and the entailment rates with the model on and off: [docs/LIMITS.md](docs/LIMITS.md).
+
+```bash
+py -3 scripts/demo_two_minutes.py
+agentic-gtm init --workspace ./co --name acme --product Acme
+agentic-gtm work --store gtm.db --account harbourline-logistics --pack fieldstone-demo
+agentic-gtm morning --book book.json --today 2026-12-29 --pages pages.json --product Fieldstone
+```
+
+No API key. The demo prints `nothing was sent`. `morning` reads local files. It does not fetch.
+
 - [A BDR week](docs/BDR-WEEK.md) maps the repo onto Monday–Friday. No results are claimed there.
 - [MCP server and Claude Skills](docs/MCP.md). Skills: [evidence or silence](skills/evidence-or-silence/SKILL.md) and [EU AI Act objection](skills/eu-ai-act-objection/SKILL.md).
 - Research swarm: [`orchestrator/run_swarm.py`](orchestrator/run_swarm.py) and [`research-swarm/README.md`](research-swarm/README.md).
