@@ -25,6 +25,18 @@ def test_splits_on_newlines_and_punctuation_but_not_decimals_or_abbreviations():
     ]
 
 
+def test_salutation_with_sentence_punctuation_is_a_greeting():
+    """A greeting is the courtesy form plus one optional name, not a word list.
+
+    Sentence-final punctuation is stripped with the other courtesy forms.
+    """
+
+    for text in ("Hello Mara.", "Hi.", "Good morning Sam!", "Hey ada,"):
+        found = _kinds(text)
+        assert found == [(text, SentenceKind.NON_CLAIM, "greeting")], text
+    assert _kinds("Hello Mara, Fieldstone is ready for buyers.")[0][1] is SentenceKind.CLAIM
+
+
 def test_questions_greetings_ctas_signoffs_and_hedges_are_non_claims():
     samples = {
         "Hello Maya,": "greeting",

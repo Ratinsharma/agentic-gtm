@@ -3,8 +3,9 @@
 Default deny. An exact live claim can support on the rules alone. A
 paraphrase is supported only when the hard checks pass and a local
 entailment model also labels the pair as entailment. The model cannot
-approve a sentence the hard checks rejected. With no model configured, a
-paraphrase stays unsupported.
+approve a sentence the hard checks rejected. If the local model is missing,
+a paraphrase stays blocked and the receipt names the setup command.
+``AGTM_NLI_DISABLE=1`` is the measured model-off path.
 
 A web quote supports nothing until ``human_confirmed`` is set. An expired
 claim and a claim that conflicts on the same attribute cannot support.
@@ -23,6 +24,7 @@ from orchestrator.firewall.entailment import (
     agreement,
     contradiction_veto,
     entailment_min,
+    model_block_reason,
 )
 from orchestrator.firewall.extract import extract_draft, extract_risk_tokens, prepare_surface
 from orchestrator.firewall.facts import sha256_text
@@ -308,6 +310,10 @@ def _judge(
     if research is not None:
         return research
 
+    missing = _paraphrase_blocked_reason(sentence, pack, today)
+    if missing is not None:
+        return _bare(sentence.text, missing)
+
     dead = _dead_near_miss(sentence, pack, today)
     if dead is not None:
         return _bare(sentence.text, dead)
@@ -337,6 +343,23 @@ def _best_support(
         if best is None or claim.id < best[0].id:
             best = (claim, found)
     return best
+
+
+def _paraphrase_blocked_reason(
+    sentence: Sentence, pack: ApprovedPack, today: str
+) -> str | None:
+    """Hard checks passed for a live claim, but the local model cannot score it."""
+
+    reason = model_block_reason()
+    if not reason:
+        return None
+    index = _distinctive(pack)
+    for claim in _live_claims(pack, today):
+        if _hard_ok(sentence, claim, index, pack.product) and not _same_text(
+            sentence.text, claim.text
+        ):
+            return reason
+    return None
 
 
 def _hard_ok(

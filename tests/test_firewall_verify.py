@@ -285,6 +285,26 @@ def test_local_model_can_block_and_cannot_approve():
         set_veto_for_tests(None)
 
 
+def test_missing_model_blocks_a_paraphrase_and_names_the_setup(monkeypatch, tmp_path):
+    from orchestrator.firewall.entailment import SETUP_COMMAND, reset_model_cache
+
+    monkeypatch.delenv("AGTM_NLI_DISABLE", raising=False)
+    monkeypatch.setenv("HF_HOME", str(tmp_path))
+    monkeypatch.setenv("HF_HUB_CACHE", str(tmp_path / "hub"))
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
+    reset_model_cache()
+    try:
+        blocked = _one("The Starter plan is priced at US$49 for each seat monthly.")
+        assert blocked.verdict is Verdict.UNSUPPORTED
+        assert "local entailment model is missing" in blocked.reason
+        assert SETUP_COMMAND in blocked.reason
+        exact = _one("Fieldstone Starter costs US$49 per user per month.")
+        assert exact.verdict is Verdict.SUPPORTED
+    finally:
+        reset_model_cache()
+
+
 def test_paraphrase_ships_only_when_hard_checks_and_model_agree():
     text = "The Starter plan is priced at US$49 for each seat monthly."
 

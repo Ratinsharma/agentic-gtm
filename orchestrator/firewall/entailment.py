@@ -1,15 +1,18 @@
 """Local entailment.
 
+The shipped default loads ``cross-encoder/nli-deberta-v3-xsmall`` from the
+local Hugging Face cache at ``DEFAULT_REVISION``. It does not download.
 A contradiction at or above ``AGTM_NLI_CONTRADICTION_MIN`` (default 0.90)
 can veto an exact rule match. A paraphrase is approved only when the caller
 has already passed the hard checks and this module's top label is
 entailment at or above ``AGTM_NLI_ENTAIL_MIN`` (default 0.80). The model
-cannot approve a sentence the hard checks rejected. With no model
-configured, agreement is absent and a paraphrase stays unsupported.
+cannot approve a sentence the hard checks rejected. If the model is not on
+disk, a paraphrase stays blocked and :func:`model_block_reason` names
+``SETUP_COMMAND``. ``AGTM_NLI_DISABLE=1`` is the measured model-off path.
 
 ``AGTM_NLI_DIR`` points at an ONNX cross-encoder directory
 (``model.onnx``, ``tokenizer.json``, optional ``labels.txt`` and
-``version.txt``).
+``version.txt``) and replaces the default model.
 """
 
 from __future__ import annotations
@@ -27,7 +30,16 @@ AgreementFn = Callable[[str, str], "Agreement | None"]
 _override: VetoFn | None = None
 _agreement_override: AgreementFn | None = None
 _sessions: dict[str, Any] = {}
+_missing_reason: str | None = None
+_failed_key: str | None = None
 ENTAIL_MIN = 0.80
+DEFAULT_MODEL = "cross-encoder/nli-deberta-v3-xsmall"
+DEFAULT_REVISION = "a150876415327c80daeff35ca6f68f5ed8cf5c24"
+SETUP_COMMAND = (
+    'pip install -e ".[nli]" && python -c "from huggingface_hub import snapshot_download; '
+    "snapshot_download('cross-encoder/nli-deberta-v3-xsmall', "
+    "revision='a150876415327c80daeff35ca6f68f5ed8cf5c24')\""
+)
 
 
 @dataclass(frozen=True)
@@ -80,16 +92,47 @@ def entailment_min() -> float:
         return ENTAIL_MIN
 
 
+def nli_disabled() -> bool:
+    """True only when a caller asks for the measured model-off path."""
+
+    return os.environ.get("AGTM_NLI_DISABLE", "").strip().lower() in {"1", "true", "yes"}
+
+
+def reset_model_cache() -> None:
+    """Drop a cached load. Tests use this after pointing at an empty cache."""
+
+    global _missing_reason, _failed_key
+    _sessions.clear()
+    _missing_reason = None
+    _failed_key = None
+
+
+def model_block_reason() -> str | None:
+    """Why a paraphrase cannot be scored. None when a model is ready or disabled.
+
+    A disabled model is the measurement path. A missing model is a block:
+    the returned text tells the user the setup command.
+    """
+
+    if _agreement_override is not None or nli_disabled():
+        return None
+    if not _load_model():
+        return _missing_reason
+    return None
+
+
 def agreement(premise: str, hypothesis: str) -> Agreement | None:
-    """Top label for one pair. None when no local model is configured.
+    """Top label for one pair. None when the model is disabled or missing.
 
     This is not a support decision. The caller has to have passed the hard
-    checks first. No network: ONNX from ``AGTM_NLI_DIR``, or a Hugging Face
-    id already on disk via ``AGTM_NLI_MODEL`` (``local_files_only``).
+    checks first. No network: ONNX from ``AGTM_NLI_DIR``, or the default
+    Hugging Face id already on disk (``local_files_only``).
     """
 
     if _agreement_override is not None:
         return _agreement_override(premise, hypothesis)
+    if nli_disabled() or not _load_model():
+        return None
     return _configured_agreement(premise, hypothesis)
 
 
@@ -107,14 +150,83 @@ def contradiction_veto(premise: str, hypothesis: str) -> Veto | None:
     return Veto(model=agreed.model, version=agreed.version, label=agreed.label, score=agreed.score)
 
 
+def _model_name() -> str:
+    return os.environ.get("AGTM_NLI_MODEL", "").strip() or DEFAULT_MODEL
+
+
+def _revision_for(name: str) -> str:
+    pinned = os.environ.get("AGTM_NLI_REVISION", "").strip()
+    if pinned:
+        return pinned
+    if name == DEFAULT_MODEL:
+        return DEFAULT_REVISION
+    return ""
+
+
+def _remember_missing(detail: str) -> None:
+    global _missing_reason
+    _missing_reason = (
+        "local entailment model is missing, so this paraphrase stays blocked. "
+        f"{detail} Fetch it with: {SETUP_COMMAND}"
+    )
+
+
+def _load_model() -> bool:
+    """Load the configured model from disk. Never downloads."""
+
+    global _missing_reason, _failed_key
+    if _agreement_override is not None or nli_disabled():
+        return False
+    model_dir = os.environ.get("AGTM_NLI_DIR", "").strip()
+    if model_dir:
+        path = Path(model_dir)
+        if (path / "model.onnx").is_file() and (path / "tokenizer.json").is_file():
+            _missing_reason = None
+            return True
+        _remember_missing(f"{model_dir} has no model.onnx.")
+        return False
+    name = _model_name()
+    revision = _revision_for(name)
+    cache_key = f"hf:{name}@{revision}"
+    if cache_key in _sessions:
+        _missing_reason = None
+        return True
+    if _failed_key == cache_key:
+        return False
+    if not revision:
+        _remember_missing(f"{name} has no pinned revision.")
+        return False
+    try:
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    except ImportError:
+        _remember_missing("The nli extra is not installed.")
+        return False
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(
+            name,
+            revision=revision,
+            local_files_only=True,
+        )
+        model = AutoModelForSequenceClassification.from_pretrained(
+            name,
+            revision=revision,
+            local_files_only=True,
+        )
+    except Exception:
+        _failed_key = cache_key
+        _remember_missing(f"{name} at revision {revision} is not on disk.")
+        return False
+    model.eval()
+    _sessions[cache_key] = (tokenizer, model)
+    _missing_reason = None
+    return True
+
+
 def _configured_agreement(premise: str, hypothesis: str) -> Agreement | None:
     model_dir = os.environ.get("AGTM_NLI_DIR", "").strip()
     if model_dir:
         return _onnx_agreement(Path(model_dir), premise, hypothesis)
-    name = os.environ.get("AGTM_NLI_MODEL", "").strip()
-    if name:
-        return _hf_agreement(name, premise, hypothesis)
-    return None
+    return _hf_agreement(_model_name(), premise, hypothesis)
 
 
 def _onnx_agreement(path: Path, premise: str, hypothesis: str) -> Agreement | None:
@@ -166,19 +278,11 @@ def _hf_agreement(name: str, premise: str, hypothesis: str) -> Agreement | None:
 
     try:
         import torch
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
     except ImportError:
         return None
-    bundle = _sessions.get("hf:" + name)
+    bundle = _sessions.get(f"hf:{name}@{_revision_for(name)}")
     if bundle is None:
-        try:
-            tokenizer = AutoTokenizer.from_pretrained(name, local_files_only=True)
-            model = AutoModelForSequenceClassification.from_pretrained(name, local_files_only=True)
-        except Exception:
-            return None
-        model.eval()
-        bundle = (tokenizer, model)
-        _sessions["hf:" + name] = bundle
+        return None
     tokenizer, model = bundle
     encoded = tokenizer(
         premise,
