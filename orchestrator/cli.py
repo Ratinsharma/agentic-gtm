@@ -64,6 +64,16 @@ def build_parser() -> argparse.ArgumentParser:
     approve.add_argument("--owner", required=True)
     approve.add_argument("--expires", required=True)
     approve.add_argument("--source-url", required=True)
+    work = sub.add_parser("work", help="Advance one run until a person must decide. Nothing is sent.")
+    work.add_argument("--store", required=True)
+    work.add_argument("--account", required=True)
+    work.add_argument("--pack", default="fieldstone-demo")
+    decide = sub.add_parser("decide", help="approve, edit, reject, snooze, or override one run.")
+    decide.add_argument("--store", required=True)
+    decide.add_argument("--run", required=True)
+    decide.add_argument("--action", required=True, choices=("approve", "edit", "reject", "snooze", "override"))
+    decide.add_argument("--reason", default="")
+    decide.add_argument("--text", default="")
     for name in _RESERVED:
         sub.add_parser(name, help="Reserved for a later phase")
     return parser
@@ -84,7 +94,43 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(_eval_catalog())
     if args.command in {"init", "import", "approve"}:
         raise SystemExit(_company(args))
+    if args.command in {"work", "decide"}:
+        raise SystemExit(_gtm(args))
     raise SystemExit(dispatch(args))
+
+
+def _gtm(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from orchestrator.gtm import GtmError, RunStore
+
+    store = RunStore(Path(args.store))
+    try:
+        if args.command == "work":
+            run_id = store.start(args.account, args.pack)
+            state = store.state(run_id)
+            for _ in range(6):
+                state = store.advance(run_id)
+                if state in {"awaiting_human", "blocked", "failed", "approved", "rejected"}:
+                    break
+            print(f"{run_id} {state}")
+            return 0
+        action = args.action
+        if action == "approve":
+            state = store.approve(args.run)
+        elif action == "edit":
+            state = store.edit(args.run, args.text)
+        elif action == "reject":
+            state = store.reject(args.run, args.reason)
+        elif action == "snooze":
+            state = store.snooze(args.run)
+        else:
+            state = store.override(args.run, args.reason)
+        print(state)
+        return 0
+    except GtmError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
 
 
 def _company(args: argparse.Namespace) -> int:
