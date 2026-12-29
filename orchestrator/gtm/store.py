@@ -148,6 +148,57 @@ class RunStore:
         with self._session() as conn:
             return {name: int(conn.execute(f"select count(*) from {name}").fetchone()[0]) for name in names}
 
+    def queue_facts(self) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+        """Read drafts waiting on a person, and the claims copied onto those runs."""
+        with self._session() as conn:
+            draft_rows = conn.execute(
+                "select id, account_id, created_on, draft_text from run "
+                "where state = 'awaiting_human'"
+            ).fetchall()
+            claim_rows = conn.execute(
+                "select pc.claim_id, pc.owner, pc.expires, r.account_id, r.pack "
+                "from product_claim pc join run r on r.id = pc.run_id"
+            ).fetchall()
+        drafts = [
+            {
+                "id": str(row["id"]),
+                "account": str(row["account_id"]),
+                "waiting_since": str(row["created_on"]),
+                "state": "awaiting_human",
+                "body": str(row["draft_text"] or ""),
+            }
+            for row in draft_rows
+        ]
+        packs: dict[str, Any] = {}
+        claims: list[dict[str, str]] = []
+        for row in claim_rows:
+            pack_name = str(row["pack"])
+            if pack_name not in packs:
+                try:
+                    packs[pack_name] = load_pack(pack_name)
+                except PackError:
+                    packs[pack_name] = None
+            pack = packs[pack_name]
+            text = str(row["claim_id"])
+            source = ""
+            if pack is not None:
+                for claim in pack.claims:
+                    if claim.id == row["claim_id"]:
+                        text = claim.text
+                        source = claim.source_url
+                        break
+            claims.append(
+                {
+                    "id": str(row["claim_id"]),
+                    "owner": str(row["owner"]),
+                    "expires": str(row["expires"]),
+                    "text": text,
+                    "account": str(row["account_id"]),
+                    "source_url": source,
+                }
+            )
+        return drafts, claims
+
     def audit_ok(self) -> bool:
         with self._session() as conn:
             rows = conn.execute(
