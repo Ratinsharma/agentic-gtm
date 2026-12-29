@@ -1336,3 +1336,64 @@ def test_the_secret_scan_allows_the_baseline_commit_sha_only():
         }
     }
     assert module.real_findings(other, REPO_ROOT)
+
+
+def test_the_secret_scan_allows_the_public_model_revision_only():
+    """The shipped model pin is a public git SHA, not a credential.
+
+    The allowlist is the assignment and that model's snapshot_download line.
+    A different line in the same file still fails.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "secret_scan_postprocess",
+        REPO_ROOT / ".github" / "scripts" / "secret_scan_postprocess.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    for name in (
+        "orchestrator/firewall/entailment.py",
+        "README.md",
+        "pyproject.toml",
+    ):
+        text = (REPO_ROOT / name).read_text(encoding="utf-8").splitlines()
+        hits = [
+            index + 1
+            for index, line in enumerate(text)
+            if module.NLI_REVISION_PIN.search(line)
+        ]
+        assert hits, name
+        report = {
+            "results": {
+                name: [
+                    {"line_number": number, "type": "Hex High Entropy String"}
+                    for number in hits
+                ]
+            }
+        }
+        assert module.real_findings(report, REPO_ROOT) == [], name
+
+    other = {
+        "results": {
+            "orchestrator/firewall/entailment.py": [
+                {"line_number": 1, "type": "Hex High Entropy String"}
+            ]
+        }
+    }
+    assert module.real_findings(other, REPO_ROOT)
+
+    probe = REPO_ROOT / "orchestrator" / "firewall" / "_revision_probe.py"
+    try:
+        probe.write_text('token = "sk-live-NOTAREALKEY1234567890"\n', encoding="utf-8")
+        credential = {
+            "results": {
+                "orchestrator/firewall/_revision_probe.py": [
+                    {"line_number": 1, "type": "Secret Keyword"}
+                ]
+            }
+        }
+        assert module.real_findings(credential, REPO_ROOT)
+    finally:
+        probe.unlink(missing_ok=True)
