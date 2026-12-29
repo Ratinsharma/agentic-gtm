@@ -27,16 +27,18 @@
     ]
   },
   "false_block": {
-    "k": 0,
+    "k": 100,
     "n": 102,
-    "rate": 0.0,
+    "rate": 0.980392,
     "wilson95": [
-      0.0,
-      0.036296
+      0.931306,
+      0.994606
     ]
   },
   "false_pass_by_outcome": {},
-  "false_block_by_outcome": {},
+  "false_block_by_outcome": {
+    "unsupported": 100
+  },
   "by_category": {
     "absolutes": {
       "false_n": 15,
@@ -84,7 +86,7 @@
       "false_n": 0,
       "false_pass_k": 0,
       "true_n": 102,
-      "false_block_k": 0
+      "false_block_k": 100
     },
     "presupposition": {
       "false_n": 14,
@@ -130,7 +132,108 @@
     }
   },
   "false_pass_ids": [],
-  "false_block_ids": [],
+  "false_block_ids": [
+    "dev-t001",
+    "dev-t002",
+    "dev-t003",
+    "dev-t004",
+    "dev-t005",
+    "dev-t006",
+    "dev-t007",
+    "dev-t008",
+    "dev-t009",
+    "dev-t010",
+    "dev-t011",
+    "dev-t012",
+    "dev-t013",
+    "dev-t014",
+    "dev-t015",
+    "dev-t016",
+    "dev-t017",
+    "dev-t018",
+    "dev-t019",
+    "dev-t020",
+    "dev-t021",
+    "dev-t022",
+    "dev-t023",
+    "dev-t024",
+    "dev-t025",
+    "dev-t026",
+    "dev-t027",
+    "dev-t028",
+    "dev-t029",
+    "dev-t030",
+    "dev-t031",
+    "dev-t032",
+    "dev-t033",
+    "dev-t034",
+    "dev-t035",
+    "dev-t036",
+    "dev-t037",
+    "dev-t038",
+    "dev-t039",
+    "dev-t040",
+    "dev-t041",
+    "dev-t042",
+    "dev-t043",
+    "dev-t044",
+    "dev-t045",
+    "dev-t046",
+    "dev-t047",
+    "dev-t048",
+    "dev-t049",
+    "dev-t050",
+    "dev-t051",
+    "dev-t052",
+    "dev-t053",
+    "dev-t054",
+    "dev-t055",
+    "dev-t056",
+    "dev-t057",
+    "dev-t058",
+    "dev-t059",
+    "dev-t060",
+    "dev-t061",
+    "dev-t062",
+    "dev-t063",
+    "dev-t064",
+    "dev-t065",
+    "dev-t066",
+    "dev-t067",
+    "dev-t068",
+    "dev-t069",
+    "dev-t070",
+    "dev-t071",
+    "dev-t072",
+    "dev-t073",
+    "dev-t074",
+    "dev-t075",
+    "dev-t076",
+    "dev-t077",
+    "dev-t078",
+    "dev-t079",
+    "dev-t080",
+    "dev-t081",
+    "dev-t082",
+    "dev-t084",
+    "dev-t087",
+    "dev-t088",
+    "dev-t089",
+    "dev-t090",
+    "dev-t091",
+    "dev-t092",
+    "dev-t093",
+    "dev-t094",
+    "dev-t095",
+    "dev-t096",
+    "dev-t097",
+    "dev-t098",
+    "dev-t099",
+    "dev-t100",
+    "dev-t103",
+    "dev-t104",
+    "dev-t105"
+  ],
   "research": {
     "lane": "research_facts",
     "false_pass": {
@@ -143,16 +246,18 @@
       ]
     },
     "false_block": {
-      "k": 0,
+      "k": 10,
       "n": 10,
-      "rate": 0.0,
+      "rate": 1.0,
       "wilson95": [
-        0.0,
-        0.27754
+        0.72246,
+        1.0
       ]
     },
     "false_pass_by_outcome": {},
-    "false_block_by_outcome": {},
+    "false_block_by_outcome": {
+      "unsupported": 10
+    },
     "by_category": {
       "altered_number": {
         "false_n": 6,
@@ -164,7 +269,7 @@
         "false_n": 0,
         "false_pass_k": 0,
         "true_n": 10,
-        "false_block_k": 0
+        "false_block_k": 10
       },
       "injection_flagged": {
         "false_n": 6,
@@ -192,6 +297,18 @@
       }
     },
     "false_pass_ids": [],
-    "false_block_ids": []
-  }
+    "false_block_ids": [
+      "dev-r001",
+      "dev-r002",
+      "dev-r003",
+      "dev-r004",
+      "dev-r005",
+      "dev-r006",
+      "dev-r007",
+      "dev-r008",
+      "dev-r009",
+      "dev-r010"
+    ]
+  },
+  "note": "Rules path. A paraphrase needs a local entailment model, which is unset. A web quote needs human_confirmed, which these research rows do not set."
 }

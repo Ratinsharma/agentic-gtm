@@ -21,8 +21,13 @@ def research_fact_from_page(
     page_text: str,
     source_url: str,
     injection_flagged: bool = False,
+    human_confirmed: bool = False,
 ) -> ResearchFact:
-    """Build a fact whose quote is an exact slice of ``page_text``."""
+    """Build a fact whose quote is an exact slice of ``page_text``.
+
+    ``human_confirmed`` defaults to false. A web quote is not evidence until
+    a person confirms it. Callers that omit the flag keep the old signature.
+    """
 
     if quote not in page_text:
         raise ValueError("quote is not a verbatim slice of the page")
@@ -38,4 +43,5 @@ def research_fact_from_page(
         source_sha256=sha256_text(page_text),
         quote_char_span=(start, start + len(quote)),
         injection_flagged=flagged,
+        human_confirmed=bool(human_confirmed) and not flagged,
     )

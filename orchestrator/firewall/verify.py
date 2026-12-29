@@ -1,12 +1,13 @@
 """Deterministic verdicts for claim sentences.
 
-Default deny. A sentence is supported only when every content token sits in
-one live approved claim or one clean research quote, the numbers and units
-agree, the polarity agrees, and no absolute or direction was added. An
-expired claim and a claim that conflicts with another claim on the same
-attribute cannot support anything.
+Default deny. An exact live claim can support on the rules alone. A
+paraphrase is supported only when the hard checks pass and a local
+entailment model also labels the pair as entailment. The model cannot
+approve a sentence the hard checks rejected. With no model configured, a
+paraphrase stays unsupported.
 
-A local entailment model may veto a support decision. It cannot create one.
+A web quote supports nothing until ``human_confirmed`` is set. An expired
+claim and a claim that conflicts on the same attribute cannot support.
 
 ``lexical_jaccard`` remains for the prospect-event grader. It is not the
 support gate.
@@ -17,7 +18,12 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from orchestrator.firewall.entailment import contradiction_veto
+from orchestrator.firewall.entailment import (
+    Agreement,
+    agreement,
+    contradiction_veto,
+    entailment_min,
+)
 from orchestrator.firewall.extract import extract_draft, extract_risk_tokens, prepare_surface
 from orchestrator.firewall.facts import sha256_text
 from orchestrator.firewall.injection import page_is_untrusted
@@ -127,9 +133,57 @@ _TRANSFER_RE = re.compile(
 )
 _DIRECTION_RE = re.compile(r"\b(?:into|onto|from|to|toward|towards)\b", re.IGNORECASE)
 _SPLIT_RE = re.compile(
-    r"\s*(?:;|\bbut\b|\balthough\b|\bthough\b|\bwhereas\b|\bhowever\b)\s*",
+    r"\s*(?:;|,?\s*\bwhich\b|\bbut\b|\balthough\b|\bthough\b|\bwhereas\b|"
+    r"\bhowever\b|\bbecause\b|\bsince\b|\bgiven\b|\bbesides\b|\bwhile\b|"
+    r"\bin addition to\b|\balong with\b|\bnow that\b)\s*",
     re.IGNORECASE,
 )
+_HYPHEN_NUM = re.compile(
+    r"\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-"
+    r"(one|two|three|four|five|six|seven|eight|nine)\b",
+    re.IGNORECASE,
+)
+_MODIFIER = (
+    "no more than|no less than|no fewer than|more than|less than|"
+    "greater than|fewer than|at least|at most|up to|"
+    "approximately|nearly|almost|around|about|over|under|only|exactly"
+)
+_MODIFIER_BEFORE = re.compile(
+    rf"\b({_MODIFIER})\b(?:\s+[a-z]+){{0,2}}\s+(\d+(?:\.\d+)?)",
+    re.IGNORECASE,
+)
+_SCALE_WORD = {
+    "double": "double",
+    "doubled": "double",
+    "triple": "triple",
+    "tripled": "triple",
+    "quadruple": "quadruple",
+    "quadrupled": "quadruple",
+    "halve": "half",
+    "halved": "half",
+    "tenfold": "tenfold",
+}
+_MOD_NORM = {
+    "more than": "gt",
+    "greater than": "gt",
+    "over": "gt",
+    "less than": "lt",
+    "fewer than": "lt",
+    "under": "lt",
+    "at least": "ge",
+    "no less than": "ge",
+    "no fewer than": "ge",
+    "at most": "le",
+    "no more than": "le",
+    "up to": "le",
+    "about": "approx",
+    "around": "approx",
+    "approximately": "approx",
+    "nearly": "approx",
+    "almost": "approx",
+    "only": "only",
+    "exactly": "exact",
+}
 _ORG_RE = re.compile(r"\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b")
 _WORD_RE = re.compile(r"[a-z0-9]+")
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
@@ -223,14 +277,23 @@ def _judge(
 ) -> Receipt:
     supported = _best_support(sentence, pack, today)
     if supported is not None:
-        claim = supported
-        receipt = _approved(
+        claim, agreed = supported
+        if agreed is None:
+            receipt = _approved(
+                sentence.text,
+                claim,
+                Verdict.SUPPORTED,
+                f"exact live claim {claim.id}",
+            )
+            return _apply_veto(receipt, claim.text)
+        return _approved(
             sentence.text,
             claim,
             Verdict.SUPPORTED,
-            f"content, numbers, and polarity match {claim.id}",
+            f"hard checks and {agreed.model} entailment {agreed.score:.2f} match {claim.id}",
+            model=agreed.model,
+            model_version=agreed.version,
         )
-        return _apply_veto(receipt, claim.text)
 
     conflict = _best_conflict(sentence, pack, today)
     if conflict is not None:
@@ -256,20 +319,34 @@ def _judge(
 
 def _best_support(
     sentence: Sentence, pack: ApprovedPack, today: str
-) -> ApprovedClaim | None:
+) -> tuple[ApprovedClaim, Agreement | None] | None:
     index = _distinctive(pack)
-    best: ApprovedClaim | None = None
+    best: tuple[ApprovedClaim, Agreement] | None = None
     for claim in _live_claims(pack, today):
-        if not _claim_supports(sentence, claim, index):
+        if not _hard_ok(sentence, claim, index, pack.product):
             continue
-        if best is None or claim.id < best.id:
-            best = claim
+        if _same_text(sentence.text, claim.text):
+            return (claim, None)
+        found = agreement(claim.text, sentence.text)
+        if (
+            found is None
+            or found.label != "entailment"
+            or found.score < entailment_min()
+        ):
+            continue
+        if best is None or claim.id < best[0].id:
+            best = (claim, found)
     return best
 
 
-def _claim_supports(
-    sentence: Sentence, claim: ApprovedClaim, index: dict[str, frozenset[str]]
+def _hard_ok(
+    sentence: Sentence,
+    claim: ApprovedClaim,
+    index: dict[str, frozenset[str]],
+    product: str,
 ) -> bool:
+    """Structural checks. These do not approve a paraphrase by themselves."""
+
     if not _entity_ok(sentence.text, claim, index):
         return False
     if not _direction_ok(sentence.text, claim.text):
@@ -282,18 +359,39 @@ def _claim_supports(
         return False
     if not _word_amounts_ok(sentence.text, claim.text, claim):
         return False
-    return _gap(sentence.text, claim.text) == set() and bool(
-        _sense_union(sentence.text) or sentence.risk_tokens
-    )
+    if not _modifiers_ok(sentence.text, claim.text):
+        return False
+    if not _scales_ok(sentence.text, claim.text):
+        return False
+    return _anchor_ok(sentence.text, claim.text, product)
+
+
+def _claim_supports(
+    sentence: Sentence,
+    claim: ApprovedClaim,
+    index: dict[str, frozenset[str]],
+    product: str,
+) -> bool:
+    if not _hard_ok(sentence, claim, index, product):
+        return False
+    if _same_text(sentence.text, claim.text):
+        return True
+    found = agreement(claim.text, sentence.text)
+    return found is not None and found.label == "entailment" and found.score >= entailment_min()
 
 
 def _best_conflict(
     sentence: Sentence, pack: ApprovedPack, today: str
 ) -> ApprovedClaim | None:
     index = _distinctive(pack)
+    live = _live_claims(pack, today)
+    if any(_hard_ok(sentence, claim, index, pack.product) for claim in live):
+        return None
     best: tuple[float, str, ApprovedClaim] | None = None
     for claim in _live_claims(pack, today):
         if not _entity_ok(sentence.text, claim, index):
+            continue
+        if not _strict_anchor(sentence.text, claim.text, pack.product):
             continue
         if _absolutes_ok(sentence, claim.text) and _numbers_ok(sentence, claim):
             if _negated(sentence.text) == _negated(claim.text):
@@ -315,7 +413,9 @@ def _dead_near_miss(sentence: Sentence, pack: ApprovedPack, today: str) -> str |
     for claim in pack.claims:
         if claim in _live_claims(pack, today):
             continue
-        if not _claim_supports(sentence, claim, index) and not _same_text(sentence.text, claim.text):
+        if not _claim_supports(sentence, claim, index, pack.product) and not _same_text(
+            sentence.text, claim.text
+        ):
             continue
         if claim.id in conflicts:
             return f"claim {claim.id} conflicts with another approved claim"
@@ -380,12 +480,25 @@ def _research_verdict(
         elif _research_conflicts(sentence, fact) and conflict is None:
             conflict = fact
     if support is not None:
+        found = None
+        reason = f"clean research quote {support.fact_id}"
+        if not _same_text(sentence.text, support.quote):
+            found = agreement(support.quote, sentence.text)
+            if found is not None:
+                reason = (
+                    f"hard checks and {found.model} entailment {found.score:.2f} "
+                    f"match research fact {support.fact_id}"
+                )
         receipt = _research(
             sentence.text,
             support,
             Verdict.SUPPORTED,
-            f"clean research quote {support.fact_id}",
+            reason,
+            model=None if found is None else found.model,
+            model_version=None if found is None else found.version,
         )
+        if found is not None:
+            return receipt
         return _apply_veto(receipt, support.quote)
     if conflict is not None:
         return _research(
@@ -410,8 +523,16 @@ def _research_supports(sentence: Sentence, fact: ResearchFact) -> bool:
         return False
     if not _word_amounts_ok(sentence.text, fact.quote, None):
         return False
-    sent = _sense_union(sentence.text)
-    return bool(sent or sentence.risk_tokens) and _gap(sentence.text, fact.quote) == set()
+    if not _modifiers_ok(sentence.text, fact.quote):
+        return False
+    if not _scales_ok(sentence.text, fact.quote):
+        return False
+    if not _anchor_ok(sentence.text, fact.quote, fact.entity):
+        return False
+    if _same_text(sentence.text, fact.quote):
+        return True
+    found = agreement(fact.quote, sentence.text)
+    return found is not None and found.label == "entailment" and found.score >= entailment_min()
 
 
 def _research_conflicts(sentence: Sentence, fact: ResearchFact) -> bool:
@@ -425,6 +546,8 @@ def _research_conflicts(sentence: Sentence, fact: ResearchFact) -> bool:
 
 
 def _fact_usable(fact: ResearchFact) -> bool:
+    if not fact.human_confirmed:
+        return False
     if fact.injection_flagged or page_is_untrusted(fact.quote):
         return False
     if not fact.entity or not fact.quote:
@@ -569,6 +692,57 @@ def _month_dated(text: str) -> bool:
     ) is not None
 
 
+def _anchor_ok(sentence: str, evidence: str, product: str) -> bool:
+    """At least one content stem is shared, ignoring the product name.
+
+    Stops a model from approving a sentence that never mentions the claim.
+    """
+
+    skip = _sense_union(product)
+    sent = _sense_union(sentence) - skip
+    evid = _sense_union(evidence) - skip
+    if not sent:
+        return bool(re.search(r"\d", sentence))
+    return bool(sent & evid)
+
+
+def _strict_anchor(sentence: str, evidence: str, product: str) -> bool:
+    """Conflict needs a shared content stem. A product name is not enough."""
+
+    skip = _sense_union(product)
+    sent = _sense_union(sentence) - skip
+    evid = _sense_union(evidence) - skip
+    return bool(sent and sent & evid)
+
+
+def _scales_ok(sentence: str, evidence: str) -> bool:
+    def norms(text: str) -> set[str]:
+        found: set[str] = set()
+        for token in _WORD_RE.findall(text.lower()):
+            norm = _SCALE_WORD.get(token)
+            if norm is not None:
+                found.add(norm)
+        return found
+
+    return norms(sentence) <= norms(evidence)
+
+
+def _modifiers_ok(sentence: str, evidence: str) -> bool:
+    """A quantity hedge next to a number must already be on the evidence."""
+
+    return _quantity_mods(sentence) <= _quantity_mods(evidence)
+
+
+def _quantity_mods(text: str) -> set[tuple[str, float]]:
+    found: set[tuple[str, float]] = set()
+    for match in _MODIFIER_BEFORE.finditer(text.lower()):
+        kind = _MOD_NORM.get(match.group(1).lower())
+        if kind is None:
+            continue
+        found.add((kind, float(match.group(2))))
+    return found
+
+
 def _gap(sentence: str, evidence: str) -> set[str]:
     evid = _sense_union(evidence)
     dated = _month_dated(sentence)
@@ -587,8 +761,14 @@ def _gap(sentence: str, evidence: str) -> set[str]:
 
 
 def _word_amounts(text: str) -> list[float]:
-    raw = _words(text)
     amounts: list[float] = []
+
+    def _fold(match: re.Match[str]) -> str:
+        total = _TENS[match.group(1).lower()] + _ONES[match.group(2).lower()]
+        amounts.append(float(total))
+        return " "
+    folded = _HYPHEN_NUM.sub(_fold, text)
+    raw = _words(folded)
     index = 0
     while index < len(raw):
         word = raw[index]
@@ -703,7 +883,12 @@ def _apply_veto(receipt: Receipt, premise: str) -> Receipt:
 
 
 def _approved(
-    text: str, claim: ApprovedClaim, verdict: Verdict, reason: str
+    text: str,
+    claim: ApprovedClaim,
+    verdict: Verdict,
+    reason: str,
+    model: str | None = None,
+    model_version: str | None = None,
 ) -> Receipt:
     return Receipt(
         claim_text=text,
@@ -715,13 +900,18 @@ def _approved(
         quote=claim.text,
         quote_char_span=(0, len(claim.text)),
         source_sha256=sha256_text(claim.text),
-        model=RULES_MODEL,
-        model_version=RULES_VERSION,
+        model=model or RULES_MODEL,
+        model_version=model_version or RULES_VERSION,
     )
 
 
 def _research(
-    text: str, fact: ResearchFact, verdict: Verdict, reason: str
+    text: str,
+    fact: ResearchFact,
+    verdict: Verdict,
+    reason: str,
+    model: str | None = None,
+    model_version: str | None = None,
 ) -> Receipt:
     return Receipt(
         claim_text=text,
@@ -733,8 +923,8 @@ def _research(
         quote=fact.quote,
         quote_char_span=fact.quote_char_span,
         source_sha256=fact.source_sha256,
-        model=RULES_MODEL,
-        model_version=RULES_VERSION,
+        model=model or RULES_MODEL,
+        model_version=model_version or RULES_VERSION,
     )
 
 

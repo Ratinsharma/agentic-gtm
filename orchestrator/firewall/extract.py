@@ -75,14 +75,37 @@ _SIGN_OFF_RE = re.compile(
     r"warm regards|regards|cheers|sincerely|talk soon|speak soon|thanks again)",
     re.IGNORECASE,
 )
-_GREETING_RE = re.compile(
-    r"^(?:hi|hello|hey|dear|good morning|good afternoon|good evening)\b",
-    re.IGNORECASE,
+# Closed courtesy forms. A call to action that adds an assertion is a claim,
+# so a prefix is not enough: the whole sentence has to be one of these.
+_SAFE_CTA = frozenset(
+    {
+        "let me know",
+        "let me know a time",
+        "let me know a time that works",
+        "please let me know",
+        "please let me know a time that works",
+        "please tell me if you want no further notes",
+        "please tell me if you want no further contact",
+        "feel free to reply",
+        "happy to jump on a call",
+        "would you be open to a call",
+        "would you be open to a short call",
+        "would you be open to a short call next week",
+        "can you share a time",
+        "could you share a time",
+        "book a time",
+        "book a call",
+        "schedule a call",
+        "schedule a time",
+        "grab a time",
+        "looking forward to hearing from you",
+        "just reply",
+        "just reply with a time",
+    }
 )
-_CTA_RE = re.compile(
-    r"^(?:please\b|let's\b|lets\b|let me know\b|feel free\b|happy to\b|"
-    r"book a\b|schedule a\b|grab a\b|would you be open\b|can you\b|"
-    r"could you\b|looking forward\b|talk soon\b|speak soon\b|just reply\b)",
+_GREETING_FULL_RE = re.compile(
+    r"^(?:hi|hello|hey|dear|good morning|good afternoon|good evening)"
+    r"(?:\s+[a-z][a-z'-]*)?\s*,?$",
     re.IGNORECASE,
 )
 _LEADING_THANKS_RE = re.compile(r"^(?:thanks|thank you|many thanks)\b", re.IGNORECASE)
@@ -150,17 +173,17 @@ def _classify(
             return SentenceKind.NON_CLAIM, "plain_question", (), unsafe
         return SentenceKind.CLAIM, None, tokens, unsafe
 
-    normalised = cleaned.strip().rstrip(".! ")
+    normalised = re.sub(r"\s+", " ", cleaned.strip().rstrip(".! ")).strip()
     if _SIGN_OFF_RE.fullmatch(normalised):
         return SentenceKind.NON_CLAIM, "sign_off", (), unsafe
 
-    if not has_hard and _GREETING_RE.match(cleaned) is not None:
+    if not has_hard and _GREETING_FULL_RE.fullmatch(cleaned.strip()) is not None:
         return SentenceKind.NON_CLAIM, "greeting", (), unsafe
 
-    if not has_hard and _LEADING_THANKS_RE.match(cleaned) is not None:
+    if not has_hard and _LEADING_THANKS_RE.fullmatch(normalised):
         return SentenceKind.NON_CLAIM, "sign_off", (), unsafe
 
-    if not has_hard and _CTA_RE.match(cleaned) is not None:
+    if not has_hard and normalised.casefold() in _SAFE_CTA:
         return SentenceKind.NON_CLAIM, "call_to_action", (), unsafe
 
     return SentenceKind.CLAIM, None, tokens, unsafe

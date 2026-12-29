@@ -124,6 +124,7 @@ def test_a_generator_of_facts_is_not_consumed_twice():
         quote=page,
         page_text=page,
         source_url="https://northwind.example/about",
+        human_confirmed=True,
     )
     decision = evaluate_draft(page, PACK, (fact for _ in range(1)))
     assert decision.fail_closed is False

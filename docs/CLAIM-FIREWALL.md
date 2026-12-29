@@ -54,13 +54,17 @@ Each claim sentence gets one receipt:
 2. Every number, unit, date, polarity, and absolute in the sentence is in
    that claim. A stated unit may be a subset of the approved unit (`per month`
    inside `per user per month`) and may not name a different unit (`per year`).
-   Number words ("five", "twenty-five") count as numbers.
-3. Every content word is covered by the claim after a closed list of
-   function words and general English synonyms (price/cost, seat/user,
-   monthly/month). An extra content word fails support. Company names and
-   sentence ids are not in that list.
-4. A compound split on `;`, but, although, though, whereas, or however must
-   pass on every clause.
+   Number words ("five", "twenty-five", "forty-nine") count as numbers. A
+   quantity hedge next to a number (`more than`, `at least`, `about`, `only`,
+   `exactly`) and a scale word (`double`, `tripled`, `halved`) must already
+   be on the claim.
+3. The sentence shares at least one content stem with the claim after the
+   product name is ignored, or it has no content stems and contains a digit.
+   An extra content word does not, by itself, approve or reject a paraphrase.
+   The closed function-word and synonym lists are not a support gate.
+4. A compound split on `;`, `, which`, but, although, though, whereas,
+   however, because, since, given, besides, while, "in addition to",
+   "along with", or "now that" must pass on every clause. `and` does not split.
 
 `LEXICAL_JACCARD_MIN` (0.55) remains for the prospect-event grader. It is
 not the support gate.
@@ -69,16 +73,23 @@ not the support gate.
 least 0.75) and a number or the polarity disagrees. An added absolute alone
 stays `UNSUPPORTED`.
 
-`SUPPORTED` by research when the sentence is about the entity named on the
-fact, the numbers and polarity match the quote, content words are covered,
-the page has a SHA-256, and the page is clean. A page with any injection hit
-is untrusted as a whole, even when the caller left `injection_flagged` false
-and the quote slice itself is clean. A different number on an otherwise close
-sentence is `CONTRADICTED`. Flagged quotes and missing hashes are not evidence.
+`SUPPORTED` by research when a person has confirmed the quote, the hard
+checks match, and the sentence is that quote or a model-agreed paraphrase.
+A page with any injection hit is untrusted as a whole, even when the caller
+left `injection_flagged` false and the quote slice itself is clean. A
+different number on an otherwise close confirmed sentence is `CONTRADICTED`.
+Flagged quotes, unconfirmed quotes, and missing hashes are not evidence.
 
-A local entailment model may veto a `SUPPORTED` receipt. It cannot approve
-an `UNSUPPORTED` one. With `AGTM_NLI_DIR` unset, the veto does not run.
-Receipts record `model` and `model_version` (`rules` / `1` on this path).
+An exact live claim can ship on the rules. A paraphrase ships only when the
+hard checks and the local model both agree. The model cannot approve a
+sentence the hard checks rejected. A contradiction at or above 0.90 still
+vetoes an exact rules match. With `AGTM_NLI_DIR` and `AGTM_NLI_MODEL` unset,
+paraphrases stay unsupported. Receipts record `model` and `model_version`
+(`rules` / `1` on the rules path).
+
+A web quote is not evidence until `human_confirmed` is set. A page with any
+injection hit, including one hidden in HTML entities, hex, or base64, is
+untrusted as a whole.
 
 Anything else is `UNSUPPORTED`.
 
@@ -107,16 +118,18 @@ Thanks
 The draft is `BLOCKED`. The blocked list contains the US$99 sentence and the
 40% sentence.
 
-A true paraphrase of the starter price is supported. "The Starter plan is
-priced at US$49 for each seat monthly." is `SUPPORTED` by FS-PRICE-STARTER.
-Jaccard overlap with the approved sentence can still sit under 0.55. That
-overlap number is no longer the gate.
+A paraphrase is not supported by wording overlap. "The Starter plan is
+priced at US$49 for each seat monthly." stays `UNSUPPORTED` unless the hard
+checks pass and a local entailment model labels the pair entailment. Jaccard
+overlap with the approved sentence can still sit under 0.55. That overlap
+number is not the gate. With `AGTM_NLI_MODEL` and `AGTM_NLI_DIR` unset, no
+paraphrase ships.
 
 ## Honest limits
 
-An extra content word is a false block when the sentence is true and the
-word is not in the closed synonym list. The dev set measures that rate. It
-is not zero by construction on wording this list has never seen.
+With the entailment model unset, a true paraphrase is unsupported. The
+rules path false-blocks those rows on purpose. The dev set records that
+rate. It is not a wording list to grow until the rate looks small.
 
 "Fieldstone Starter costs US$49 per user per month unlimited." is
 `UNSUPPORTED`. "unlimited" is an absolute, and the approved price claim does
@@ -136,8 +149,11 @@ not support "about 50 people". A quote from a page that contains an injection
 instruction is ignored, even when the quote slice is clean. That is fail
 closed and can drop a real sentence that sat on a poisoned page.
 
-The local entailment model can only block. It is off unless `AGTM_NLI_DIR`
-points at an ONNX directory. A hosted LLM verifier is still Phase 1b and is
+The local entailment model can approve a paraphrase only after the hard
+checks pass, and it can still veto an exact rules match when contradiction
+is at least 0.90. It is off unless `AGTM_NLI_DIR` points at an ONNX
+directory or `AGTM_NLI_MODEL` names a model already on disk. A missing or
+broken model leaves the paraphrase unsupported. A hosted LLM verifier is
 not on this path. This firewall does not read API keys. An internal error
 still blocks the draft and puts one synthetic receipt on the blocked list,
 with reason `firewall internal error: <ExceptionType>`.

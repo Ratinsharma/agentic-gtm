@@ -49,6 +49,13 @@ def test_hedge_or_courtesy_with_a_hard_token_stays_a_claim():
     assert _kinds(fastest)[0] == (fastest, SentenceKind.CLAIM, None)
 
 
+def test_a_call_to_action_with_an_assertion_is_a_claim():
+    asserted = "Book a demo, Fieldstone tripled revenue last year."
+    assert _kinds(asserted) == [(asserted, SentenceKind.CLAIM, None)]
+    greeting = "Hello Maya, Fieldstone is ready for buyers."
+    assert _kinds(greeting)[0][1] is SentenceKind.CLAIM
+
+
 def test_just_circling_back_is_a_claim():
     found = _kinds("Just circling back.")
     assert found == [("Just circling back.", SentenceKind.CLAIM, None)]

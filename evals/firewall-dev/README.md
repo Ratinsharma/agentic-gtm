@@ -8,9 +8,11 @@ Phase 1 measurement for the Fieldstone pack. Not a holdout. The gate is a dev fa
 
 `RESEARCH_ROWS` is a separate lane. Each row passes one research fact into `evaluate_draft`. Pack rates do not include these rows. A good quote is a true sentence. A poisoned page is not evidence even when `injection_flagged` is false and the quote slice is clean. An injection-flagged quote is not evidence. A wrong entity is unsupported. An altered number or a negated quote is contradicted. Claim expiry is not scored here.
 
-`baseline.json` is what `evaluate_draft` did on 2026-12-29. Entailment model: none (`AGTM_NLI_DIR` unset). Rules model: `rules` / `1`, recorded on each receipt. Seed: none. The paid 80-task firewall eval is not measured. The `research` object is the research-quote lane only.
+`baseline.json` is the rules path on 2026-12-29. Entailment model: none (`AGTM_NLI_DIR` and `AGTM_NLI_MODEL` unset). An exact live claim can ship. A paraphrase stays unsupported, so the pack false-block rate is high on purpose. Research rows do not set `human_confirmed`, so a good quote does not ship on this file. Rules model: `rules` / `1`. Seed: none. The paid 80-task firewall eval is not measured. The `research` object is the research-quote lane only.
 
-`nli-benchmark.json` is a local CPU run of three Apache-2.0 NLI models, contradiction veto only, threshold 0.90. The pick is not wired. CI stays on the rules baseline.
+`nli-benchmark.json` is an older local CPU run of three Apache-2.0 NLI models used only as a contradiction veto at 0.90. It is not the agreement measurement. `agreement.json`, when present, is the model-on and model-off agreement run. CI stays on the rules baseline.
+
+`untuned.py` holds paraphrases written from claim meanings and scored once. It is not part of the dev gate and is not edited after scores exist.
 
 A ship is `SHIPPABLE` (a supported receipt, or no receipt). False-pass: a false row that ships. False-block: a true row that does not ship. Intervals are Wilson 95% with z = 1.96.
 

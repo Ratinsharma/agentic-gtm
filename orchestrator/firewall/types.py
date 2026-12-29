@@ -1,8 +1,9 @@
 """Shared types for the Claim Firewall.
 
 The firewall does not touch the network. A sentence is supported only by a
-live approved claim or by a clean research quote. A local entailment model
-may block. It cannot approve.
+live approved claim or by a human-confirmed clean research quote. An exact
+claim can pass on the rules. A paraphrase passes only when the hard checks
+and a local entailment model both agree. The model cannot approve alone.
 """
 
 from __future__ import annotations
@@ -108,6 +109,7 @@ class ResearchFact:
     ``source_sha256`` is the hash of the whole page, not of the quote.
     ``injection_flagged`` facts are not evidence. A page with any injection
     hit is untrusted as a whole, so every quote from that page is flagged.
+    ``human_confirmed`` is required before a web quote can support a sentence.
     """
 
     fact_id: str
@@ -118,6 +120,7 @@ class ResearchFact:
     source_sha256: str
     quote_char_span: tuple[int, int]
     injection_flagged: bool = False
+    human_confirmed: bool = False
 
 
 @dataclass(frozen=True)
