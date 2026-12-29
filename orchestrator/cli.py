@@ -48,6 +48,22 @@ def build_parser() -> argparse.ArgumentParser:
     export = sub.add_parser("export-cards", help="Print approved objection cards as JSON")
     export.add_argument("--json", action="store_true", dest="as_json")
     sub.add_parser("eval", help="List evals, which are free, and the latest result")
+    init = sub.add_parser("init", help="Start a company pack. Approves nothing.")
+    init.add_argument("--workspace", required=True)
+    init.add_argument("--name", required=True)
+    init.add_argument("--product", required=True)
+    init.add_argument("--disclaimer", default=None)
+    imported = sub.add_parser("import", help="Propose claims from local files. Approves nothing.")
+    imported.add_argument("--workspace", required=True)
+    imported.add_argument("--name", required=True)
+    imported.add_argument("--from", action="append", required=True, dest="sources")
+    approve = sub.add_parser("approve", help="Approve one proposed claim.")
+    approve.add_argument("--workspace", required=True)
+    approve.add_argument("--name", required=True)
+    approve.add_argument("--id", required=True)
+    approve.add_argument("--owner", required=True)
+    approve.add_argument("--expires", required=True)
+    approve.add_argument("--source-url", required=True)
     for name in _RESERVED:
         sub.add_parser(name, help="Reserved for a later phase")
     return parser
@@ -66,7 +82,46 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(_export_cards(args.as_json))
     if args.command == "eval":
         raise SystemExit(_eval_catalog())
+    if args.command in {"init", "import", "approve"}:
+        raise SystemExit(_company(args))
     raise SystemExit(dispatch(args))
+
+
+def _company(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from orchestrator.company import CompanyError, approve_one, import_docs, init_company
+
+    workspace = Path(args.workspace)
+    name = str(args.name)
+    try:
+        if args.command == "init":
+            folder = init_company(workspace, name, str(args.product), args.disclaimer)
+            print(folder)
+            print("approved: 0")
+            return 0
+        if args.command == "import":
+            added = import_docs(workspace, name, [Path(item) for item in args.sources])
+            if not added:
+                print("proposed: 0")
+                return 0
+            for item in added:
+                print(f"{item['id']}\t{item['text']}")
+            print(f"proposed: {len(added)}")
+            return 0
+        claim = approve_one(
+            workspace,
+            name,
+            str(args.id),
+            owner=str(args.owner),
+            expires=str(args.expires),
+            source_url=str(args.source_url),
+        )
+        print(f"approved: {claim['id']}")
+        return 0
+    except CompanyError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
 
 
 def _ask(objection: str, channel: str, as_json: bool) -> int:

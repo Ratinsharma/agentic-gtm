@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-29",
+  "clean_machine": "not measured",
+  "own_company_clean_machine": "not measured",
+  "local_offline_draft_seconds": 0.062,
+  "local_draft_account": "harbourline-logistics",
+  "local_draft_status": "pending",
+  "wheel": "python -m build --wheel then scripts/verify_wheel.py printed pack ok 20",
+  "note": "Local numbers are this machine with Python already installed. They are not the clean-machine gate."
+}
