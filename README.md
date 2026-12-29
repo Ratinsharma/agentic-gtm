@@ -49,6 +49,7 @@ Personal portfolio project by Ratin Sharma. No company, customers or service.
 - Legal templates, not in use: [pilot terms](templates/legal/PILOT-TERMS-DRAFT.md) and [privacy notice](templates/legal/PRIVACY-NOTICE-DRAFT.md).
 - Trace viewer: [`site/index.html`](site/index.html). Serve the `site/` directory over HTTP. There is no deploy workflow in this repository.
 - [Agent loop](docs/AGENT.md), [Claim Firewall](docs/CLAIM-FIREWALL.md), [firewall eval](docs/EVAL-FIREWALL.md), [tracing](docs/OTEL.md).
+- Local entailment is on by default. One setup command: `pip install -e ".[nli]" && python -c "from huggingface_hub import snapshot_download; snapshot_download('cross-encoder/nli-deberta-v3-xsmall', revision='a150876415327c80daeff35ca6f68f5ed8cf5c24')"`
 - Objection copilot readiness, including the counsel gate: [`docs/READINESS.md`](docs/READINESS.md).
 
 The human copies `outbox/<id>.md`. This repository does not send email.

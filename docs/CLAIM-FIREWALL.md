@@ -83,9 +83,13 @@ Flagged quotes, unconfirmed quotes, and missing hashes are not evidence.
 An exact live claim can ship on the rules. A paraphrase ships only when the
 hard checks and the local model both agree. The model cannot approve a
 sentence the hard checks rejected. A contradiction at or above 0.90 still
-vetoes an exact rules match. With `AGTM_NLI_DIR` and `AGTM_NLI_MODEL` unset,
-paraphrases stay unsupported. Receipts record `model` and `model_version`
-(`rules` / `1` on the rules path).
+vetoes an exact rules match. The shipped default is the local model
+`cross-encoder/nli-deberta-v3-xsmall` at revision
+`a150876415327c80daeff35ca6f68f5ed8cf5c24`, entailment minimum 0.80. If that
+model is not on disk, a paraphrase stays blocked and the receipt names the
+setup command. `AGTM_NLI_DISABLE=1` is the measured model-off path.
+Receipts record `model` and `model_version` (`rules` / `1` on an exact
+rules match).
 
 A web quote is not evidence until `human_confirmed` is set. A page with any
 injection hit, including one hidden in HTML entities, hex, or base64, is
@@ -122,15 +126,15 @@ A paraphrase is not supported by wording overlap. "The Starter plan is
 priced at US$49 for each seat monthly." stays `UNSUPPORTED` unless the hard
 checks pass and a local entailment model labels the pair entailment. Jaccard
 overlap with the approved sentence can still sit under 0.55. That overlap
-number is not the gate. With `AGTM_NLI_MODEL` and `AGTM_NLI_DIR` unset, no
-paraphrase ships.
+number is not the gate. With the model missing, or with `AGTM_NLI_DISABLE=1`,
+no paraphrase ships.
 
 ## Honest limits
 
-With the entailment model unset, a true paraphrase is unsupported. The
+With the entailment model off, a true paraphrase is unsupported. The
 rules path records a false block on those rows on purpose. The dev set
 records that rate. It is not a wording list to grow until the rate looks
-small.
+small. The model-off path is not the shipped default.
 
 "Fieldstone Starter costs US$49 per user per month unlimited." is
 `UNSUPPORTED`. "unlimited" is an absolute, and the approved price claim does
@@ -152,9 +156,13 @@ closed and can drop a real sentence that sat on a poisoned page.
 
 The local entailment model can approve a paraphrase only after the hard
 checks pass, and it can still veto an exact rules match when contradiction
-is at least 0.90. It is off unless `AGTM_NLI_DIR` points at an ONNX
-directory or `AGTM_NLI_MODEL` names a model already on disk. A missing or
-broken model leaves the paraphrase unsupported. A hosted LLM verifier
+is at least 0.90. It is on by default. `AGTM_NLI_DIR` can point at an ONNX
+directory instead. A missing or broken model blocks the paraphrase and
+names the setup command. Measured on the dev pack, model off: false-pass
+0/178, false-block 100/102. The same model at entailment minimum 0.80:
+false-pass 1/178, false-block 9/102. At 0.50: false-pass 1/178, false-block
+6/102. The shipped threshold stays 0.80. The rules path records a false block
+on true paraphrases when the model is off. A hosted LLM verifier
 (Phase 1b) is not on this path. This firewall does not read API keys. An internal error
 still blocks the draft and puts one synthetic receipt on the blocked list,
 with reason `firewall internal error: <ExceptionType>`.
