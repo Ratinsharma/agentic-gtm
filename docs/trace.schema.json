@@ -142,7 +142,9 @@
             {"type": "null"},
             {"type": "string", "minLength": 64, "maxLength": 64}
           ]
-        }
+        },
+        "model": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
+        "model_version": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1}]}
       }
     },
     "injection_event": {

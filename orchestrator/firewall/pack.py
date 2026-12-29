@@ -72,6 +72,16 @@ def _claim(raw: Any, index: int) -> ApprovedClaim:
     attribute = raw.get("attribute", "")
     if not isinstance(attribute, str):
         raise PackError(f"{claim_id}: attribute must be a string")
+    owner = raw.get("owner", "")
+    if not isinstance(owner, str):
+        raise PackError(f"{claim_id}: owner must be a string")
+    expires = raw.get("expires", "")
+    if expires is None:
+        expires = ""
+    if not isinstance(expires, str):
+        raise PackError(f"{claim_id}: expires must be a date")
+    if expires and _DATE_RE.fullmatch(expires) is None:
+        raise PackError(f"{claim_id}: expires must be YYYY-MM-DD")
     return ApprovedClaim(
         id=claim_id,
         text=text,
@@ -80,6 +90,8 @@ def _claim(raw: Any, index: int) -> ApprovedClaim:
         source_url=source_url,
         as_of=as_of,
         attribute=attribute,
+        owner=owner,
+        expires=expires,
     )
 
 

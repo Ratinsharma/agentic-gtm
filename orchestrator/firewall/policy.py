@@ -25,6 +25,8 @@ def evaluate_draft(
     draft: str,
     pack: ApprovedPack,
     facts: Sequence[ResearchFact] = (),
+    *,
+    today: str | None = None,
 ) -> PolicyDecision:
     """Return SHIPPABLE or BLOCKED. Never raises for bad input or internal faults."""
 
@@ -36,7 +38,7 @@ def evaluate_draft(
         fact_tuple = tuple(facts)
         lexicon = tuple(dict.fromkeys((*pack.lexicon(), *(fact.entity for fact in fact_tuple))))
         sentences = extract_draft(draft, lexicon)
-        receipts = verify_sentences(sentences, pack, fact_tuple)
+        receipts = verify_sentences(sentences, pack, fact_tuple, today=today)
         blocked = tuple(receipt for receipt in receipts if receipt.verdict is not Verdict.SUPPORTED)
         status = DraftStatus.SHIPPABLE if not blocked else DraftStatus.BLOCKED
         return PolicyDecision(status=status, receipts=receipts, blocked=blocked)

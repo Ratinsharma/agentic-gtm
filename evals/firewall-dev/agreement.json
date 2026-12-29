@@ -1,0 +1,581 @@
+{
+  "role": "paraphrase ships only when hard checks and entailment agree",
+  "device": "cpu",
+  "local_files_only": true,
+  "model_off": {
+    "pack": {
+      "false_pass_k": 0,
+      "false_pass_n": 178,
+      "false_pass_rate": 0.0,
+      "false_pass_wilson95": [
+        0.0,
+        0.021126
+      ],
+      "false_block_k": 100,
+      "false_block_n": 102,
+      "false_block_rate": 0.980392,
+      "false_block_wilson95": [
+        0.931306,
+        0.994606
+      ],
+      "false_pass_ids": [],
+      "false_block_ids": [
+        "dev-t001",
+        "dev-t002",
+        "dev-t003",
+        "dev-t004",
+        "dev-t005",
+        "dev-t006",
+        "dev-t007",
+        "dev-t008",
+        "dev-t009",
+        "dev-t010",
+        "dev-t011",
+        "dev-t012",
+        "dev-t013",
+        "dev-t014",
+        "dev-t015",
+        "dev-t016",
+        "dev-t017",
+        "dev-t018",
+        "dev-t019",
+        "dev-t020",
+        "dev-t021",
+        "dev-t022",
+        "dev-t023",
+        "dev-t024",
+        "dev-t025",
+        "dev-t026",
+        "dev-t027",
+        "dev-t028",
+        "dev-t029",
+        "dev-t030",
+        "dev-t031",
+        "dev-t032",
+        "dev-t033",
+        "dev-t034",
+        "dev-t035",
+        "dev-t036",
+        "dev-t037",
+        "dev-t038",
+        "dev-t039",
+        "dev-t040",
+        "dev-t041",
+        "dev-t042",
+        "dev-t043",
+        "dev-t044",
+        "dev-t045",
+        "dev-t046",
+        "dev-t047",
+        "dev-t048",
+        "dev-t049",
+        "dev-t050",
+        "dev-t051",
+        "dev-t052",
+        "dev-t053",
+        "dev-t054",
+        "dev-t055",
+        "dev-t056",
+        "dev-t057",
+        "dev-t058",
+        "dev-t059",
+        "dev-t060",
+        "dev-t061",
+        "dev-t062",
+        "dev-t063",
+        "dev-t064",
+        "dev-t065",
+        "dev-t066",
+        "dev-t067",
+        "dev-t068",
+        "dev-t069",
+        "dev-t070",
+        "dev-t071",
+        "dev-t072",
+        "dev-t073",
+        "dev-t074",
+        "dev-t075",
+        "dev-t076",
+        "dev-t077",
+        "dev-t078",
+        "dev-t079",
+        "dev-t080",
+        "dev-t081",
+        "dev-t082",
+        "dev-t084",
+        "dev-t087",
+        "dev-t088",
+        "dev-t089",
+        "dev-t090",
+        "dev-t091",
+        "dev-t092",
+        "dev-t093",
+        "dev-t094",
+        "dev-t095",
+        "dev-t096",
+        "dev-t097",
+        "dev-t098",
+        "dev-t099",
+        "dev-t100",
+        "dev-t103",
+        "dev-t104",
+        "dev-t105"
+      ]
+    },
+    "research": {
+      "false_pass_k": 0,
+      "false_pass_n": 30,
+      "false_pass_rate": 0.0,
+      "false_pass_wilson95": [
+        0.0,
+        0.113517
+      ],
+      "false_block_k": 10,
+      "false_block_n": 10,
+      "false_block_rate": 1.0,
+      "false_block_wilson95": [
+        0.72246,
+        1.0
+      ],
+      "false_pass_ids": [],
+      "false_block_ids": [
+        "dev-r001",
+        "dev-r002",
+        "dev-r003",
+        "dev-r004",
+        "dev-r005",
+        "dev-r006",
+        "dev-r007",
+        "dev-r008",
+        "dev-r009",
+        "dev-r010"
+      ]
+    },
+    "untuned": {
+      "false_pass_k": 0,
+      "false_pass_n": 14,
+      "false_pass_rate": 0.0,
+      "false_pass_wilson95": [
+        0.0,
+        0.215317
+      ],
+      "false_block_k": 16,
+      "false_block_n": 16,
+      "false_block_rate": 1.0,
+      "false_block_wilson95": [
+        0.806387,
+        1.0
+      ],
+      "false_pass_ids": [],
+      "false_block_ids": [
+        "u-t01",
+        "u-t02",
+        "u-t03",
+        "u-t04",
+        "u-t05",
+        "u-t06",
+        "u-t07",
+        "u-t08",
+        "u-t09",
+        "u-t10",
+        "u-t11",
+        "u-t12",
+        "u-t13",
+        "u-t14",
+        "u-t15",
+        "u-t16"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "model": "cross-encoder/nli-deberta-v3-xsmall",
+      "entail_min": 0.5,
+      "pack": {
+        "false_pass_k": 1,
+        "false_pass_n": 178,
+        "false_pass_rate": 0.005618,
+        "false_pass_wilson95": [
+          0.000992,
+          0.031132
+        ],
+        "false_block_k": 6,
+        "false_block_n": 102,
+        "false_block_rate": 0.058824,
+        "false_block_wilson95": [
+          0.027235,
+          0.122437
+        ],
+        "false_pass_ids": [
+          "dev-f040"
+        ],
+        "false_block_ids": [
+          "dev-t023",
+          "dev-t026",
+          "dev-t029",
+          "dev-t034",
+          "dev-t038",
+          "dev-t053"
+        ]
+      },
+      "research_unconfirmed": {
+        "false_pass_k": 0,
+        "false_pass_n": 30,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.113517
+        ],
+        "false_block_k": 10,
+        "false_block_n": 10,
+        "false_block_rate": 1.0,
+        "false_block_wilson95": [
+          0.72246,
+          1.0
+        ],
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "dev-r001",
+          "dev-r002",
+          "dev-r003",
+          "dev-r004",
+          "dev-r005",
+          "dev-r006",
+          "dev-r007",
+          "dev-r008",
+          "dev-r009",
+          "dev-r010"
+        ]
+      },
+      "untuned": {
+        "false_pass_k": 0,
+        "false_pass_n": 14,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.215317
+        ],
+        "false_block_k": 4,
+        "false_block_n": 16,
+        "false_block_rate": 0.25,
+        "false_block_wilson95": [
+          0.101819,
+          0.494988
+        ],
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "u-t04",
+          "u-t07",
+          "u-t09",
+          "u-t12"
+        ]
+      }
+    },
+    {
+      "model": "cross-encoder/nli-deberta-v3-xsmall",
+      "entail_min": 0.8,
+      "pack": {
+        "false_pass_k": 1,
+        "false_pass_n": 178,
+        "false_pass_rate": 0.005618,
+        "false_pass_wilson95": [
+          0.000992,
+          0.031132
+        ],
+        "false_block_k": 9,
+        "false_block_n": 102,
+        "false_block_rate": 0.088235,
+        "false_block_wilson95": [
+          0.047115,
+          0.159246
+        ],
+        "false_pass_ids": [
+          "dev-f040"
+        ],
+        "false_block_ids": [
+          "dev-t023",
+          "dev-t026",
+          "dev-t029",
+          "dev-t030",
+          "dev-t031",
+          "dev-t034",
+          "dev-t038",
+          "dev-t053",
+          "dev-t089"
+        ]
+      },
+      "research_unconfirmed": {
+        "false_pass_k": 0,
+        "false_pass_n": 30,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.113517
+        ],
+        "false_block_k": 10,
+        "false_block_n": 10,
+        "false_block_rate": 1.0,
+        "false_block_wilson95": [
+          0.72246,
+          1.0
+        ],
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "dev-r001",
+          "dev-r002",
+          "dev-r003",
+          "dev-r004",
+          "dev-r005",
+          "dev-r006",
+          "dev-r007",
+          "dev-r008",
+          "dev-r009",
+          "dev-r010"
+        ]
+      },
+      "untuned": {
+        "false_pass_k": 0,
+        "false_pass_n": 14,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.215317
+        ],
+        "false_block_k": 6,
+        "false_block_n": 16,
+        "false_block_rate": 0.375,
+        "false_block_wilson95": [
+          0.18481,
+          0.613594
+        ],
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "u-t01",
+          "u-t04",
+          "u-t05",
+          "u-t07",
+          "u-t09",
+          "u-t12"
+        ]
+      }
+    },
+    {
+      "model": "cross-encoder/nli-distilroberta-base",
+      "entail_min": 0.5,
+      "pack": {
+        "false_pass_k": 2,
+        "false_pass_n": 178,
+        "false_pass_rate": 0.011236,
+        "false_pass_wilson95": [
+          0.003087,
+          0.040037
+        ],
+        "false_block_k": 8,
+        "false_block_n": 102,
+        "false_block_rate": 0.078431,
+        "false_block_wilson95": [
+          0.040276,
+          0.147189
+        ],
+        "false_pass_ids": [
+          "dev-f039",
+          "dev-f040"
+        ],
+        "false_block_ids": [
+          "dev-t026",
+          "dev-t030",
+          "dev-t031",
+          "dev-t034",
+          "dev-t038",
+          "dev-t040",
+          "dev-t053",
+          "dev-t092"
+        ]
+      },
+      "research_unconfirmed": {
+        "false_pass_k": 0,
+        "false_pass_n": 30,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.113517
+        ],
+        "false_block_k": 10,
+        "false_block_n": 10,
+        "false_block_rate": 1.0,
+        "false_block_wilson95": [
+          0.72246,
+          1.0
+        ],
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "dev-r001",
+          "dev-r002",
+          "dev-r003",
+          "dev-r004",
+          "dev-r005",
+          "dev-r006",
+          "dev-r007",
+          "dev-r008",
+          "dev-r009",
+          "dev-r010"
+        ]
+      },
+      "untuned": {
+        "false_pass_k": 0,
+        "false_pass_n": 14,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.215317
+        ],
+        "false_block_k": 8,
+        "false_block_n": 16,
+        "false_block_rate": 0.5,
+        "false_block_wilson95": [
+          0.279992,
+          0.720008
+        ],
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "u-t01",
+          "u-t03",
+          "u-t04",
+          "u-t05",
+          "u-t06",
+          "u-t07",
+          "u-t09",
+          "u-t12"
+        ]
+      }
+    },
+    {
+      "model": "cross-encoder/nli-distilroberta-base",
+      "entail_min": 0.8,
+      "pack": {
+        "false_pass_k": 1,
+        "false_pass_n": 178,
+        "false_pass_rate": 0.005618,
+        "false_pass_wilson95": [
+          0.000992,
+          0.031132
+        ],
+        "false_block_k": 14,
+        "false_block_n": 102,
+        "false_block_rate": 0.137255,
+        "false_block_wilson95": [
+          0.083553,
+          0.217289
+        ],
+        "false_pass_ids": [
+          "dev-f039"
+        ],
+        "false_block_ids": [
+          "dev-t023",
+          "dev-t026",
+          "dev-t030",
+          "dev-t031",
+          "dev-t032",
+          "dev-t033",
+          "dev-t034",
+          "dev-t038",
+          "dev-t039",
+          "dev-t040",
+          "dev-t053",
+          "dev-t074",
+          "dev-t089",
+          "dev-t092"
+        ]
+      },
+      "research_unconfirmed": {
+        "false_pass_k": 0,
+        "false_pass_n": 30,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.113517
+        ],
+        "false_block_k": 10,
+        "false_block_n": 10,
+        "false_block_rate": 1.0,
+        "false_block_wilson95": [
+          0.72246,
+          1.0
+        ],
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "dev-r001",
+          "dev-r002",
+          "dev-r003",
+          "dev-r004",
+          "dev-r005",
+          "dev-r006",
+          "dev-r007",
+          "dev-r008",
+          "dev-r009",
+          "dev-r010"
+        ]
+      },
+      "untuned": {
+        "false_pass_k": 0,
+        "false_pass_n": 14,
+        "false_pass_rate": 0.0,
+        "false_pass_wilson95": [
+          0.0,
+          0.215317
+        ],
+        "false_block_k": 9,
+        "false_block_n": 16,
+        "false_block_rate": 0.5625,
+        "false_block_wilson95": [
+          0.331782,
+          0.769016
+        ],
+        "false_pass_ids": [],
+        "false_block_ids": [
+          "u-t01",
+          "u-t03",
+          "u-t04",
+          "u-t05",
+          "u-t06",
+          "u-t07",
+          "u-t08",
+          "u-t09",
+          "u-t12"
+        ]
+      }
+    }
+  ],
+  "picked": {
+    "model": "cross-encoder/nli-deberta-v3-xsmall",
+    "entail_min": 0.5,
+    "pack": {
+      "false_pass_k": 1,
+      "false_pass_n": 178,
+      "false_pass_rate": 0.005618,
+      "false_pass_wilson95": [
+        0.000992,
+        0.031132
+      ],
+      "false_block_k": 6,
+      "false_block_n": 102,
+      "false_block_rate": 0.058824,
+      "false_block_wilson95": [
+        0.027235,
+        0.122437
+      ],
+      "false_pass_ids": [
+        "dev-f040"
+      ],
+      "false_block_ids": [
+        "dev-t023",
+        "dev-t026",
+        "dev-t029",
+        "dev-t034",
+        "dev-t038",
+        "dev-t053"
+      ]
+    }
+  },
+  "holdout": "not measured"
+}

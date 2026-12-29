@@ -81,6 +81,13 @@ security = [
     "detect-secrets>=1.5,<2",
     "pip-audit>=2.7,<3",
 ]
+# Setup command, also in the README. Fetches the pinned public model. Runtime never downloads.
+# pip install -e ".[nli]" && python -c "from huggingface_hub import snapshot_download; snapshot_download('cross-encoder/nli-deberta-v3-xsmall', revision='a150876415327c80daeff35ca6f68f5ed8cf5c24')"
+nli = [
+    "transformers>=4.46,<6",
+    "torch>=2.2",
+    "huggingface_hub>=0.26",
+]
 
 [project.scripts]
 # Console entry points. `agentic-gtm-copilot` is the local web app. It resolves

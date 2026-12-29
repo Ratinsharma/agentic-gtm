@@ -35,8 +35,8 @@ def test_clean_draft_is_shippable_and_silence_is_shippable():
     assert evaluate_draft("   \n", PACK).status is DraftStatus.SHIPPABLE
     assert evaluate_draft("", PACK).status is DraftStatus.SHIPPABLE
     only_courtesy = evaluate_draft("Hello Maya,\n\nIs the price US$49?\n\nBest regards", PACK)
-    assert only_courtesy.status is DraftStatus.SHIPPABLE
-    assert only_courtesy.receipts == ()
+    assert only_courtesy.status is DraftStatus.BLOCKED
+    assert any(receipt.claim_text == "Is the price US$49?" for receipt in only_courtesy.blocked)
 
 
 def test_worked_example_blocks_the_wrong_price_and_the_lift():
@@ -50,7 +50,7 @@ def test_worked_example_blocks_the_wrong_price_and_the_lift():
 
 def test_circling_back_blocks_and_question_only_does_not():
     assert evaluate_draft("Just circling back.", PACK).status is DraftStatus.BLOCKED
-    assert evaluate_draft("Is the price US$49?", PACK).status is DraftStatus.SHIPPABLE
+    assert evaluate_draft("Is the price US$49?", PACK).status is DraftStatus.BLOCKED
 
 
 def test_adding_an_unsupported_number_blocks_every_shippable_draft():
@@ -124,6 +124,7 @@ def test_a_generator_of_facts_is_not_consumed_twice():
         quote=page,
         page_text=page,
         source_url="https://northwind.example/about",
+        human_confirmed=True,
     )
     decision = evaluate_draft(page, PACK, (fact for _ in range(1)))
     assert decision.fail_closed is False

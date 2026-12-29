@@ -155,6 +155,9 @@ def facts_from_page(account: Account, page: Page) -> tuple[list[ResearchFact], l
                 quote=sentence.text,
                 page_text=page.text,
                 source_url=page.url,
+                # Committed local pages, not a web fetch. A fetched page stays
+                # unconfirmed until a person sets the flag.
+                human_confirmed=True,
             )
         )
     return facts, events

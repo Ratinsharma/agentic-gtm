@@ -45,13 +45,19 @@ def norm_unit(unit: str | None) -> str | None:
 
 
 def units_compatible(draft_unit: str | None, claim_unit: str | None) -> bool:
-    """A missing unit does not conflict. Two stated units must be the same."""
+    """A missing unit does not conflict.
+
+    A stated unit may be a subset of the approved unit ("per month" inside
+    "per user per month"). It may not name a different unit.
+    """
 
     left = norm_unit(draft_unit)
     right = norm_unit(claim_unit)
     if left is None or right is None:
         return True
-    return left == right
+    if left == right:
+        return True
+    return set(left.split()) <= set(right.split())
 
 
 def bounded_surface(surface: str, text: str) -> bool:

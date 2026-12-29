@@ -73,7 +73,7 @@ class Script:
         return self.responses.pop(0)
 
 
-def test_verbatim_fact_can_ship(tmp_path):
+def test_model_verbatim_fact_stays_unconfirmed(tmp_path):
     facts = json.dumps(
         {
             "facts": [
@@ -87,7 +87,10 @@ def test_verbatim_fact_can_ship(tmp_path):
         }
     )
     read_about = _tool("read_local_page", {"account_id": "northwind-robotics", "page": "about"})
-    script = Script([read_about, read_about, read_about, _text(facts), _text(_email())])
+    clean = _email().replace(QUOTE + "\n\n", "")
+    script = Script(
+        [read_about, read_about, read_about, _text(facts), _text(_email()), _text(clean)]
+    )
     runtime = AnthropicRuntime(creator=script)
     queue = DraftQueue(tmp_path / "queue.db")
     result = run_draft(
@@ -100,7 +103,8 @@ def test_verbatim_fact_can_ship(tmp_path):
         created_at="2026-12-20T00:00:00+00:00",
     )
     assert result.status == "pending"
-    assert QUOTE in result.draft
+    assert result.rewrites == 1
+    assert QUOTE not in result.draft
     trace = read_trace(result.trace_path)
     assert trace["model_ids"]["researcher"] == RESEARCHER_MODEL
     assert trace["model_ids"]["writer"] == WRITER_MODEL
