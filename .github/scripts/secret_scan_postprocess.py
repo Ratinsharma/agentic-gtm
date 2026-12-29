@@ -3,7 +3,7 @@
 Extracted from the Security workflow, where it was a 40-line heredoc, so it can
 be exercised by a test instead of only being discovered when CI goes red.
 
-The allowlist is deliberately shape-scoped rather than file-scoped. Two shapes
+The allowlist is deliberately shape-scoped rather than file-scoped. These shapes
 are accepted:
 
 * **A provider env-var reference** in `orchestrator/models.py` — a config entry
@@ -14,6 +14,8 @@ are accepted:
 * **An Action pin entry** in `.github/scripts/pin_actions.py` — an action name,
   a version tag, and a 40-character commit SHA. A commit SHA is exactly the
   shape the scanner flags, and it is not a secret.
+* **A baseline commit** in `evals/firewall-dev/baseline.json` — the `base_commit`
+  value is the git SHA the dev set was measured against. Same shape, not a secret.
 
 Accepting the *file* instead of the *line* would be simpler and wrong: anyone
 who pasted a real key into either of those files would pass the gate.
@@ -45,9 +47,15 @@ ACTION_PIN_FILE_SUFFIX = ".github/scripts/pin_actions.py"
 TRACE_DIGEST = re.compile(r'^\s*"[a-z_]*sha256"\s*:\s*"[0-9a-f]{64}",?\s*$')
 TRACE_DIGEST_PATH_PREFIX = "site/traces/"
 
+# The firewall dev baseline records the git commit it was measured against.
+# A 40-hex SHA is the shape the scanner flags, and it is not a secret.
+# Scoped to this one key in this one file, not to the whole baseline.
+BASE_COMMIT = re.compile(r'^\s*"base_commit"\s*:\s*"[0-9a-f]{40}",?\s*$')
+BASE_COMMIT_FILE_SUFFIX = "evals/firewall-dev/baseline.json"
+
 
 def real_findings(report: dict, root: Path) -> list[tuple[str, int | None, str | None]]:
-    """Return the findings that are not one of the two sanctioned shapes."""
+    """Return the findings that are not a sanctioned shape."""
     results = report.get("results", {})
     real: list[tuple[str, int | None, str | None]] = []
     for filename, matches in results.items():
@@ -57,6 +65,7 @@ def real_findings(report: dict, root: Path) -> list[tuple[str, int | None, str |
             normalized.endswith(ENV_NAME_FILE_SUFFIX)
             or normalized.endswith(ACTION_PIN_FILE_SUFFIX)
             or normalized.startswith(TRACE_DIGEST_PATH_PREFIX)
+            or normalized.endswith(BASE_COMMIT_FILE_SUFFIX)
         ):
             path = root / normalized
             if path.is_file():
@@ -71,6 +80,10 @@ def real_findings(report: dict, root: Path) -> list[tuple[str, int | None, str |
                     or (
                         normalized.startswith(TRACE_DIGEST_PATH_PREFIX)
                         and TRACE_DIGEST.match(line)
+                    )
+                    or (
+                        normalized.endswith(BASE_COMMIT_FILE_SUFFIX)
+                        and BASE_COMMIT.match(line)
                     )
                 ):
                     continue

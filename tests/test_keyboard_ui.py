@@ -1237,7 +1237,11 @@ def test_the_allowlist_script_holds_no_credential_shaped_literal():
     assert module.real_findings(own, REPO_ROOT) != []
     assert not any(
         name.endswith("secret_scan_postprocess.py")
-        for name in (module.ENV_NAME_FILE_SUFFIX, module.ACTION_PIN_FILE_SUFFIX)
+        for name in (
+            module.ENV_NAME_FILE_SUFFIX,
+            module.ACTION_PIN_FILE_SUFFIX,
+            module.BASE_COMMIT_FILE_SUFFIX,
+        )
     ), "the allowlist script must not allowlist itself"
 
 
@@ -1292,3 +1296,43 @@ def test_the_secret_scan_allows_trace_digests_but_not_credentials_in_traces():
         )
     finally:
         probe.unlink(missing_ok=True)
+
+
+def test_the_secret_scan_allows_the_baseline_commit_sha_only():
+    """A recorded git SHA in the firewall baseline is not a secret.
+
+    Any other line in that file still fails the gate.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "secret_scan_postprocess",
+        REPO_ROOT / ".github" / "scripts" / "secret_scan_postprocess.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    baseline = REPO_ROOT / "evals" / "firewall-dev" / "baseline.json"
+    lines = baseline.read_text(encoding="utf-8").splitlines()
+    commit_lines = [
+        index + 1 for index, line in enumerate(lines) if module.BASE_COMMIT.match(line)
+    ]
+    assert commit_lines
+    report = {
+        "results": {
+            "evals/firewall-dev/baseline.json": [
+                {"line_number": number, "type": "Hex High Entropy String"}
+                for number in commit_lines
+            ]
+        }
+    }
+    assert module.real_findings(report, REPO_ROOT) == []
+
+    other = {
+        "results": {
+            "evals/firewall-dev/baseline.json": [
+                {"line_number": 1, "type": "Hex High Entropy String"}
+            ]
+        }
+    }
+    assert module.real_findings(other, REPO_ROOT)
