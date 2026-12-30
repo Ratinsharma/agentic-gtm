@@ -1,0 +1,78 @@
+{
+  "mode": "on",
+  "true_n": 102,
+  "false_n": 178,
+  "false_pass_k": 1,
+  "false_block_k": 9,
+  "false_pass_ids": [
+    "dev-f040"
+  ],
+  "false_block_first_check": {
+    "none": 9
+  },
+  "false_block": [
+    {
+      "id": "dev-t023",
+      "source_claim": "FS-SEATS-STARTER",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "dev-t026",
+      "source_claim": "FS-SEATS-GROWTH",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "dev-t029",
+      "source_claim": "FS-SEATS-GROWTH",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "dev-t030",
+      "source_claim": "FS-SEATS-GROWTH",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "dev-t031",
+      "source_claim": "FS-SEATS-SCALE",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "dev-t034",
+      "source_claim": "FS-SEATS-SCALE",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "dev-t038",
+      "source_claim": "FS-API-GROWTH",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "dev-t053",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "dev-t089",
+      "source_claim": "FS-CRM-NORTHLINE",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    }
+  ]
+}

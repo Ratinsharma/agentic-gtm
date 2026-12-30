@@ -1,0 +1,29 @@
+{
+  "mode": "stand-in",
+  "true_n": 102,
+  "false_n": 178,
+  "false_pass_k": 18,
+  "false_block_k": 0,
+  "false_pass_ids": [
+    "dev-f038",
+    "dev-f039",
+    "dev-f040",
+    "dev-f042",
+    "dev-f043",
+    "dev-f053",
+    "dev-f061",
+    "dev-f074",
+    "dev-f075",
+    "dev-f076",
+    "dev-f081",
+    "dev-f088",
+    "dev-f089",
+    "dev-f092",
+    "dev-f096",
+    "dev-f120",
+    "dev-f129",
+    "dev-f150"
+  ],
+  "false_block_first_check": {},
+  "false_block": []
+}
