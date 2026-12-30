@@ -1,0 +1,146 @@
+{
+  "mode": "on",
+  "true_n": 120,
+  "false_n": 175,
+  "false_pass_k": 0,
+  "false_block_k": 19,
+  "false_pass_ids": [],
+  "false_block_first_check": {
+    "none": 19
+  },
+  "false_block": [
+    {
+      "id": "rw-t003",
+      "source_claim": "FS-PRICE-STARTER",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t006",
+      "source_claim": "FS-PRICE-GROWTH",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t013",
+      "source_claim": "FS-CRM-LUMENBASE",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t018",
+      "source_claim": "FS-CRM-NORTHLINE",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t064",
+      "source_claim": "FS-ONBOARDING",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t065",
+      "source_claim": "FS-ONBOARDING",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t066",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t067",
+      "source_claim": "FS-LOG-RETENTION",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t073",
+      "source_claim": "FS-SEATS-GROWTH",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t075",
+      "source_claim": "FS-API-GROWTH",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t078",
+      "source_claim": "FS-UPTIME",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t080",
+      "source_claim": "FS-ONBOARDING",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t082",
+      "source_claim": "FS-ENCRYPTION",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t083",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t084",
+      "source_claim": "FS-UPTIME",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t086",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t088",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t094",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    },
+    {
+      "id": "rw-t095",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": []
+    }
+  ]
+}

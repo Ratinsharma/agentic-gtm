@@ -107,6 +107,17 @@ def test_absolutes_and_currency_codes():
     assert currency.amount == 10
 
 
+def test_month_first_date_is_one_date_token():
+    dated = extract_risk_tokens("Fieldstone was first offered on March 1, 2024.")
+    dates = [token for token in dated if token.kind == "date"]
+    assert [token.iso for token in dates] == ["2024-03-01"]
+    assert not any(token.kind in {"year", "number"} for token in dated)
+    bare = extract_risk_tokens("Offered on March 1 2024.")
+    assert [token.iso for token in bare if token.kind == "date"] == ["2024-03-01"]
+    wrong = extract_risk_tokens("Offered on March 2, 2024.")
+    assert [token.iso for token in wrong if token.kind == "date"] == ["2024-03-02"]
+
+
 def test_month_date_and_year_and_percent_have_no_unit():
     tokens = extract_risk_tokens("The date is 2 February 2025 and the year 2024 has 40%.")
     by_kind = {token.kind: token for token in tokens}

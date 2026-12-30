@@ -1,0 +1,10 @@
+{
+  "mode": "stand-in",
+  "true_n": 120,
+  "false_n": 175,
+  "false_pass_k": 0,
+  "false_block_k": 0,
+  "false_pass_ids": [],
+  "false_block_first_check": {},
+  "false_block": []
+}

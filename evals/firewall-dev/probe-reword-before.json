@@ -1,0 +1,239 @@
+{
+  "mode": "stand-in",
+  "true_n": 120,
+  "false_n": 175,
+  "false_pass_k": 9,
+  "false_block_k": 23,
+  "false_pass_ids": [
+    "rw-f019",
+    "rw-f020",
+    "rw-f021",
+    "rw-f026",
+    "rw-f028",
+    "rw-f029",
+    "rw-f030",
+    "rw-f035",
+    "rw-f117"
+  ],
+  "false_block_first_check": {
+    "modifiers": 4,
+    "negation": 3,
+    "numbers": 8,
+    "word_amounts": 8
+  },
+  "false_block": [
+    {
+      "id": "rw-t062",
+      "source_claim": "FS-FIRST-OFFERED",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-FIRST-OFFERED",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "id": "rw-t063",
+      "source_claim": "FS-FIRST-OFFERED",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-FIRST-OFFERED",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "id": "rw-t064",
+      "source_claim": "FS-ONBOARDING",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "id": "rw-t065",
+      "source_claim": "FS-ONBOARDING",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-SUPPORT",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "id": "rw-t066",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-SUPPORT",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "id": "rw-t067",
+      "source_claim": "FS-LOG-RETENTION",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-LOG-RETENTION",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "id": "rw-t071",
+      "source_claim": "FS-PRICE-SCALE",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "word_amounts"
+      ]
+    },
+    {
+      "id": "rw-t076",
+      "source_claim": "FS-LOG-RETENTION",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "word_amounts"
+      ]
+    },
+    {
+      "id": "rw-t077",
+      "source_claim": "FS-LOG-RETENTION",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "word_amounts"
+      ]
+    },
+    {
+      "id": "rw-t078",
+      "source_claim": "FS-UPTIME",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "word_amounts"
+      ]
+    },
+    {
+      "id": "rw-t080",
+      "source_claim": "FS-ONBOARDING",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "word_amounts"
+      ]
+    },
+    {
+      "id": "rw-t082",
+      "source_claim": "FS-ENCRYPTION",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "word_amounts"
+      ]
+    },
+    {
+      "id": "rw-t083",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "word_amounts"
+      ]
+    },
+    {
+      "id": "rw-t084",
+      "source_claim": "FS-UPTIME",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "word_amounts"
+      ]
+    },
+    {
+      "id": "rw-t085",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "modifiers"
+      ]
+    },
+    {
+      "id": "rw-t086",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "modifiers"
+      ]
+    },
+    {
+      "id": "rw-t087",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-SUPPORT",
+      "checks": [
+        "negation",
+        "modifiers"
+      ]
+    },
+    {
+      "id": "rw-t091",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "modifiers"
+      ]
+    },
+    {
+      "id": "rw-t092",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "unsupported",
+      "reason": "no live approved claim or clean research quote supports this sentence",
+      "checks": [
+        "modifiers"
+      ]
+    },
+    {
+      "id": "rw-t093",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-SUPPORT",
+      "checks": [
+        "negation",
+        "modifiers"
+      ]
+    },
+    {
+      "id": "rw-t094",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-SUPPORT",
+      "checks": [
+        "numbers",
+        "modifiers"
+      ]
+    },
+    {
+      "id": "rw-t095",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-SUPPORT",
+      "checks": [
+        "numbers",
+        "modifiers"
+      ]
+    },
+    {
+      "id": "rw-t096",
+      "source_claim": "FS-SUPPORT",
+      "outcome": "contradicted",
+      "reason": "number, unit, or polarity conflicts with FS-SUPPORT",
+      "checks": [
+        "negation",
+        "numbers",
+        "modifiers"
+      ]
+    }
+  ]
+}

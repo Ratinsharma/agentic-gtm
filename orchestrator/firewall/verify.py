@@ -34,12 +34,21 @@ from orchestrator.firewall.types import (
     ApprovedPack,
     Receipt,
     ResearchFact,
+    RiskToken,
     Sentence,
     SentenceKind,
     SourceType,
     Verdict,
 )
-from orchestrator.firewall.values import NUMERIC_KINDS, bounded_surface, value_covers_token
+from orchestrator.firewall.values import (
+    NUMERIC_KINDS,
+    bounded_surface,
+    canon_amount,
+    duration_minutes,
+    norm_unit,
+    units_compatible,
+    value_covers_token,
+)
 
 LEXICAL_JACCARD_MIN = 0.55
 ALIGN_RECALL_MIN = 0.80
@@ -129,8 +138,11 @@ _NEG_RE = re.compile(
     r"\b(?:not|never|without|cannot|neither|nor)\b|n't\b|\bno\b(?!\s*\.)|\bout of\b",
     re.IGNORECASE,
 )
+# "no more than 4" is a bound, not a denial. Strip it before the polarity test.
+_BOUND_PHRASE = re.compile(r"\bno\s+(?:more|less|fewer)\s+than\b", re.IGNORECASE)
 _TRANSFER_RE = re.compile(
-    r"\b(?:sync|synchron\w*|send|sent|receive|receiv\w*|import\w*|export\w*|push\w*|pull\w*)\b",
+    r"\b(?:sync(?:s|ed|ing)?|synchron\w*|send(?:s|ing)?|sent|"
+    r"receive|receiv\w*|import\w*|export\w*|push\w*|pull\w*)\b",
     re.IGNORECASE,
 )
 _DIRECTION_RE = re.compile(r"\b(?:into|onto|from|to|toward|towards)\b", re.IGNORECASE)
@@ -147,11 +159,12 @@ _HYPHEN_NUM = re.compile(
 )
 _MODIFIER = (
     "no more than|no less than|no fewer than|more than|less than|"
-    "greater than|fewer than|at least|at most|up to|"
+    "greater than|fewer than|at least|at most|up to|within|"
     "approximately|nearly|almost|around|about|over|under|only|exactly"
 )
 _MODIFIER_BEFORE = re.compile(
-    rf"\b({_MODIFIER})\b(?:\s+[a-z]+){{0,2}}\s+(\d+(?:\.\d+)?)",
+    rf"\b({_MODIFIER})\b(?:\s+[a-z]+){{0,2}}\s+(\d+(?:\.\d+)?)"
+    rf"(?:\s+((?:business\s+)?(?:minutes?|hours?|days?|weeks?|months?|years?)))?",
     re.IGNORECASE,
 )
 _SCALE_WORD = {
@@ -178,6 +191,7 @@ _MOD_NORM = {
     "at most": "le",
     "no more than": "le",
     "up to": "le",
+    "within": "le",
     "about": "approx",
     "around": "approx",
     "approximately": "approx",
@@ -617,7 +631,7 @@ def _direction_ok(sentence: str, evidence: str) -> bool:
 
 
 def _negated(text: str) -> bool:
-    return _NEG_RE.search(text) is not None
+    return _NEG_RE.search(_BOUND_PHRASE.sub(" ", text)) is not None
 
 
 def _absolutes_ok(sentence: Sentence, evidence: str) -> bool:
@@ -708,9 +722,12 @@ def _sense_union(text: str) -> set[str]:
 
 
 def _month_dated(text: str) -> bool:
+    names = (
+        "january|february|march|april|may|june|july|august|"
+        "september|october|november|december"
+    )
     return re.search(
-        r"\b\d{1,2}\s+(?:january|february|march|april|may|june|july|august|"
-        r"september|october|november|december)\s+\d{4}\b",
+        rf"\b\d{{1,2}}\s+(?:{names})\s+\d{{4}}\b|\b(?:{names})\s+\d{{1,2}},?\s+\d{{4}}\b",
         text.lower(),
     ) is not None
 
@@ -756,13 +773,29 @@ def _modifiers_ok(sentence: str, evidence: str) -> bool:
     return _quantity_mods(sentence) <= _quantity_mods(evidence)
 
 
-def _quantity_mods(text: str) -> set[tuple[str, float]]:
-    found: set[tuple[str, float]] = set()
+def _mod_key(amount: float, unit: str | None) -> str:
+    """Same bound on the same duration compares equal across units.
+
+    Minute, hour, day, and week convert. A business unit does not.
+    A bare number stays a bare number, so "at most 4" is not "at most 4 hours".
+    """
+
+    if unit is None:
+        return f"n:{canon_amount(amount)}"
+    minutes = duration_minutes(amount, unit)
+    if minutes is None:
+        norm = norm_unit(unit) or unit
+        return f"raw:{canon_amount(amount)}:{norm}"
+    return f"min:{canon_amount(minutes)}"
+
+
+def _quantity_mods(text: str) -> set[tuple[str, str]]:
+    found: set[tuple[str, str]] = set()
     for match in _MODIFIER_BEFORE.finditer(text.lower()):
         kind = _MOD_NORM.get(match.group(1).lower())
         if kind is None:
             continue
-        found.add((kind, float(match.group(2))))
+        found.add((kind, _mod_key(float(match.group(2)), match.group(3))))
     return found
 
 
@@ -783,53 +816,153 @@ def _gap(sentence: str, evidence: str) -> set[str]:
     return missing
 
 
-def _word_amounts(text: str) -> list[float]:
-    amounts: list[float] = []
+_SMALL = {**_ONES, **_TENS, "one": 1, "zero": 0}
+_DURATION_UNIT = {
+    "minute": "minute",
+    "minutes": "minute",
+    "hour": "hour",
+    "hours": "hour",
+    "day": "day",
+    "days": "day",
+    "week": "week",
+    "weeks": "week",
+    "month": "month",
+    "months": "month",
+    "year": "year",
+    "years": "year",
+}
+_DIGIT_DURATION = re.compile(
+    r"(\d+(?:\.\d+)?)\s+((?:business\s+)?(?:minutes?|hours?|days?|weeks?|months?|years?))",
+    re.IGNORECASE,
+)
 
-    def _fold(match: re.Match[str]) -> str:
+
+def _fold_hyphen(text: str) -> str:
+    def repl(match: re.Match[str]) -> str:
         total = _TENS[match.group(1).lower()] + _ONES[match.group(2).lower()]
-        amounts.append(float(total))
-        return " "
-    folded = _HYPHEN_NUM.sub(_fold, text)
-    raw = _words(folded)
+        return f" num{total} "
+
+    return _HYPHEN_NUM.sub(repl, text)
+
+
+def _number_word_value(word: str) -> float | None:
+    if word in _SMALL:
+        return float(_SMALL[word])
+    if word.startswith("num") and word[3:].isdigit():
+        return float(word[3:])
+    return None
+
+
+def _read_phrase(raw: list[str], index: int) -> tuple[float | None, int]:
+    word = raw[index]
+    if word == "one":
+        nxt = raw[index + 1] if index + 1 < len(raw) else ""
+        if nxt not in _SCALES and nxt != "point":
+            return None, index
+    if _number_word_value(word) is None:
+        return None, index
+    total = 0.0
+    current = 0.0
+    cursor = index
+    while cursor < len(raw):
+        piece = raw[cursor]
+        if piece == "point" and (current or total):
+            if cursor + 1 >= len(raw):
+                break
+            frac = _number_word_value(raw[cursor + 1])
+            if frac is None:
+                break
+            text = str(int(frac)) if abs(frac - round(frac)) < 1e-9 else str(frac)
+            digits = len(text.replace(".", "").lstrip("-")) or 1
+            current += frac / (10**digits)
+            cursor += 2
+            break
+        if piece in _SCALES and (current or cursor == index):
+            scale = float(_SCALES[piece])
+            current = (current or 1.0) * scale
+            cursor += 1
+            if scale >= 1000:
+                total += current
+                current = 0.0
+            continue
+        small = _number_word_value(piece)
+        if small is None or small >= 1000:
+            break
+        if current and current % 10 != 0:
+            break
+        current += small
+        cursor += 1
+    if cursor == index:
+        return None, index
+    return total + current, cursor
+
+
+def _read_unit(raw: list[str], index: int) -> tuple[str | None, int]:
+    if index >= len(raw):
+        return None, index
+    if raw[index] == "business" and index + 1 < len(raw) and raw[index + 1] in _DURATION_UNIT:
+        return f"business {_DURATION_UNIT[raw[index + 1]]}", index + 2
+    if raw[index] in _DURATION_UNIT:
+        return _DURATION_UNIT[raw[index]], index + 1
+    return None, index
+
+
+def _spelled_quantities(text: str) -> list[tuple[float, str | None]]:
+    raw = _words(_fold_hyphen(text))
+    found: list[tuple[float, str | None]] = []
     index = 0
     while index < len(raw):
-        word = raw[index]
-        nxt = raw[index + 1] if index + 1 < len(raw) else ""
-        if word == "one" and nxt in _SCALES:
-            amounts.append(float(_SCALES[nxt]))
-            index += 2
-            continue
-        if word == "one":
+        amount, end = _read_phrase(raw, index)
+        if amount is None:
             index += 1
             continue
-        if word not in _ONES and word not in _TENS:
-            index += 1
-            continue
-        acc = _ONES[word] if word in _ONES else _TENS[word]
-        end = index
-        if nxt in _SCALES:
-            acc *= _SCALES[nxt]
-            end = index + 1
-        elif word in _TENS and nxt in _ONES:
-            acc += _ONES[nxt]
-            end = index + 1
-            scale = raw[end + 1] if end + 1 < len(raw) else ""
-            if scale in _SCALES:
-                acc *= _SCALES[scale]
-                end += 1
-        amounts.append(float(acc))
-        index = end + 1
-    return amounts
+        unit, end = _read_unit(raw, end)
+        found.append((amount, unit))
+        index = end
+    return found
+
+
+def _close(left: float, right: float) -> bool:
+    return abs(left - right) < 1e-6
+
+
+def _same_duration(left: float, left_unit: str, right: float, right_unit: str) -> bool:
+    left_minutes = duration_minutes(left, left_unit)
+    right_minutes = duration_minutes(right, right_unit)
+    if left_minutes is not None and right_minutes is not None:
+        return _close(left_minutes, right_minutes)
+    if not _close(left, right):
+        return False
+    return units_compatible(left_unit, right_unit)
+
+
+def _bare_known(amount: float, evidence: str, claim: ApprovedClaim | None) -> bool:
+    known = {float(match) for match in re.findall(r"\d+(?:\.\d+)?", evidence)}
+    known.update(item for item, unit in _spelled_quantities(evidence) if unit is None)
+    if claim is not None:
+        known.update(value.amount for value in claim.values if value.amount is not None)
+    return any(_close(amount, item) for item in known)
+
+
+def _duration_known(amount: float, unit: str, evidence: str, claim: ApprovedClaim | None) -> bool:
+    token = RiskToken(kind="duration", surface=unit, norm=unit, start=0, end=0, amount=amount, unit=unit)
+    if claim is not None and any(value_covers_token(token, value) for value in claim.values):
+        return True
+    for match in _DIGIT_DURATION.finditer(evidence):
+        if _same_duration(amount, unit, float(match.group(1)), match.group(2)):
+            return True
+    for ev_amount, ev_unit in _spelled_quantities(evidence):
+        if ev_unit is not None and _same_duration(amount, unit, ev_amount, ev_unit):
+            return True
+    return False
 
 
 def _word_amounts_ok(sentence: str, evidence: str, claim: ApprovedClaim | None) -> bool:
-    have = {float(match) for match in re.findall(r"\d+(?:\.\d+)?", evidence)}
-    have.update(_word_amounts(evidence))
-    if claim is not None:
-        have.update(value.amount for value in claim.values if value.amount is not None)
-    for amount in _word_amounts(sentence):
-        if not any(abs(amount - known) < 1e-6 for known in have):
+    for amount, unit in _spelled_quantities(sentence):
+        if unit is None:
+            if not _bare_known(amount, evidence, claim):
+                return False
+        elif not _duration_known(amount, unit, evidence, claim):
             return False
     return True
 
