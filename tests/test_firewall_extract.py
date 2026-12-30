@@ -61,6 +61,38 @@ def test_hedge_or_courtesy_with_a_hard_token_stays_a_claim():
     assert _kinds(fastest)[0] == (fastest, SentenceKind.CLAIM, None)
 
 
+def test_email_chrome_is_a_non_claim_until_it_asserts_a_product():
+    lexicon = ("Fieldstone", "Fieldstone Starter", "Fieldstone Scale")
+    courtesy = {
+        "Subject: time next week": "subject",
+        "P.S. Happy to walk through the file.": "postscript",
+        "Best regards, Maya Chen": "sign_off",
+        "Account Executive": "signature",
+        "Senior Account Executive, Northwind": "signature",
+    }
+    for text, reason in courtesy.items():
+        found = [
+            (sentence.text, sentence.kind, sentence.non_claim_reason)
+            for sentence in extract_draft(text, lexicon)
+        ]
+        assert found == [(text, SentenceKind.NON_CLAIM, reason)], text
+
+    claims = (
+        "Subject: Fieldstone Starter costs US$49 per user per month.",
+        "Subject: Fieldstone stores data in Dublin.",
+        "P.S. We guarantee 99.9% uptime.",
+        "P.S. Fieldstone onboarding is quick.",
+        "Best regards, Maya Chen, Fieldstone support replies within 4 hours.",
+        "Account Executive, Fieldstone onboarding takes 14 days.",
+        "Director please call me.",
+        "Fieldstone Scale",
+    )
+    for text in claims:
+        found = extract_draft(text, lexicon)
+        assert found[0].kind is SentenceKind.CLAIM, text
+        assert found[0].non_claim_reason is None, text
+
+
 def test_a_call_to_action_with_an_assertion_is_a_claim():
     asserted = "Book a demo, Fieldstone tripled revenue last year."
     assert _kinds(asserted) == [(asserted, SentenceKind.CLAIM, None)]

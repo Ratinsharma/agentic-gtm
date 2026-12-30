@@ -62,7 +62,17 @@ Each claim sentence gets one receipt:
    product name is ignored, or it has no content stems and contains a digit.
    An extra content word does not, by itself, approve or reject a paraphrase.
    The closed function-word and synonym lists are not a support gate.
-4. A narrow compound split on `;`, `, which`, but, although, though,
+4. A limiting condition on the evidence stays on the sentence. That covers
+   a plan or tier ("for Growth", "Growth workspace", "Depot tier"), a rate
+   period ("monthly", "per minute", "per month"), a day type ("business
+   days"), a per-site rate, a pilot, a one-site result, a target or aim,
+   and a minimum ("4 or more"). Dropping one blocks the sentence even when
+   the model labels it entailment. A duration may still change unit
+   ("14 days" as "2 weeks"). Weakening is allowed: a sentence may drop
+   "guarantees". Strengthening is not: "targets" does not support
+   "guarantees". "per month" inside "per user per month" stays a unit
+   subset; a per-site rate still has to stay if the evidence states one.
+5. A narrow compound split on `;`, `, which`, but, although, though,
    whereas, however, because, since, given, besides, while, "in addition
    to", "along with", or "now that" must pass on every clause. That split
    does not cut on a bare `and`. A wider split, on `and`, commas,
@@ -154,6 +164,10 @@ paraphrase gate. A direct restatement of one claim still needs the model.
 | combined live claims | Several live claims joined by `and` or a comma | One unsupported clause in the join |
 | free of a fee | "free of a licence fee" matches "without a licence fee" or "no licence fee" inside the hard checks | "for free" and "days free". The model is still required |
 | frame only | "the only result", "the only number", "the only thing" is not the absolute `only` | Any other `only` |
+| subject | A `Subject:` line that names no pack entity and states no price, duration, absolute, or product verb | `Subject: Fieldstone stores data in Dublin.` |
+| postscript | A `P.S.` with the same limit | `P.S. We guarantee 99.9% uptime.` and `P.S. Fieldstone onboarding takes 14 days.` |
+| sign-off with a name | "Best regards, Maya Chen" | "Best regards, we are the fastest." and a sign-off that adds an unsupported product sentence |
+| signature | A job title such as "Account Executive" | A title line that carries a product claim, and a pack name alone ("Fieldstone Scale") |
 
 A commercial commitment is not a limit. "I will not reopen it", "I cannot
 discount below that", "no added discount", and "a lower rival quote does

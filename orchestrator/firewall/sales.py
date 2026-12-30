@@ -10,6 +10,8 @@ Ways a sentence can pass from here:
 - ``reply_ask``: "please reply" with no price, percent, or claim absolute.
 - ``no_product_aside``: a follow-up, closing, or "I would rather" line with
   no number, price, or product verb. Vague small talk is not this shape.
+- ``email_chrome``: a subject line, a P.S., a sign-off with a name, or a job
+  title. A pack name or a product verb in that line stays a claim.
 - ``honest limit``: the speaker refuses an unsupported assertion, says
   something the pack does not offer is unavailable, or says a result is not
   a guarantee. A commercial commitment is not this shape.
@@ -131,6 +133,53 @@ _WITHHELD = re.compile(
     r"\bnot (?:items|something) I can (?:offer|confirm|provide|share)\b",
     re.IGNORECASE,
 )
+# Finite product verbs. A courtesy line that uses one is still a claim.
+_CLAIM_VERB = re.compile(
+    r"\b(?:costs?|priced|includes?|include|allows?|allow|guarantees?|guarantee|"
+    r"stores?|store|stored|encrypts?|encrypt|trains?|train|trained|replies|reply|"
+    r"syncs?|sync|retains?|retain|covers?|cover)\b",
+    re.IGNORECASE,
+)
+_SUBJECT = re.compile(r"^subject\s*:", re.IGNORECASE)
+_PS = re.compile(r"^p\s*\.?\s*s\s*\.?(?:\s*:)?(?=\s|$)", re.IGNORECASE)
+_SIGNOFF_PREFIX = re.compile(
+    r"^(?:many thanks|thank you|thanks|"
+    r"best regards|kind regards|warm regards|all the best|best wishes|best|"
+    r"yours sincerely|yours truly|yours|"
+    r"regards|cheers|sincerely|talk soon|speak soon)"
+    r"\s*,?\s+(.+)$",
+    re.IGNORECASE,
+)
+_NAME = re.compile(r"^[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?$")
+_SENIORITY = frozenset(
+    {"senior", "junior", "chief", "vice", "assistant", "regional", "associate", "account", "sales", "customer"}
+)
+_TITLE_WORDS = frozenset(
+    {
+        "executive",
+        "manager",
+        "director",
+        "officer",
+        "engineer",
+        "consultant",
+        "representative",
+        "specialist",
+        "coordinator",
+        "analyst",
+        "partner",
+        "founder",
+        "president",
+        "lead",
+        "head",
+        "vp",
+        "svp",
+        "ceo",
+        "cto",
+        "cfo",
+        "coo",
+    }
+)
+_TITLE_GLUE = frozenset({"of", "the", "and", "&", "for"})
 
 
 def meeting_ask(text: str) -> bool:
@@ -321,6 +370,99 @@ def matching_expired(
             return None
         found = claim
     return found
+
+
+def email_chrome(text: str, lexicon: tuple[str, ...] = ()) -> str | None:
+    """Subject, postscript, sign-off, or signature with no product assertion.
+
+    A price, a duration, an absolute, or a product verb stays a claim. The
+    caller already rejected hard tokens. Naming a pack entity keeps the line
+    a claim, so a product assertion in a subject or a P.S. is still checked.
+    """
+
+    cleaned = re.sub(r"\s+", " ", text.strip()).strip()
+    normalised = cleaned.rstrip(".! ").strip()
+    if not normalised or _CLAIM_VERB.search(normalised):
+        return None
+    if _mentions_pack(normalised, lexicon):
+        return None
+    if _SUBJECT.match(normalised):
+        return "subject"
+    if _PS.match(normalised):
+        return "postscript"
+    if _named_signoff(normalised):
+        return "sign_off"
+    if _job_title(normalised):
+        return "signature"
+    if _person_line(normalised) and not _pack_line(normalised, lexicon):
+        return "sign_off"
+    return None
+
+
+def _named_signoff(text: str) -> bool:
+    match = _SIGNOFF_PREFIX.match(text)
+    if match is None:
+        return False
+    return _person_words(match.group(1).strip())
+
+
+def _person_line(text: str) -> bool:
+    """A name, optionally followed by a short company label. Not a clause."""
+
+    head, sep, tail = text.partition(",")
+    if sep:
+        if not _short_label(tail.strip()):
+            return False
+        return _person_words(head.strip())
+    return _person_words(head.strip())
+
+
+def _short_label(text: str) -> bool:
+    words = text.split()
+    return 1 <= len(words) <= 4 and all(_NAME.match(word) for word in words)
+
+
+def _person_words(text: str) -> bool:
+    words = text.split()
+    return 1 <= len(words) <= 3 and all(_NAME.match(word) for word in words)
+
+
+def _job_title(text: str) -> bool:
+    """A short role line. Ordinary sentences that start with a role word stay claims."""
+
+    words = [word.strip(",.|") for word in re.split(r"[\s,|–—-]+", text) if word.strip(",.|")]
+    if not 1 <= len(words) <= 8:
+        return False
+    saw_title = False
+    for word in words:
+        folded = word.casefold()
+        if folded in _TITLE_WORDS:
+            saw_title = True
+            continue
+        if folded in _SENIORITY or folded in _TITLE_GLUE:
+            continue
+        if _NAME.match(word):
+            continue
+        return False
+    return saw_title
+
+
+def _pack_line(text: str, lexicon: tuple[str, ...]) -> bool:
+    folded = re.sub(r"\s+", " ", text.casefold()).strip()
+    for name in lexicon:
+        token = re.sub(r"\s+", " ", name.casefold()).strip()
+        if token and token == folded:
+            return True
+    return False
+
+
+def _mentions_pack(text: str, lexicon: tuple[str, ...]) -> bool:
+    folded = re.sub(r"\s+", " ", text.casefold())
+    for name in lexicon:
+        token = re.sub(r"\s+", " ", name.casefold()).strip()
+        if token and re.search(rf"\b{re.escape(token)}\b", folded):
+            return True
+    return False
 
 
 def clause_parts(text: str) -> list[str]:

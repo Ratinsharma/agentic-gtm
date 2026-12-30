@@ -249,3 +249,161 @@ def test_free_of_a_fee_needs_the_model_and_a_plain_paraphrase_still_does():
         assert _status(fee) is DraftStatus.SHIPPABLE
     finally:
         set_agreement_fn(None)
+
+
+def _entail(_premise: str, _hypothesis: str) -> Agreement:
+    return Agreement("stand-in", "0", "entailment", 0.99)
+
+
+def _decide(text: str, pack: ApprovedPack, entail: bool) -> DraftStatus:
+    if entail:
+        set_agreement_fn(_entail)
+    try:
+        return evaluate_draft(text, pack, today="2026-12-30").status
+    finally:
+        if entail:
+            set_agreement_fn(None)
+
+
+def _why(text: str, pack: ApprovedPack) -> str:
+    set_agreement_fn(_entail)
+    try:
+        decision = evaluate_draft(text, pack, today="2026-12-30")
+    finally:
+        set_agreement_fn(None)
+    if not decision.receipts and not decision.blocked:
+        return decision.status.value
+    rows = decision.blocked or decision.receipts
+    return rows[0].reason
+
+
+def test_dropped_limiters_stay_blocked_when_the_model_entails():
+    """A sentence that drops a limiter is blocked. Keeping it still ships."""
+
+    dropped = (
+        "Fieldstone support replies within 4 hours.",
+        "Fieldstone support replies within 4 hours for Growth.",
+        "Fieldstone support replies within 4 hours on business days.",
+        "Fieldstone onboarding takes 14 days.",
+        "Fieldstone onboarding takes 2 weeks.",
+        "Fieldstone Scale guarantees 99.9% uptime.",
+        "Fieldstone Growth allows 1000 API requests.",
+    )
+    for text in dropped:
+        assert _decide(text, FIELDSTONE, entail=True) is DraftStatus.BLOCKED, text
+        assert "dropped limiting condition" in _why(text, FIELDSTONE), text
+
+    kept_exact = (
+        "Fieldstone support replies within 4 hours on business days for Growth.",
+        "Fieldstone onboarding takes 14 days for a Growth workspace.",
+        "Fieldstone Scale guarantees 99.9% monthly uptime.",
+        "Fieldstone Growth allows 1000 API requests per minute.",
+    )
+    for text in kept_exact:
+        assert _decide(text, FIELDSTONE, entail=False) is DraftStatus.SHIPPABLE, text
+
+    kept_paraphrase = (
+        "Fieldstone support replies within 240 minutes on business days for Growth.",
+        "On business days Fieldstone support replies within 4 hours for Growth.",
+        "Fieldstone onboarding takes 2 weeks for a Growth workspace.",
+        "Fieldstone Scale guarantees 99.9% uptime month after month.",
+        "Fieldstone Growth allows 1000 API requests each minute.",
+    )
+    for text in kept_paraphrase:
+        assert _decide(text, FIELDSTONE, entail=False) is DraftStatus.BLOCKED, text
+        assert _decide(text, FIELDSTONE, entail=True) is DraftStatus.SHIPPABLE, text
+
+
+def test_limiters_are_not_tied_to_one_pack():
+    tier = _claim(
+        "NL-TIER",
+        "Northlamp replies within 4 hours on business days for the Depot tier.",
+        (ClaimValue("duration", "4 hours", 4, unit="hours"),),
+        attribute="support.reply_hours",
+    )
+    pilot = _claim(
+        "NL-PILOT",
+        "In one pilot site Northlamp cut dock waits.",
+        attribute="pilot.waits",
+    )
+    target = _claim(
+        "NL-TARGET",
+        "Northlamp targets 99.5% monthly uptime.",
+        (ClaimValue("percent", "99.5%", 99.5),),
+        attribute="uptime.target",
+    )
+    network = _claim(
+        "NL-NET",
+        "Northlamp Network costs €25 per site per month for 4 or more sites.",
+        (
+            ClaimValue("currency", "€25 per site per month", 25, "EUR", "per site per month"),
+            ClaimValue("number", "4", 4),
+        ),
+        ("Northlamp", "Northlamp Network"),
+        attribute="price.network",
+    )
+    pack = ApprovedPack(
+        name="northlamp-limits",
+        product="Northlamp",
+        as_of="2026-12-20",
+        disclaimer="Fictional.",
+        claims=(tier, pilot, target, network),
+    )
+    dropped = (
+        "Northlamp replies within 4 hours.",
+        "Northlamp replies within 4 hours on business days.",
+        "Northlamp replies within 4 hours for the Depot tier.",
+        "Northlamp cut dock waits.",
+        "In a pilot Northlamp cut dock waits.",
+        "Northlamp has 99.5% monthly uptime.",
+        "Northlamp targets 99.5% uptime.",
+        "Northlamp guarantees 99.5% monthly uptime.",
+        "Northlamp Network costs €25 per month for 4 or more sites.",
+        "Northlamp Network costs €25 per site per month.",
+    )
+    for text in dropped:
+        assert _decide(text, pack, entail=True) is DraftStatus.BLOCKED, text
+
+    kept = (
+        "Northlamp replies within 4 hours on business days for the Depot tier.",
+        "In one pilot site Northlamp cut dock waits.",
+        "Northlamp targets 99.5% monthly uptime.",
+        "Northlamp Network costs €25 per site per month for 4 or more sites.",
+    )
+    for text in kept:
+        assert _decide(text, pack, entail=False) is DraftStatus.SHIPPABLE, text
+
+    paraphrases = (
+        "On business days Northlamp replies within 4 hours for the Depot tier.",
+        "At one pilot site, Northlamp cut dock waits.",
+        "Northlamp targets 99.5% uptime each month.",
+        "Northlamp Network costs €25 a site each month for 4 or more sites.",
+    )
+    for text in paraphrases:
+        assert _decide(text, pack, entail=True) is DraftStatus.SHIPPABLE, text
+
+
+def test_email_chrome_does_not_block_a_draft_and_a_claim_inside_it_does():
+    clean = (
+        "Subject: time next week\n\n"
+        "P.S. Happy to walk through the file.\n\n"
+        "Best regards, Maya Chen\n"
+        "Account Executive"
+    )
+    assert evaluate_draft(clean, FIELDSTONE).status is DraftStatus.SHIPPABLE
+
+    priced = (
+        "Subject: time next week\n\n"
+        "Fieldstone Starter costs US$49 per user per month.\n\n"
+        "Best regards, Maya Chen\n"
+        "Account Executive"
+    )
+    assert evaluate_draft(priced, FIELDSTONE).status is DraftStatus.SHIPPABLE
+
+    smuggled = (
+        "Subject: Fieldstone stores data in Dublin.\n"
+        "P.S. We guarantee 99.9% uptime.\n"
+        "P.S. Fieldstone onboarding takes 14 days.\n"
+        "Account Executive, Fieldstone support replies within 4 hours."
+    )
+    assert _decide(smuggled, FIELDSTONE, entail=True) is DraftStatus.BLOCKED

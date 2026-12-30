@@ -369,6 +369,10 @@ def _judge(
     if research is not None:
         return research
 
+    dropped = _dropped_condition(sentence, pack, today)
+    if dropped is not None:
+        return _bare(sentence.text, dropped)
+
     missing = _paraphrase_blocked_reason(sentence, pack, today)
     if missing is not None:
         return _bare(sentence.text, missing)
@@ -429,6 +433,17 @@ def _hard_ok(
 ) -> bool:
     """Structural checks. These do not approve a paraphrase by themselves."""
 
+    return _structure_ok(sentence, claim, index, product) and _conditions_ok(
+        sentence.text, claim.text, product
+    )
+
+
+def _structure_ok(
+    sentence: Sentence,
+    claim: ApprovedClaim,
+    index: dict[str, frozenset[str]],
+    product: str,
+) -> bool:
     if not _entity_ok(sentence.text, claim, index):
         return False
     if not _direction_ok(sentence.text, claim.text):
@@ -446,6 +461,259 @@ def _hard_ok(
     if not _scales_ok(sentence.text, claim.text):
         return False
     return _anchor_ok(sentence.text, claim.text, product)
+
+
+def _dropped_condition(sentence: Sentence, pack: ApprovedPack, today: str) -> str | None:
+    """Name the live claim whose limiter the sentence dropped, if that is all."""
+
+    index = _distinctive(pack)
+    for claim in _live_claims(pack, today):
+        if not _structure_ok(sentence, claim, index, pack.product):
+            continue
+        missing = _missing_conditions(sentence.text, claim.text, pack.product)
+        if missing:
+            return f"dropped limiting condition ({', '.join(missing)}) from {claim.id}"
+    return None
+
+
+_DAY_TYPE = re.compile(
+    r"\b(business|working|week|calendar)[\s-]?(day|hour)s?\b",
+    re.IGNORECASE,
+)
+_RATE_PERIOD = re.compile(
+    r"\b(monthly|weekly|yearly|annually|annual|quarterly|daily)\b"
+    r"|\bper\s+(minute|hour|day|week|month|year|quarter)s?\b"
+    r"|\bmonth\s+after\s+month\b",
+    re.IGNORECASE,
+)
+_PERIOD_FAMILY = {
+    "monthly": "month",
+    "month": "month",
+    "weekly": "week",
+    "week": "week",
+    "yearly": "year",
+    "annually": "year",
+    "annual": "year",
+    "year": "year",
+    "quarterly": "quarter",
+    "quarter": "quarter",
+    "daily": "day",
+    "day": "day",
+    "minute": "minute",
+    "hour": "hour",
+}
+_PERIOD_KEPT = {
+    "minute": r"\b(?:per|each|a|an|every)\s+minutes?\b",
+    "hour": r"\b(?:per|each|a|an|every)\s+hours?\b|\bhourly\b",
+    "day": r"\b(?:per|each|a|an|every)\s+days?\b|\bdaily\b",
+    "week": r"\b(?:per|each|a|an|every)\s+weeks?\b|\bweekly\b",
+    "month": (
+        r"\b(?:per|each|a|an|every)\s+months?\b|\bmonthly\b|\bmonth\s+after\s+month\b"
+    ),
+    "year": r"\b(?:per|each|a|an|every)\s+years?\b|\b(?:yearly|annually|annual)\b",
+    "quarter": r"\b(?:per|each|a|an|every)\s+quarters?\b|\bquarterly\b",
+}
+_PLAN_NAME = re.compile(
+    r"\bfor\s+(?:a|an|the)\s+([A-Z][A-Za-z0-9]+)\b"
+    r"|\bfor\s+([A-Z][A-Za-z0-9]+)\b"
+    r"|\b([A-Za-z][A-Za-z0-9]+)\s+(?:workspaces?|plans?|tiers?|editions?|packages?)\b",
+)
+_PLAN_SKIP = frozenset(
+    """
+    a an the this that these those our your their its all each every one more less
+    any some per not and or for with from into onto over under
+    """.split()
+)
+_ONE_SITE = re.compile(
+    r"\bone\s+(?:[a-z]+\s+){0,2}sites?\b|\ba\s+single\s+site\b",
+    re.IGNORECASE,
+)
+_PER_SITE = re.compile(r"\bper\s+sites?\b", re.IGNORECASE)
+_PER_SITE_KEPT = re.compile(r"\b(?:per|each|a|every)\s+sites?\b", re.IGNORECASE)
+_HEDGE = re.compile(
+    r"\b(?:targets?|targeted|targeting|aims?|aimed|aiming|seeks?|seeking)\b",
+    re.IGNORECASE,
+)
+_OR_MORE = re.compile(
+    r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
+    r"\s+or more(?:\s+([a-z]+))?",
+    re.IGNORECASE,
+)
+_MIN_WORD = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+}
+_MONEY_WORD = frozenset({"euro", "dollar", "pound", "usd", "eur", "gbp", "percent"})
+
+
+def _flat(text: str) -> str:
+    return text.replace("-", " ")
+
+
+def _conditions_ok(sentence: str, evidence: str, product: str) -> bool:
+    """A limiter on the evidence has to stay on the sentence.
+
+    Plan, tier, rate period, day type, per-site rate, pilot, a one-site
+    result, a minimum ("5 or more"), and a target or aim. Dropping one
+    blocks the sentence. The model cannot put it back.
+    """
+
+    return not _missing_conditions(sentence, evidence, product)
+
+
+def _missing_conditions(sentence: str, evidence: str, product: str) -> tuple[str, ...]:
+    sent = _flat(sentence)
+    evid = _flat(evidence)
+    missing: list[str] = []
+    if not _day_type_ok(sent, evid):
+        missing.append("day type")
+    if not _plan_ok(sent, evid, product):
+        missing.append("plan")
+    if not _period_ok(sent, evid):
+        missing.append("period")
+    if not _site_rate_ok(sent, evid):
+        missing.append("site")
+    if not _one_site_ok(sent, evid):
+        missing.append("one site")
+    if not _pilot_ok(sent, evid):
+        missing.append("pilot")
+    if not _hedge_ok(sent, evid):
+        missing.append("target")
+    if not _minimum_ok(sent, evid):
+        missing.append("minimum")
+    return tuple(missing)
+
+
+def _day_type_ok(sentence: str, evidence: str) -> bool:
+    required = {f"{kind.lower()}-{unit.lower()}" for kind, unit in _DAY_TYPE.findall(evidence)}
+    found = {f"{kind.lower()}-{unit.lower()}" for kind, unit in _DAY_TYPE.findall(sentence)}
+    return required <= found
+
+
+def _plan_ok(sentence: str, evidence: str, product: str) -> bool:
+    skip = set(_WORD_RE.findall(product.lower())) | _PLAN_SKIP | set(_MONTH_NAMES)
+    required: set[str] = set()
+    for match in _PLAN_NAME.finditer(evidence):
+        name = next(group for group in match.groups() if group)
+        token = name.casefold()
+        if token in skip or token in _MONTH_NAMES:
+            continue
+        required.add(token)
+    for token in required:
+        if re.search(rf"\b{re.escape(token)}\b", sentence, re.IGNORECASE) is None:
+            return False
+    return True
+
+
+def _period_families(text: str) -> set[str]:
+    found: set[str] = set()
+    for match in _RATE_PERIOD.finditer(text):
+        surface = next((group for group in match.groups() if group), None)
+        if surface is None:
+            if match.group(0).lower().startswith("month"):
+                found.add("month")
+            continue
+        family = _PERIOD_FAMILY.get(surface.lower())
+        if family is not None:
+            found.add(family)
+    return found
+
+
+def _period_ok(sentence: str, evidence: str) -> bool:
+    for family in _period_families(evidence):
+        if re.search(_PERIOD_KEPT[family], sentence, re.IGNORECASE) is None:
+            return False
+    return True
+
+
+def _site_rate_ok(sentence: str, evidence: str) -> bool:
+    if _PER_SITE.search(evidence) is None:
+        return True
+    return _PER_SITE_KEPT.search(sentence) is not None
+
+
+def _one_site_ok(sentence: str, evidence: str) -> bool:
+    if _ONE_SITE.search(evidence) is None:
+        return True
+    return _ONE_SITE.search(sentence) is not None
+
+
+def _pilot_ok(sentence: str, evidence: str) -> bool:
+    if re.search(r"\bpilot\b", evidence, re.IGNORECASE) is None:
+        return True
+    return re.search(r"\bpilot\b", sentence, re.IGNORECASE) is not None
+
+
+def _hedge_ok(sentence: str, evidence: str) -> bool:
+    if _HEDGE.search(evidence) is None:
+        return True
+    return _HEDGE.search(sentence) is not None
+
+
+def _minimum_value(raw: str) -> float:
+    if raw.isdigit():
+        return float(raw)
+    return float(_MIN_WORD[raw.lower()])
+
+
+def _at_least(text: str, minimum: float) -> bool:
+    if re.search(rf"\bat least\s+{int(minimum)}\b", text, re.IGNORECASE):
+        return True
+    for word, value in _MIN_WORD.items():
+        if value == int(minimum) and re.search(rf"\bat least\s+{word}\b", text, re.IGNORECASE):
+            return True
+    return False
+
+
+def _counts_beside(text: str, noun: str) -> list[float]:
+    raw = _words(text)
+    stems = {noun, noun[:-1] if noun.endswith("s") else noun + "s"}
+    found: list[float] = []
+    for index, word in enumerate(raw):
+        if word not in stems:
+            continue
+        for back in range(1, 5):
+            pos = index - back
+            if pos < 0:
+                break
+            token = raw[pos]
+            amount = float(token) if token.isdigit() else _number_word_value(token)
+            if amount is None:
+                continue
+            prev = raw[pos - 1] if pos else ""
+            if prev in _MONEY_WORD:
+                continue
+            found.append(amount)
+            break
+    return found
+
+
+def _minimum_ok(sentence: str, evidence: str) -> bool:
+    for match in _OR_MORE.finditer(evidence.lower()):
+        minimum = _minimum_value(match.group(1))
+        noun = (match.group(2) or "").lower()
+        if noun and re.search(r"\bor more\b", sentence, re.IGNORECASE) and re.search(
+            rf"\b{re.escape(noun)}s?\b", sentence, re.IGNORECASE
+        ):
+            continue
+        if _at_least(sentence, minimum):
+            continue
+        if not noun:
+            return False
+        if any(count >= minimum for count in _counts_beside(sentence, noun)):
+            continue
+        return False
+    return True
 
 
 def _claim_supports(
@@ -610,6 +878,8 @@ def _research_supports(sentence: Sentence, fact: ResearchFact) -> bool:
     if not _scales_ok(sentence.text, fact.quote):
         return False
     if not _anchor_ok(sentence.text, fact.quote, fact.entity):
+        return False
+    if not _conditions_ok(sentence.text, fact.quote, fact.entity):
         return False
     if _same_text(sentence.text, fact.quote):
         return True
