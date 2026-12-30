@@ -44,6 +44,26 @@ def norm_unit(unit: str | None) -> str | None:
     return " ".join(parts)
 
 
+_MINUTE_FACTORS = {"minute": 1, "hour": 60, "day": 1440, "week": 10080}
+
+
+def duration_minutes(amount: float | None, unit: str | None) -> float | None:
+    """Exact minutes for minute, hour, day, and week. Month, year, and business stay None."""
+
+    if amount is None or unit is None:
+        return None
+    norm = norm_unit(unit)
+    if norm is None:
+        return None
+    parts = norm.split()
+    if len(parts) != 1:
+        return None
+    factor = _MINUTE_FACTORS.get(parts[0])
+    if factor is None:
+        return None
+    return amount * factor
+
+
 def units_compatible(draft_unit: str | None, claim_unit: str | None) -> bool:
     """A missing unit does not conflict.
 
@@ -78,12 +98,20 @@ def parse_iso_date(surface: str) -> str | None:
 
 
 def parse_month_date(surface: str) -> str | None:
-    match = re.fullmatch(r"(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})", surface.strip())
-    if match is None:
+    text = surface.strip()
+    day_first = re.fullmatch(r"(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})", text)
+    month_first = re.fullmatch(r"([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})", text)
+    if day_first is not None:
+        day = int(day_first.group(1))
+        month_name = day_first.group(2)
+        year = int(day_first.group(3))
+    elif month_first is not None:
+        month_name = month_first.group(1)
+        day = int(month_first.group(2))
+        year = int(month_first.group(3))
+    else:
         return None
-    day = int(match.group(1))
-    month = _MONTHS.get(match.group(2).lower())
-    year = int(match.group(3))
+    month = _MONTHS.get(month_name.lower())
     if month is None:
         return None
     try:
@@ -99,6 +127,11 @@ def value_covers_token(token: RiskToken, value: ClaimValue) -> bool:
         return value.iso.startswith(f"{int(token.amount):04d}-")
     if token.kind == "date" and value.kind == "date":
         return token.iso is not None and token.iso == value.iso
+    if token.kind == "duration" and value.kind == "duration":
+        left = duration_minutes(token.amount, token.unit)
+        right = duration_minutes(value.amount, value.unit)
+        if left is not None and right is not None and abs(left - right) < 1e-6:
+            return True
     if token.kind != value.kind:
         return False
     if token.kind == "date":

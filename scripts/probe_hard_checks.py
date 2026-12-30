@@ -11,14 +11,20 @@ import argparse
 import importlib.util
 import json
 import os
+import sys
 from collections import Counter
 from pathlib import Path
 
-from orchestrator.firewall import DraftStatus, Verdict, evaluate_draft, load_pack
-from orchestrator.firewall.entailment import Agreement, set_agreement_fn
-from orchestrator.firewall.extract import extract_draft
-from orchestrator.firewall.types import SentenceKind
-from orchestrator.firewall.verify import (
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import orchestrator.firewall.verify as verify_mod  # noqa: E402
+from orchestrator.firewall import DraftStatus, Verdict, evaluate_draft, load_pack  # noqa: E402
+from orchestrator.firewall.entailment import Agreement, set_agreement_fn  # noqa: E402
+from orchestrator.firewall.extract import extract_draft  # noqa: E402
+from orchestrator.firewall.types import SentenceKind  # noqa: E402
+from orchestrator.firewall.verify import (  # noqa: E402
     _absolutes_ok,
     _anchor_ok,
     _direction_ok,
@@ -31,7 +37,6 @@ from orchestrator.firewall.verify import (
     _word_amounts_ok,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 ITEMS = ROOT / "evals" / "firewall-dev" / "items.py"
 PACK = "fieldstone-demo"
 
@@ -101,6 +106,7 @@ def main() -> None:
     parser.add_argument("--rows", type=Path, default=ITEMS)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    print("verify", verify_mod.__file__, flush=True)
     if args.mode == "stand-in":
         os.environ.pop("AGTM_NLI_DISABLE", None)
         set_agreement_fn(_always)

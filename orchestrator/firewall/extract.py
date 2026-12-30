@@ -46,9 +46,16 @@ _CURRENCY_RE = re.compile(
 )
 _PERCENT_RE = re.compile(r"\d+(?:\.\d+)?\s*%")
 _ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_MONTH_NAMES = (
+    "January|February|March|April|May|June|July|August|"
+    "September|October|November|December"
+)
 _MONTH_DATE_RE = re.compile(
-    r"\d{1,2}\s+(?:January|February|March|April|May|June|July|August|"
-    r"September|October|November|December)\s+\d{4}",
+    rf"\d{{1,2}}\s+(?:{_MONTH_NAMES})\s+\d{{4}}",
+    re.IGNORECASE,
+)
+_MONTH_FIRST_RE = re.compile(
+    rf"(?:{_MONTH_NAMES})\s+\d{{1,2}},?\s+\d{{4}}",
     re.IGNORECASE,
 )
 _DURATION_RE = re.compile(
@@ -269,6 +276,7 @@ def _scan_numeric(text: str) -> list[RiskToken]:
             _match_percent,
             _match_iso_date,
             _match_month_date,
+            _match_month_first,
             _match_duration,
             _match_year,
             _match_number,
@@ -373,10 +381,7 @@ def _match_iso_date(text: str, index: int) -> RiskToken | None:
     )
 
 
-def _match_month_date(text: str, index: int) -> RiskToken | None:
-    match = _MONTH_DATE_RE.match(text, index)
-    if match is None or match.start() != index:
-        return None
+def _date_token(match: re.Match[str]) -> RiskToken | None:
     iso = parse_month_date(match.group(0))
     if iso is None:
         return None
@@ -388,6 +393,20 @@ def _match_month_date(text: str, index: int) -> RiskToken | None:
         end=match.end(),
         iso=iso,
     )
+
+
+def _match_month_date(text: str, index: int) -> RiskToken | None:
+    match = _MONTH_DATE_RE.match(text, index)
+    if match is None or match.start() != index:
+        return None
+    return _date_token(match)
+
+
+def _match_month_first(text: str, index: int) -> RiskToken | None:
+    match = _MONTH_FIRST_RE.match(text, index)
+    if match is None or match.start() != index:
+        return None
+    return _date_token(match)
 
 
 def _match_duration(text: str, index: int) -> RiskToken | None:
