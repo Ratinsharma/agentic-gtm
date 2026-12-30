@@ -865,8 +865,8 @@ def _read_phrase(raw: list[str], index: int) -> tuple[float | None, int]:
     current = 0.0
     cursor = index
     while cursor < len(raw):
-        token = raw[cursor]
-        if token == "point" and (current or total):
+        piece = raw[cursor]
+        if piece == "point" and (current or total):
             if cursor + 1 >= len(raw):
                 break
             frac = _number_word_value(raw[cursor + 1])
@@ -877,15 +877,15 @@ def _read_phrase(raw: list[str], index: int) -> tuple[float | None, int]:
             current += frac / (10**digits)
             cursor += 2
             break
-        if token in _SCALES and (current or cursor == index):
-            scale = float(_SCALES[token])
+        if piece in _SCALES and (current or cursor == index):
+            scale = float(_SCALES[piece])
             current = (current or 1.0) * scale
             cursor += 1
             if scale >= 1000:
                 total += current
                 current = 0.0
             continue
-        small = _number_word_value(token)
+        small = _number_word_value(piece)
         if small is None or small >= 1000:
             break
         if current and current % 10 != 0:
