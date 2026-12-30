@@ -27,6 +27,7 @@ from orchestrator.firewall.types import SentenceKind  # noqa: E402
 from orchestrator.firewall.verify import (  # noqa: E402
     _absolutes_ok,
     _anchor_ok,
+    _conditions_ok,
     _direction_ok,
     _distinctive,
     _entity_ok,
@@ -82,6 +83,8 @@ def _failing(sentence_text: str, claim_text: str, claim: object, index: dict, pr
         failed.append("scales")
     if not _anchor_ok(sentence.text, claim_text, product):
         failed.append("anchor")
+    if not _conditions_ok(sentence.text, claim_text, product):
+        failed.append("conditions")
     return failed
 
 

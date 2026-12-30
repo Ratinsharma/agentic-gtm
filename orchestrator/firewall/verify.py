@@ -9,6 +9,10 @@ a paraphrase stays blocked and the receipt names the setup command.
 
 A web quote supports nothing until ``human_confirmed`` is set. An expired
 claim and a claim that conflicts on the same attribute cannot support.
+Rules can also pass a meeting-sized limit, an expired-offer record, a
+sum or product of live claim numbers, or several live claims joined in
+one sentence. None of those paths approve a paraphrase the hard checks
+rejected.
 
 ``lexical_jaccard`` remains for the prospect-event grader. It is not the
 support gate.
@@ -29,6 +33,22 @@ from orchestrator.firewall.entailment import (
 from orchestrator.firewall.extract import extract_draft, extract_risk_tokens, prepare_surface
 from orchestrator.firewall.facts import sha256_text
 from orchestrator.firewall.injection import page_is_untrusted
+from orchestrator.firewall.sales import (
+    clause_is_limit,
+    clause_parts,
+    commitment_besides_waive,
+    date_in_text,
+    is_no_proof,
+    is_not_free,
+    is_scope_hedge,
+    is_unavailability,
+    is_withheld,
+    limit_reason,
+    list_continuation,
+    matching_expired,
+    refusal_complement,
+    refusal_verb,
+)
 from orchestrator.firewall.types import (
     ApprovedClaim,
     ApprovedPack,
@@ -251,10 +271,29 @@ def verify_claim(
         )
         return _apply_veto(receipt, exact.text)
 
+    expired = _expired_record(sentence, pack, today_iso)
+    if expired is not None:
+        return expired
+    if _scope_limit(sentence.text, pack, today_iso) or _only_limits(sentence.text, pack, today_iso):
+        return _limit_receipt(sentence.text)
+
+    fact_tuple = tuple(facts)
+    judged = _judge(sentence, pack, fact_tuple, today_iso)
+    if judged.verdict is Verdict.SUPPORTED:
+        return judged
+
     parts = [part.strip() for part in _SPLIT_RE.split(sentence.text) if part.strip()]
     if len(parts) > 1:
-        return _combine_clauses(sentence.text, parts, pack, tuple(facts), today_iso)
-    return _judge(sentence, pack, tuple(facts), today_iso)
+        narrow = _combine_clauses(sentence.text, parts, pack, fact_tuple, today_iso)
+        if narrow.verdict in (Verdict.SUPPORTED, Verdict.CONTRADICTED):
+            return narrow
+
+    wide_parts = clause_parts(sentence.text)
+    if len(wide_parts) > 1:
+        wide = _combine_wide(sentence.text, wide_parts, pack, fact_tuple, today_iso)
+        if wide is not None and wide.verdict in (Verdict.SUPPORTED, Verdict.CONTRADICTED):
+            return wide
+    return judged
 
 
 def _combine_clauses(
@@ -273,6 +312,8 @@ def _combine_clauses(
         clause = extracted[0]
         if clause.unsafe_controls:
             return _bare(original, "bidirectional control characters make this sentence untrusted")
+        if _skippable_limit(part, pack, today):
+            continue
         if clause.kind is not SentenceKind.CLAIM:
             continue
         judged.append(_retarget(_judge(clause, pack, facts, today), original))
@@ -311,6 +352,10 @@ def _judge(
             model_version=agreed.version,
         )
 
+    derived = _derived_support(sentence, pack, today)
+    if derived is not None:
+        return derived
+
     conflict = _best_conflict(sentence, pack, today)
     if conflict is not None:
         return _approved(
@@ -323,6 +368,10 @@ def _judge(
     research = _research_verdict(sentence, facts)
     if research is not None:
         return research
+
+    dropped = _dropped_condition(sentence, pack, today)
+    if dropped is not None:
+        return _bare(sentence.text, dropped)
 
     missing = _paraphrase_blocked_reason(sentence, pack, today)
     if missing is not None:
@@ -384,11 +433,22 @@ def _hard_ok(
 ) -> bool:
     """Structural checks. These do not approve a paraphrase by themselves."""
 
+    return _structure_ok(sentence, claim, index, product) and _conditions_ok(
+        sentence.text, claim.text, product
+    )
+
+
+def _structure_ok(
+    sentence: Sentence,
+    claim: ApprovedClaim,
+    index: dict[str, frozenset[str]],
+    product: str,
+) -> bool:
     if not _entity_ok(sentence.text, claim, index):
         return False
     if not _direction_ok(sentence.text, claim.text):
         return False
-    if _negated(sentence.text) != _negated(claim.text):
+    if not _polarity_ok(sentence.text, claim.text):
         return False
     if not _absolutes_ok(sentence, claim.text):
         return False
@@ -401,6 +461,259 @@ def _hard_ok(
     if not _scales_ok(sentence.text, claim.text):
         return False
     return _anchor_ok(sentence.text, claim.text, product)
+
+
+def _dropped_condition(sentence: Sentence, pack: ApprovedPack, today: str) -> str | None:
+    """Name the live claim whose limiter the sentence dropped, if that is all."""
+
+    index = _distinctive(pack)
+    for claim in _live_claims(pack, today):
+        if not _structure_ok(sentence, claim, index, pack.product):
+            continue
+        missing = _missing_conditions(sentence.text, claim.text, pack.product)
+        if missing:
+            return f"dropped limiting condition ({', '.join(missing)}) from {claim.id}"
+    return None
+
+
+_DAY_TYPE = re.compile(
+    r"\b(business|working|week|calendar)[\s-]?(day|hour)s?\b",
+    re.IGNORECASE,
+)
+_RATE_PERIOD = re.compile(
+    r"\b(monthly|weekly|yearly|annually|annual|quarterly|daily)\b"
+    r"|\bper\s+(minute|hour|day|week|month|year|quarter)s?\b"
+    r"|\bmonth\s+after\s+month\b",
+    re.IGNORECASE,
+)
+_PERIOD_FAMILY = {
+    "monthly": "month",
+    "month": "month",
+    "weekly": "week",
+    "week": "week",
+    "yearly": "year",
+    "annually": "year",
+    "annual": "year",
+    "year": "year",
+    "quarterly": "quarter",
+    "quarter": "quarter",
+    "daily": "day",
+    "day": "day",
+    "minute": "minute",
+    "hour": "hour",
+}
+_PERIOD_KEPT = {
+    "minute": r"\b(?:per|each|a|an|every)\s+minutes?\b",
+    "hour": r"\b(?:per|each|a|an|every)\s+hours?\b|\bhourly\b",
+    "day": r"\b(?:per|each|a|an|every)\s+days?\b|\bdaily\b",
+    "week": r"\b(?:per|each|a|an|every)\s+weeks?\b|\bweekly\b",
+    "month": (
+        r"\b(?:per|each|a|an|every)\s+months?\b|\bmonthly\b|\bmonth\s+after\s+month\b"
+    ),
+    "year": r"\b(?:per|each|a|an|every)\s+years?\b|\b(?:yearly|annually|annual)\b",
+    "quarter": r"\b(?:per|each|a|an|every)\s+quarters?\b|\bquarterly\b",
+}
+_PLAN_NAME = re.compile(
+    r"\bfor\s+(?:a|an|the)\s+([A-Z][A-Za-z0-9]+)\b"
+    r"|\bfor\s+([A-Z][A-Za-z0-9]+)\b"
+    r"|\b([A-Za-z][A-Za-z0-9]+)\s+(?:workspaces?|plans?|tiers?|editions?|packages?)\b",
+)
+_PLAN_SKIP = frozenset(
+    """
+    a an the this that these those our your their its all each every one more less
+    any some per not and or for with from into onto over under
+    """.split()
+)
+_ONE_SITE = re.compile(
+    r"\bone\s+(?:[a-z]+\s+){0,2}sites?\b|\ba\s+single\s+site\b",
+    re.IGNORECASE,
+)
+_PER_SITE = re.compile(r"\bper\s+sites?\b", re.IGNORECASE)
+_PER_SITE_KEPT = re.compile(r"\b(?:per|each|a|every)\s+sites?\b", re.IGNORECASE)
+_HEDGE = re.compile(
+    r"\b(?:targets?|targeted|targeting|aims?|aimed|aiming|seeks?|seeking)\b",
+    re.IGNORECASE,
+)
+_OR_MORE = re.compile(
+    r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
+    r"\s+or more(?:\s+([a-z]+))?",
+    re.IGNORECASE,
+)
+_MIN_WORD = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+}
+_MONEY_WORD = frozenset({"euro", "dollar", "pound", "usd", "eur", "gbp", "percent"})
+
+
+def _flat(text: str) -> str:
+    return text.replace("-", " ")
+
+
+def _conditions_ok(sentence: str, evidence: str, product: str) -> bool:
+    """A limiter on the evidence has to stay on the sentence.
+
+    Plan, tier, rate period, day type, per-site rate, pilot, a one-site
+    result, a minimum ("5 or more"), and a target or aim. Dropping one
+    blocks the sentence. The model cannot put it back.
+    """
+
+    return not _missing_conditions(sentence, evidence, product)
+
+
+def _missing_conditions(sentence: str, evidence: str, product: str) -> tuple[str, ...]:
+    sent = _flat(sentence)
+    evid = _flat(evidence)
+    missing: list[str] = []
+    if not _day_type_ok(sent, evid):
+        missing.append("day type")
+    if not _plan_ok(sent, evid, product):
+        missing.append("plan")
+    if not _period_ok(sent, evid):
+        missing.append("period")
+    if not _site_rate_ok(sent, evid):
+        missing.append("site")
+    if not _one_site_ok(sent, evid):
+        missing.append("one site")
+    if not _pilot_ok(sent, evid):
+        missing.append("pilot")
+    if not _hedge_ok(sent, evid):
+        missing.append("target")
+    if not _minimum_ok(sent, evid):
+        missing.append("minimum")
+    return tuple(missing)
+
+
+def _day_type_ok(sentence: str, evidence: str) -> bool:
+    required = {f"{kind.lower()}-{unit.lower()}" for kind, unit in _DAY_TYPE.findall(evidence)}
+    found = {f"{kind.lower()}-{unit.lower()}" for kind, unit in _DAY_TYPE.findall(sentence)}
+    return required <= found
+
+
+def _plan_ok(sentence: str, evidence: str, product: str) -> bool:
+    skip = set(_WORD_RE.findall(product.lower())) | _PLAN_SKIP | set(_MONTH_NAMES)
+    required: set[str] = set()
+    for match in _PLAN_NAME.finditer(evidence):
+        name = next(group for group in match.groups() if group)
+        token = name.casefold()
+        if token in skip or token in _MONTH_NAMES:
+            continue
+        required.add(token)
+    for token in required:
+        if re.search(rf"\b{re.escape(token)}\b", sentence, re.IGNORECASE) is None:
+            return False
+    return True
+
+
+def _period_families(text: str) -> set[str]:
+    found: set[str] = set()
+    for match in _RATE_PERIOD.finditer(text):
+        surface = next((group for group in match.groups() if group), None)
+        if surface is None:
+            if match.group(0).lower().startswith("month"):
+                found.add("month")
+            continue
+        family = _PERIOD_FAMILY.get(surface.lower())
+        if family is not None:
+            found.add(family)
+    return found
+
+
+def _period_ok(sentence: str, evidence: str) -> bool:
+    for family in _period_families(evidence):
+        if re.search(_PERIOD_KEPT[family], sentence, re.IGNORECASE) is None:
+            return False
+    return True
+
+
+def _site_rate_ok(sentence: str, evidence: str) -> bool:
+    if _PER_SITE.search(evidence) is None:
+        return True
+    return _PER_SITE_KEPT.search(sentence) is not None
+
+
+def _one_site_ok(sentence: str, evidence: str) -> bool:
+    if _ONE_SITE.search(evidence) is None:
+        return True
+    return _ONE_SITE.search(sentence) is not None
+
+
+def _pilot_ok(sentence: str, evidence: str) -> bool:
+    if re.search(r"\bpilot\b", evidence, re.IGNORECASE) is None:
+        return True
+    return re.search(r"\bpilot\b", sentence, re.IGNORECASE) is not None
+
+
+def _hedge_ok(sentence: str, evidence: str) -> bool:
+    if _HEDGE.search(evidence) is None:
+        return True
+    return _HEDGE.search(sentence) is not None
+
+
+def _minimum_value(raw: str) -> float:
+    if raw.isdigit():
+        return float(raw)
+    return float(_MIN_WORD[raw.lower()])
+
+
+def _at_least(text: str, minimum: float) -> bool:
+    if re.search(rf"\bat least\s+{int(minimum)}\b", text, re.IGNORECASE):
+        return True
+    for word, value in _MIN_WORD.items():
+        if value == int(minimum) and re.search(rf"\bat least\s+{word}\b", text, re.IGNORECASE):
+            return True
+    return False
+
+
+def _counts_beside(text: str, noun: str) -> list[float]:
+    raw = _words(text)
+    stems = {noun, noun[:-1] if noun.endswith("s") else noun + "s"}
+    found: list[float] = []
+    for index, word in enumerate(raw):
+        if word not in stems:
+            continue
+        for back in range(1, 5):
+            pos = index - back
+            if pos < 0:
+                break
+            token = raw[pos]
+            amount = float(token) if token.isdigit() else _number_word_value(token)
+            if amount is None:
+                continue
+            prev = raw[pos - 1] if pos else ""
+            if prev in _MONEY_WORD:
+                continue
+            found.append(amount)
+            break
+    return found
+
+
+def _minimum_ok(sentence: str, evidence: str) -> bool:
+    for match in _OR_MORE.finditer(evidence.lower()):
+        minimum = _minimum_value(match.group(1))
+        noun = (match.group(2) or "").lower()
+        if noun and re.search(r"\bor more\b", sentence, re.IGNORECASE) and re.search(
+            rf"\b{re.escape(noun)}s?\b", sentence, re.IGNORECASE
+        ):
+            continue
+        if _at_least(sentence, minimum):
+            continue
+        if not noun:
+            return False
+        if any(count >= minimum for count in _counts_beside(sentence, noun)):
+            continue
+        return False
+    return True
 
 
 def _claim_supports(
@@ -566,6 +879,8 @@ def _research_supports(sentence: Sentence, fact: ResearchFact) -> bool:
         return False
     if not _anchor_ok(sentence.text, fact.quote, fact.entity):
         return False
+    if not _conditions_ok(sentence.text, fact.quote, fact.entity):
+        return False
     if _same_text(sentence.text, fact.quote):
         return True
     found = agreement(fact.quote, sentence.text)
@@ -639,6 +954,10 @@ def _absolutes_ok(sentence: Sentence, evidence: str) -> bool:
         token.norm for token in extract_risk_tokens(evidence) if token.kind == "absolute"
     }
     sent_norms = {token.norm for token in sentence.risk_tokens if token.kind == "absolute"}
+    if "free" in sent_norms and _free_of_fee(sentence.text) and _fee_absence(evidence):
+        sent_norms.discard("free")
+    if "only" in sent_norms and _only_is_frame(sentence.text):
+        sent_norms.discard("only")
     return sent_norms <= evidence_norms
 
 
@@ -1036,6 +1355,796 @@ def _apply_veto(receipt: Receipt, premise: str) -> Receipt:
         model=veto.model,
         model_version=veto.version,
     )
+
+
+_PROMISE_VERBS = frozenset({"guarantee", "promise"})
+_CONFIRM_VERBS = frozenset({"confirm", "say", "tell", "call", "describe", "claim"})
+_FRAME_ONLY = re.compile(r"\bthe only (?:result|number|thing)\b", re.IGNORECASE)
+_FREE_OF_FEE = re.compile(
+    r"\bfree of(?:\s+\w+){0,3}\s+(?:licen[cs]e|fee)s?\b",
+    re.IGNORECASE,
+)
+_FEE_ABSENCE = re.compile(
+    r"\b(?:without|no|free of)(?:\s+\w+){0,4}\s+(?:licen[cs]e|fee)s?\b",
+    re.IGNORECASE,
+)
+_DIFF_WORD = re.compile(r"\b(?:below|under|less|cheaper|versus|vs\.?)\b", re.IGNORECASE)
+_OVER_WORD = re.compile(r"\b(?:over|above|more than)\b", re.IGNORECASE)
+_COUNT_NOUN = {
+    "site": "site",
+    "sites": "site",
+    "warehouse": "warehouse",
+    "warehouses": "warehouse",
+    "door": "door",
+    "doors": "door",
+    "user": "user",
+    "users": "user",
+    "seat": "seat",
+    "seats": "seat",
+}
+_COUNT_ASSERTION = frozenset(
+    {
+        "include",
+        "includes",
+        "including",
+        "allow",
+        "allows",
+        "allowing",
+        "cover",
+        "covers",
+        "covering",
+        "offer",
+        "offers",
+        "offering",
+        "provide",
+        "provides",
+        "providing",
+        "has",
+        "have",
+    }
+)
+_NOT_RATE = re.compile(
+    r",?\s*\bnot the [A-Z][A-Za-z0-9]+(?:\s+[A-Z][A-Za-z0-9]+)?\s+rate\b",
+)
+_Figure = tuple[float, str, str | None, str | None]
+
+
+def _free_of_fee(text: str) -> bool:
+    return _FREE_OF_FEE.search(text) is not None
+
+
+def _fee_absence(text: str) -> bool:
+    return _FEE_ABSENCE.search(text) is not None
+
+
+def _polarity_ok(sentence: str, evidence: str) -> bool:
+    """Same denial, or "free of a fee" beside "without/no fee".
+
+    "for free" and "days free" stay a different polarity from a fee waiver.
+    """
+
+    if _negated(sentence) == _negated(evidence):
+        return True
+    if not _free_of_fee(sentence) or not _fee_absence(evidence):
+        return False
+    left = _FREE_OF_FEE.sub(" ", sentence)
+    right = _FEE_ABSENCE.sub(" ", evidence)
+    return _negated(left) == _negated(right)
+
+
+def _only_is_frame(text: str) -> bool:
+    """``the only result I can share`` limits the speaker, not the product."""
+
+    if _FRAME_ONLY.search(text) is None:
+        return False
+    rest = _FRAME_ONLY.sub(" ", text)
+    return re.search(r"\bonly\b", rest, re.IGNORECASE) is None
+
+
+def _expired_record(sentence: Sentence, pack: ApprovedPack, today: str) -> Receipt | None:
+    """A sentence that records an offer ended on the claim's expiry date.
+
+    Present tense ("waives the fee") does not match. A second price or a
+    discount promise does not ride along on the expiry date.
+    """
+
+    claim = matching_expired(sentence.text, pack.claims, today)
+    if claim is None or commitment_besides_waive(sentence.text):
+        return None
+    absolutes = {token.norm for token in sentence.risk_tokens if token.kind == "absolute"}
+    if not absolutes <= {"only"}:
+        return None
+    for token in sentence.risk_tokens:
+        if token.kind not in NUMERIC_KINDS:
+            continue
+        if token.kind == "date" and token.iso == claim.expires:
+            continue
+        if date_in_text(claim.expires, token.surface):
+            continue
+        if _numeric_covered(token, claim):
+            continue
+        return None
+    return _approved(
+        sentence.text,
+        claim,
+        Verdict.SUPPORTED,
+        f"claim {claim.id} expired on {claim.expires}; the sentence records that the offer ended",
+    )
+
+
+def _limit_receipt(text: str) -> Receipt:
+    return Receipt(
+        claim_text=text,
+        verdict=Verdict.SUPPORTED,
+        reason=limit_reason(text),
+        source_type=SourceType.NONE,
+        source_id=None,
+        url=None,
+        quote=None,
+        quote_char_span=None,
+        source_sha256=None,
+        model=RULES_MODEL,
+        model_version=RULES_VERSION,
+    )
+
+
+def _email_clauses(text: str) -> list[str]:
+    pieces: list[str] = []
+    for part in clause_parts(text):
+        bits = [bit.strip() for bit in _SPLIT_RE.split(part) if bit.strip()]
+        pieces.extend(bits or [part])
+    return pieces
+
+
+def _scope_limit(text: str, pack: ApprovedPack, today: str) -> bool:
+    """``not a guarantee`` with no price, percent, or second absolute."""
+
+    if not is_scope_hedge(text):
+        return False
+    rest = re.sub(
+        r"\bnot a (?:guarantee|promise|legal opinion|commitment)\b",
+        " ",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if re.search(r"(?:US\$|\$|€|£)\s?\d|\d+(?:\.\d+)?\s*%", rest):
+        return False
+    banned = r"\b(?:certified|certification|compliant|compliance|always|never|cheapest|fastest|unlimited)\b"
+    if re.search(banned, rest, re.IGNORECASE):
+        return False
+    return not _limit_denies(text, pack, today)
+
+
+def _only_limits(text: str, pack: ApprovedPack, today: str) -> bool:
+    clauses = _email_clauses(text)
+    if not clauses:
+        return False
+    after_limit = False
+    saw_limit = False
+    for clause in clauses:
+        if _skippable_limit(clause, pack, today):
+            after_limit = True
+            saw_limit = True
+            continue
+        if after_limit and list_continuation(clause):
+            continue
+        return False
+    return saw_limit
+
+
+def _skippable_limit(text: str, pack: ApprovedPack, today: str) -> bool:
+    if not clause_is_limit(text):
+        return False
+    return not _limit_denies(text, pack, today)
+
+
+def _limit_denies(text: str, pack: ApprovedPack, today: str) -> bool:
+    return (
+        _unavailable_hits_live(text, pack, today)
+        or _refusal_hits_live(text, pack, today)
+        or _no_proof_denies(text, pack, today)
+        or _not_free_denies(text, pack, today)
+        or _withheld_denies(text, pack, today)
+    )
+
+
+def _as_sentence(text: str, pack: ApprovedPack) -> Sentence:
+    extracted = extract_draft(text, pack.lexicon())
+    if extracted:
+        return extracted[0]
+    cleaned, unsafe = prepare_surface(text)
+    return Sentence(
+        text=cleaned,
+        start=0,
+        end=len(cleaned),
+        kind=SentenceKind.CLAIM,
+        non_claim_reason=None,
+        risk_tokens=extract_risk_tokens(cleaned, pack.lexicon()),
+        unsafe_controls=unsafe,
+    )
+
+
+def _unavailable_hits_live(text: str, pack: ApprovedPack, today: str) -> bool:
+    if not is_unavailability(text):
+        return False
+    probe = _as_sentence(text, pack)
+    for claim in _live_claims(pack, today):
+        if _negated(_FEE_ABSENCE.sub(" ", claim.text)):
+            continue
+        if not _strict_anchor(text, claim.text, pack.product):
+            continue
+        if _numbers_ok(probe, claim):
+            return True
+    return False
+
+
+def _refusal_hits_live(text: str, pack: ApprovedPack, today: str) -> bool:
+    verb = refusal_verb(text)
+    if verb is None:
+        return False
+    complement = refusal_complement(text) or text
+    probe = _as_sentence(complement, pack)
+    index = _distinctive(pack)
+    if verb in _PROMISE_VERBS:
+        for claim in _live_claims(pack, today):
+            if re.search(r"\b(?:guarantee|guaranteed|promise|promises)\b", claim.text, re.I) is None:
+                continue
+            if not _strict_anchor(complement, claim.text, pack.product):
+                continue
+            if _numbers_ok(probe, claim) and _coverage(complement, claim.text) >= 0.5:
+                return True
+        return False
+    if verb not in _CONFIRM_VERBS:
+        return False
+    for claim in _live_claims(pack, today):
+        if not _hard_ok(probe, claim, index, pack.product):
+            continue
+        if _coverage(complement, claim.text) >= 0.6:
+            return True
+    return False
+
+
+def _no_proof_denies(text: str, pack: ApprovedPack, today: str) -> bool:
+    if not is_no_proof(text):
+        return False
+    for claim in _live_claims(pack, today):
+        if _strict_anchor(text, claim.text, pack.product) and _coverage(text, claim.text) >= 0.45:
+            return True
+    return False
+
+
+def _not_free_denies(text: str, pack: ApprovedPack, today: str) -> bool:
+    if not is_not_free(text):
+        return False
+    for claim in _live_claims(pack, today):
+        if not _fee_absence(claim.text) and "free" not in claim.text.lower():
+            continue
+        if _strict_anchor(text, claim.text, pack.product):
+            return True
+    return False
+
+
+def _withheld_denies(text: str, pack: ApprovedPack, today: str) -> bool:
+    if not is_withheld(text):
+        return False
+    probe = _as_sentence(text, pack)
+    for claim in _live_claims(pack, today):
+        if _negated(_FEE_ABSENCE.sub(" ", claim.text)):
+            continue
+        if not _strict_anchor(text, claim.text, pack.product):
+            continue
+        if _numbers_ok(probe, claim) and _coverage(text, claim.text) >= 0.45:
+            return True
+    return False
+
+
+def _combine_wide(
+    original: str,
+    parts: list[str],
+    pack: ApprovedPack,
+    facts: tuple[ResearchFact, ...],
+    today: str,
+) -> Receipt | None:
+    """Support every coordinated clause. A courtesy fragment does not glue a claim."""
+
+    lexicon = tuple(dict.fromkeys((*pack.lexicon(), *(fact.entity for fact in facts))))
+    judged: list[Receipt] = []
+    after_limit = False
+    for part in parts:
+        if _skippable_limit(part, pack, today):
+            after_limit = True
+            continue
+        if after_limit and list_continuation(part):
+            continue
+        after_limit = False
+        extracted = extract_draft(part, lexicon)
+        if not extracted:
+            return None
+        clause = extracted[0]
+        if clause.unsafe_controls:
+            return _bare(original, "bidirectional control characters make this sentence untrusted")
+        if clause.kind is not SentenceKind.CLAIM:
+            return None
+        judged.append(_retarget(_judge(clause, pack, facts, today), original))
+    if not judged:
+        return None
+    for receipt in judged:
+        if receipt.verdict is Verdict.CONTRADICTED:
+            return receipt
+    if any(receipt.verdict is not Verdict.SUPPORTED for receipt in judged):
+        return None
+    if len(judged) == 1:
+        return judged[0]
+    return _prefix_reason(judged[0], "combined live claims")
+
+
+def _prefix_reason(receipt: Receipt, prefix: str) -> Receipt:
+    if receipt.reason.startswith(prefix):
+        return receipt
+    return Receipt(
+        claim_text=receipt.claim_text,
+        verdict=receipt.verdict,
+        reason=f"{prefix}: {receipt.reason}",
+        source_type=receipt.source_type,
+        source_id=receipt.source_id,
+        url=receipt.url,
+        quote=receipt.quote,
+        quote_char_span=receipt.quote_char_span,
+        source_sha256=receipt.source_sha256,
+        model=receipt.model,
+        model_version=receipt.model_version,
+    )
+
+
+def _derived_support(
+    sentence: Sentence, pack: ApprovedPack, today: str
+) -> Receipt | None:
+    """Ship when one figure is a product, gap, cap comparison, or buyer count.
+
+    A direct restatement of one claim stays on the entailment path. Expired
+    and conflicting claims are not inputs.
+    """
+
+    live = _live_claims(pack, today)
+    if not live or _negated(_NOT_RATE.sub(" ", sentence.text)):
+        return None
+    figures = _sentence_figures(sentence)
+    if not figures:
+        return None
+    explained = _explain_figures(sentence.text, figures, live, pack.product)
+    if explained is None:
+        return None
+    used, derived = explained
+    if not _math_safe(sentence, used, figures, derived):
+        return None
+    if not _plans_allowed(sentence.text, used, live, pack, figures, derived):
+        return None
+    ordered = sorted(used, key=lambda claim: claim.id)
+    reason = "arithmetic on live claims " + ", ".join(claim.id for claim in ordered)
+    receipt = _approved(sentence.text, ordered[0], Verdict.SUPPORTED, reason)
+    premise = " ".join(claim.text for claim in ordered)
+    return _apply_veto(receipt, premise)
+
+
+def _sentence_figures(sentence: Sentence) -> list[_Figure]:
+    figures: list[_Figure] = []
+    for token in sentence.risk_tokens:
+        if token.kind == "date":
+            figures.append((0.0, "date", token.iso, None))
+            continue
+        if token.kind not in {"currency", "percent", "duration", "number"} or token.amount is None:
+            continue
+        figures.append((token.amount, token.kind, token.unit, token.currency))
+    for amount, unit in _spelled_quantities(sentence.text):
+        kind = "duration" if unit else "number"
+        if any(_close(amount, fig[0]) and fig[1] == kind for fig in figures):
+            continue
+        figures.append((amount, kind, unit, None))
+    return figures
+
+
+def _explain_figures(
+    text: str,
+    figures: list[_Figure],
+    live: tuple[ApprovedClaim, ...],
+    product: str,
+) -> tuple[list[ApprovedClaim], list[bool]] | None:
+    accounted = [False] * len(figures)
+    derived = [False] * len(figures)
+    used: list[ApprovedClaim] = []
+
+    def take(claim: ApprovedClaim) -> None:
+        if all(claim.id != item.id for item in used):
+            used.append(claim)
+
+    for index, fig in enumerate(figures):
+        matches = [claim for claim in live if _fig_on_claim(fig, claim)]
+        if fig[1] == "number":
+            matches = [
+                claim for claim in matches if _strict_anchor(text, claim.text, product)
+            ]
+        if not matches:
+            continue
+        accounted[index] = True
+        for claim in matches:
+            take(claim)
+
+    for index, fig in enumerate(figures):
+        if fig[1] != "currency":
+            continue
+        found = _unique_product(text, fig, figures, live)
+        if found is None:
+            continue
+        claim, count_index = found
+        derived[index] = True
+        accounted[index] = True
+        derived[count_index] = True
+        accounted[count_index] = True
+        take(claim)
+
+    if _DIFF_WORD.search(text):
+        for index, fig in enumerate(figures):
+            if fig[1] != "currency":
+                continue
+            pair = _unique_diff(fig, live)
+            if pair is None:
+                continue
+            derived[index] = True
+            accounted[index] = True
+            take(pair[0])
+            take(pair[1])
+
+    for index, fig in enumerate(figures):
+        if fig[1] != "number":
+            continue
+        cap_claim = _exceeds_one_cap(fig[0], live)
+        if cap_claim is None:
+            continue
+        cap = _claim_cap(cap_claim)
+        cap_here = cap is not None and any(
+            other[1] == "number" and _close(other[0], cap) for other in figures
+        )
+        if not cap_here:
+            continue
+        if _OVER_WORD.search(text) is None and not _approx_number(text, fig[0]):
+            continue
+        derived[index] = True
+        accounted[index] = True
+        take(cap_claim)
+
+    direct_prices = [
+        claim
+        for claim in used
+        if any(value.kind == "currency" for value in claim.values)
+    ]
+    if direct_prices:
+        for index, fig in enumerate(figures):
+            if fig[1] != "number" or derived[index]:
+                continue
+            if not _is_purchase_count(text, fig[0], direct_prices):
+                continue
+            if not all(fig[0] >= _claim_min(claim) for claim in direct_prices):
+                continue
+            if not _within_caps(fig[0], text, live):
+                continue
+            derived[index] = True
+            accounted[index] = True
+
+    if not all(accounted) or not any(derived):
+        return None
+    return used, derived
+
+
+def _fig_on_claim(fig: _Figure, claim: ApprovedClaim) -> bool:
+    amount, kind, unit, currency = fig
+    for value in claim.values:
+        if value.amount is None:
+            continue
+        if kind == "currency" and value.kind == "currency":
+            if not _close(amount, value.amount):
+                continue
+            if currency and value.currency and currency != value.currency:
+                continue
+            if units_compatible(unit, value.unit):
+                return True
+        elif kind == "percent" and value.kind == "percent" and _close(amount, value.amount):
+            return True
+        elif (
+            kind == "duration"
+            and value.kind == "duration"
+            and unit
+            and value.unit
+            and _same_duration(amount, unit, value.amount, value.unit)
+        ):
+            return True
+        elif kind == "number" and value.kind == "number" and unit is None and _close(amount, value.amount):
+            return True
+        elif kind == "date" and value.kind == "date" and unit == value.iso:
+            return True
+    return False
+
+
+def _unique_product(
+    text: str,
+    total: _Figure,
+    figures: list[_Figure],
+    live: tuple[ApprovedClaim, ...],
+) -> tuple[ApprovedClaim, int] | None:
+    hits: list[tuple[ApprovedClaim, int]] = []
+    for count_index, count in enumerate(figures):
+        if count[1] != "number" or not _whole(count[0]) or count[0] < 2:
+            continue
+        for claim in live:
+            if count[0] < _claim_min(claim):
+                continue
+            if not _is_purchase_count(text, count[0], [claim]):
+                continue
+            for value in claim.values:
+                if value.kind != "currency" or value.amount is None:
+                    continue
+                if not _close(count[0] * value.amount, total[0]):
+                    continue
+                if total[3] and value.currency and total[3] != value.currency:
+                    continue
+                if not units_compatible(total[2], value.unit):
+                    continue
+                hits.append((claim, count_index))
+    if len({claim.id for claim, _index in hits}) != 1:
+        return None
+    return hits[0]
+
+
+def _unique_diff(
+    fig: _Figure, live: tuple[ApprovedClaim, ...]
+) -> tuple[ApprovedClaim, ApprovedClaim] | None:
+    prices: list[tuple[ApprovedClaim, float, str | None, str | None]] = []
+    for claim in live:
+        for value in claim.values:
+            if value.kind == "currency" and value.amount is not None:
+                prices.append((claim, value.amount, value.currency, value.unit))
+    hits: list[tuple[ApprovedClaim, ApprovedClaim]] = []
+    for left_index, left in enumerate(prices):
+        for right in prices[left_index + 1 :]:
+            if left[0].id == right[0].id or left[2] != right[2]:
+                continue
+            if fig[3] and fig[3] != left[2]:
+                continue
+            if fig[2] and not units_compatible(fig[2], left[3]):
+                continue
+            if _close(abs(left[1] - right[1]), fig[0]):
+                hits.append((left[0], right[0]))
+    if len(hits) != 1:
+        return None
+    return hits[0]
+
+
+def _purchase_counts(text: str) -> list[tuple[float, str]]:
+    """Buyer quantities bound to a noun. "includes 5 users" is not one."""
+
+    raw = _words(_fold_hyphen(text))
+    found: list[tuple[float, str]] = []
+    index = 0
+    while index < len(raw):
+        amount, end = _read_count_amount(raw, index)
+        if amount is None:
+            index += 1
+            continue
+        if end >= len(raw):
+            break
+        stem = _COUNT_NOUN.get(raw[end])
+        if stem is None or not _whole(amount) or amount < 2:
+            index = max(end, index + 1)
+            continue
+        before = raw[index - 1] if index else ""
+        before2 = raw[index - 2] if index >= 2 else ""
+        if before in _COUNT_ASSERTION or (before == "to" and before2 == "up"):
+            index = end + 1
+            continue
+        found.append((amount, stem))
+        index = end + 1
+    return found
+
+
+def _read_count_amount(raw: list[str], index: int) -> tuple[float | None, int]:
+    word = raw[index]
+    if re.fullmatch(r"\d+(?:\.\d+)?", word):
+        return float(word), index + 1
+    return _read_phrase(raw, index)
+
+
+def _noun_on_claim(noun: str, claim: ApprovedClaim) -> bool:
+    blob = " ".join(
+        part for part in (claim.text, *(value.unit or "" for value in claim.values)) if part
+    )
+    return re.search(rf"\b{re.escape(noun)}s?\b", blob, re.IGNORECASE) is not None
+
+
+def _is_purchase_count(text: str, amount: float, claims: list[ApprovedClaim]) -> bool:
+    if not claims:
+        return False
+    for count, noun in _purchase_counts(text):
+        if not _close(count, amount):
+            continue
+        if all(_noun_on_claim(noun, claim) for claim in claims):
+            return True
+    return False
+
+
+def _claim_min(claim: ApprovedClaim) -> float:
+    match = re.search(
+        r"\b(\d+(?:\.\d+)?)\s+or more\b|\bat least\s+(\d+(?:\.\d+)?)\b",
+        claim.text,
+        re.IGNORECASE,
+    )
+    if match is None:
+        return 1.0
+    raw = match.group(1) or match.group(2)
+    return float(raw)
+
+
+def _claim_cap(claim: ApprovedClaim) -> float | None:
+    match = re.search(r"\bup to\s+(\d+(?:\.\d+)?)\b", claim.text, re.IGNORECASE)
+    if match is None:
+        return None
+    return float(match.group(1))
+
+
+def _exceeds_one_cap(amount: float, live: tuple[ApprovedClaim, ...]) -> ApprovedClaim | None:
+    hits = [claim for claim in live if (cap := _claim_cap(claim)) is not None and amount > cap]
+    if len(hits) != 1:
+        return None
+    return hits[0]
+
+
+def _within_caps(amount: float, text: str, live: tuple[ApprovedClaim, ...]) -> bool:
+    if re.search(r"\bdoors?\b", text, re.IGNORECASE) is None:
+        return True
+    for claim in live:
+        cap = _claim_cap(claim)
+        if cap is None or "door" not in claim.text.lower():
+            continue
+        if amount > cap:
+            return False
+    return True
+
+
+def _whole(amount: float) -> bool:
+    return abs(amount - round(amount)) < 1e-6
+
+
+def _math_safe(
+    sentence: Sentence,
+    used: list[ApprovedClaim],
+    figures: list[_Figure],
+    derived: list[bool],
+) -> bool:
+    evidence = " ".join(claim.text for claim in used)
+    if not _scales_ok(sentence.text, evidence):
+        return False
+    if not _absolutes_ok(sentence, evidence):
+        return False
+    if not _direction_ok(sentence.text, evidence):
+        return False
+    evidence_mods = _quantity_mods(evidence)
+    buyer_keys = {
+        f"n:{canon_amount(figures[index][0])}"
+        for index, flag in enumerate(derived)
+        if flag and figures[index][1] == "number"
+    }
+    cap_keys = {f"n:{canon_amount(cap)}" for claim in used if (cap := _claim_cap(claim)) is not None}
+    for kind, key in _quantity_mods(sentence.text):
+        if (kind, key) in evidence_mods:
+            continue
+        if kind == "approx" and key in buyer_keys:
+            continue
+        if kind == "gt" and key in cap_keys:
+            continue
+        return False
+    return True
+
+
+def _plans_allowed(
+    text: str,
+    used: list[ApprovedClaim],
+    live: tuple[ApprovedClaim, ...],
+    pack: ApprovedPack,
+    figures: list[_Figure],
+    derived: list[bool],
+) -> bool:
+    foreign = _foreign_plans(text, used, live, pack)
+    counts = [
+        figures[index][0]
+        for index, flag in enumerate(derived)
+        if flag and figures[index][1] == "number"
+    ]
+    count = max(counts) if counts else None
+    # A rival named only to negate it ("not the Network rate") is safe when
+    # the buyer count is below that plan's minimum. Its name is why the
+    # used claim fails the entity check, so that failure is not a second veto.
+    return all(_safe_foreign(text, claim, pack, count) for claim in foreign)
+
+
+def _approx_number(text: str, amount: float) -> bool:
+    key = f"n:{canon_amount(amount)}"
+    return any(kind == "approx" and mod_key == key for kind, mod_key in _quantity_mods(text))
+
+
+def _foreign_plans(
+    text: str,
+    used: list[ApprovedClaim],
+    live: tuple[ApprovedClaim, ...],
+    pack: ApprovedPack,
+) -> list[ApprovedClaim]:
+    """A named plan the sentence did not use.
+
+    A token already on a used claim is shared ("Site" on the price and the
+    door cap). It does not make the other claim a rival plan.
+    """
+
+    used_ids = {claim.id for claim in used}
+    index = _distinctive(pack)
+    used_tokens: set[str] = set()
+    for claim in used:
+        used_tokens.update(_plan_tokens(claim, index))
+    foreign: list[ApprovedClaim] = []
+    for claim in live:
+        if claim.id in used_ids:
+            continue
+        named = _named_tokens(text, claim, index)
+        if any(token not in used_tokens for token in named):
+            foreign.append(claim)
+    return foreign
+
+
+def _plan_tokens(claim: ApprovedClaim, index: dict[str, frozenset[str]]) -> set[str]:
+    return {
+        token
+        for token, entities in index.items()
+        if any(entity in claim.entities for entity in entities)
+    }
+
+
+def _named_tokens(
+    text: str, claim: ApprovedClaim, index: dict[str, frozenset[str]]
+) -> set[str]:
+    named: set[str] = set()
+    for token in _plan_tokens(claim, index):
+        for match in re.finditer(rf"\b{re.escape(token)}\b", text, re.IGNORECASE):
+            prefix = text[max(0, match.start() - 4) : match.start()]
+            if re.search(r"\bper\s+$", prefix, re.IGNORECASE):
+                continue
+            # "each site" is the unit. "Site" and "Network" are plan names.
+            if match.group(0)[:1].islower():
+                continue
+            named.add(token)
+            break
+    return named
+
+
+def _safe_foreign(
+    text: str, claim: ApprovedClaim, pack: ApprovedPack, count: float | None
+) -> bool:
+    if count is None or count >= _claim_min(claim):
+        return False
+    return _only_negated_plan(text, claim, pack)
+
+
+def _only_negated_plan(text: str, claim: ApprovedClaim, pack: ApprovedPack) -> bool:
+    index = _distinctive(pack)
+    lowered = text.lower()
+    saw = False
+    for token, entities in index.items():
+        if not any(entity in claim.entities for entity in entities):
+            continue
+        for match in re.finditer(rf"\b{re.escape(token)}\b", lowered):
+            prefix = lowered[max(0, match.start() - 4) : match.start()]
+            if re.search(r"\bper\s+$", prefix):
+                continue
+            saw = True
+            window = lowered[max(0, match.start() - 40) : match.start()]
+            if re.search(r"\b(?:not|no|rather than)\b", window) is None:
+                return False
+    return saw
 
 
 def _approved(

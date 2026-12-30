@@ -1,8 +1,10 @@
 """Split a draft into sentences and pull risk tokens out of each claim.
 
-Default deny: a sentence is a claim unless it is a greeting, a sign-off, or a
-plain meeting ask. A question or a call to action that carries an assertion
-is a claim. Hedges are claims.
+Default deny: a sentence is a claim unless it is a greeting, a sign-off, a
+plain question, a scheduling question, a reply ask, a follow-up aside, or
+email chrome (a subject line, a P.S., a named sign-off, a job title).
+A question or a call to action that carries an assertion is a claim.
+Hedges are claims.
 """
 
 from __future__ import annotations
@@ -10,6 +12,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from orchestrator.firewall.sales import email_chrome, meeting_ask, no_product_aside, reply_ask
 from orchestrator.firewall.types import RiskToken, Sentence, SentenceKind
 from orchestrator.firewall.values import parse_iso_date, parse_month_date
 
@@ -39,9 +42,9 @@ _ABSOLUTE_RE = re.compile(
 )
 
 _CURRENCY_RE = re.compile(
-    r"(?:US\$|\$|€|£)\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?"
+    r"(?:US\$|\$|€|£)\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
     r"(?:\s+per\s+[A-Za-z]+){0,3}"
-    r"|\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\s+(?:USD|EUR|GBP)\b",
+    r"|\b(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s+(?:USD|EUR|GBP)\b",
     re.IGNORECASE,
 )
 _PERCENT_RE = re.compile(r"\d+(?:\.\d+)?\s*%")
@@ -72,7 +75,7 @@ _COMPANY_RE = re.compile(
     r"(?:Inc|Ltd|LLC|GmbH|PLC|Corp)\.?\b"
 )
 _ABBREV_RE = re.compile(
-    r"(?:Mr|Mrs|Ms|Dr|Prof|Inc|Ltd|e\.g|i\.e|U\.S)\.",
+    r"(?:Mr|Mrs|Ms|Dr|Prof|Inc|Ltd|e\.g|i\.e|U\.S|P\.S|PS)\.",
     re.IGNORECASE,
 )
 
@@ -176,6 +179,10 @@ def _classify(
     has_entity = any(token.kind == "entity" for token in tokens)
 
     if cleaned.rstrip().endswith(_QUESTION_END):
+        # A meeting question can name a duration and still assert nothing.
+        # An assertion hidden in the question stays a claim.
+        if meeting_ask(cleaned):
+            return SentenceKind.NON_CLAIM, "meeting_ask", (), unsafe
         if not has_hard and not has_entity:
             return SentenceKind.NON_CLAIM, "plain_question", (), unsafe
         return SentenceKind.CLAIM, None, tokens, unsafe
@@ -192,6 +199,15 @@ def _classify(
 
     if not has_hard and normalised.casefold() in _SAFE_CTA:
         return SentenceKind.NON_CLAIM, "call_to_action", (), unsafe
+    if reply_ask(cleaned):
+        return SentenceKind.NON_CLAIM, "reply_ask", (), unsafe
+    if no_product_aside(cleaned, lexicon):
+        return SentenceKind.NON_CLAIM, "no_product_aside", (), unsafe
+    chrome = email_chrome(cleaned, lexicon)
+    # "Best" is an absolute, so a named sign-off still carries a hard token.
+    # A subject or a P.S. that carries one stays a claim.
+    if chrome is not None and (not has_hard or chrome in {"sign_off", "signature"}):
+        return SentenceKind.NON_CLAIM, chrome, (), unsafe
 
     return SentenceKind.CLAIM, None, tokens, unsafe
 
@@ -334,7 +350,7 @@ def _parse_currency(surface: str) -> tuple[float, str, str | None]:
     if unit_match is not None and re.search(r"\d", surface[: unit_match.start()]):
         unit = re.sub(r"\s+", " ", unit_match.group(1)).strip().lower()
         head = surface[: unit_match.start()]
-    number = re.search(r"\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?", head)
+    number = re.search(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?", head)
     if number is None:
         raise ValueError(f"currency token has no amount: {surface!r}")
     amount = float(number.group(0).replace(",", ""))
