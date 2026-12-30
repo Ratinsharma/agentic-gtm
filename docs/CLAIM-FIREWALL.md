@@ -62,9 +62,13 @@ Each claim sentence gets one receipt:
    product name is ignored, or it has no content stems and contains a digit.
    An extra content word does not, by itself, approve or reject a paraphrase.
    The closed function-word and synonym lists are not a support gate.
-4. A compound split on `;`, `, which`, but, although, though, whereas,
-   however, because, since, given, besides, while, "in addition to",
-   "along with", or "now that" must pass on every clause. `and` does not split.
+4. A narrow compound split on `;`, `, which`, but, although, though,
+   whereas, however, because, since, given, besides, while, "in addition
+   to", "along with", or "now that" must pass on every clause. That split
+   does not cut on a bare `and`. A wider split, on `and`, commas,
+   semicolons, and colons, can support the sentence when every clause is
+   a live claim. The receipt says `combined live claims`. A courtesy
+   fragment does not glue a claim on.
 
 `LEXICAL_JACCARD_MIN` (0.55) remains for the prospect-event grader. It is
 not the support gate.
@@ -129,12 +133,49 @@ overlap with the approved sentence can still sit under 0.55. That overlap
 number is not the gate. With the model missing, or with `AGTM_NLI_DISABLE=1`,
 no paraphrase ships.
 
+## Sales email
+
+These shapes can pass without the entailment model. None of them is a
+paraphrase gate. A direct restatement of one claim still needs the model.
+
+| Way | What passes | What stays blocked |
+| --- | --- | --- |
+| `meeting_ask` | A scheduling question | An assertion hidden in the question ("Did you know we are SOC 2 certified?") |
+| `reply_ask` | "Please reply" with no price, percent, or absolute | A reply ask that smuggles a claim |
+| `no_product_aside` | A follow-up, closing, or "I would rather" line with no number and no product verb | "Just circling back.", "Following up on price only.", a hedge |
+| honest limit: refusal | "I cannot confirm X", "I cannot guarantee Y" | A refusal that denies a live claim, or a limit followed by a claim |
+| honest limit: unavailable | "X is not available yet", "on the roadmap" | "The web portal is not available" when a live claim offers it |
+| honest limit: scope hedge | "not a guarantee", "not a promise", "not a legal opinion" | The hedge plus a currency, a percent, or an extra absolute |
+| honest limit: not free | "is not free", "not a free …" | "The portal is not free" when the pack says there is no fee |
+| honest limit: no proof | "I have no SOC 2 report" when the pack has no such claim | The same sentence when the pack does state that attestation |
+| honest limit: withheld | "not items I can offer" | A withheld list that denies a live claim |
+| expired-offer record | The offer ended, and the sentence includes that claim's expiry date | A present-tense restatement of the expired offer, or "I will not reopen it" with no date |
+| arithmetic on live claims | A product, a price gap, a count over an "up to" cap, or a buyer's quantity next to the priced noun. One figure must be derived | A made-up total, a count below the plan minimum, an extra number ("includes 500 users"), "guaranteed" |
+| combined live claims | Several live claims joined by `and` or a comma | One unsupported clause in the join |
+| free of a fee | "free of a licence fee" matches "without a licence fee" or "no licence fee" inside the hard checks | "for free" and "days free". The model is still required |
+| frame only | "the only result", "the only number", "the only thing" is not the absolute `only` | Any other `only` |
+
+A commercial commitment is not a limit. "I will not reopen it", "I cannot
+discount below that", "no added discount", and "a lower rival quote does
+not change our list" stay blocked. A negative that is really a claim
+("We never have outages", "You will not find anything cheaper") stays
+blocked.
+
+Arithmetic reads an ungrouped amount in full (`€2030` is 2030). A
+capitalised plan name the sentence did not use is a rival plan. A
+lowercase "site" or "user" is the unit, not that plan. Naming the rival
+only to negate it ("not the Network rate") is allowed when the buyer's
+count is below that plan's minimum. The contradiction veto still applies
+to an arithmetic receipt, so a true difference can still block when the
+model reads the derived number as a contradiction.
+
 ## Honest limits
 
 With the entailment model off, a true paraphrase is unsupported. The
 rules path records a false block on those rows on purpose. The dev set
 records that rate. It is not a wording list to grow until the rate looks
-small. The model-off path is not the shipped default.
+small. The model-off path is not the shipped default. The sales-email
+rows above are the exception: they are not paraphrases.
 
 "Fieldstone Starter costs US$49 per user per month unlimited." is
 `UNSUPPORTED`. "unlimited" is an absolute, and the approved price claim does
