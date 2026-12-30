@@ -1,8 +1,9 @@
 """Split a draft into sentences and pull risk tokens out of each claim.
 
-Default deny: a sentence is a claim unless it is a greeting, a sign-off, or a
-plain meeting ask. A question or a call to action that carries an assertion
-is a claim. Hedges are claims.
+Default deny: a sentence is a claim unless it is a greeting, a sign-off, a
+plain question, a scheduling question, a reply ask, or a follow-up aside.
+A question or a call to action that carries an assertion is a claim.
+Hedges are claims.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from orchestrator.firewall.sales import meeting_ask, no_product_aside, reply_ask
 from orchestrator.firewall.types import RiskToken, Sentence, SentenceKind
 from orchestrator.firewall.values import parse_iso_date, parse_month_date
 
@@ -39,9 +41,9 @@ _ABSOLUTE_RE = re.compile(
 )
 
 _CURRENCY_RE = re.compile(
-    r"(?:US\$|\$|€|£)\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?"
+    r"(?:US\$|\$|€|£)\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
     r"(?:\s+per\s+[A-Za-z]+){0,3}"
-    r"|\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\s+(?:USD|EUR|GBP)\b",
+    r"|\b(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s+(?:USD|EUR|GBP)\b",
     re.IGNORECASE,
 )
 _PERCENT_RE = re.compile(r"\d+(?:\.\d+)?\s*%")
@@ -176,6 +178,10 @@ def _classify(
     has_entity = any(token.kind == "entity" for token in tokens)
 
     if cleaned.rstrip().endswith(_QUESTION_END):
+        # A meeting question can name a duration and still assert nothing.
+        # An assertion hidden in the question stays a claim.
+        if meeting_ask(cleaned):
+            return SentenceKind.NON_CLAIM, "meeting_ask", (), unsafe
         if not has_hard and not has_entity:
             return SentenceKind.NON_CLAIM, "plain_question", (), unsafe
         return SentenceKind.CLAIM, None, tokens, unsafe
@@ -192,6 +198,10 @@ def _classify(
 
     if not has_hard and normalised.casefold() in _SAFE_CTA:
         return SentenceKind.NON_CLAIM, "call_to_action", (), unsafe
+    if reply_ask(cleaned):
+        return SentenceKind.NON_CLAIM, "reply_ask", (), unsafe
+    if no_product_aside(cleaned, lexicon):
+        return SentenceKind.NON_CLAIM, "no_product_aside", (), unsafe
 
     return SentenceKind.CLAIM, None, tokens, unsafe
 
@@ -334,7 +344,7 @@ def _parse_currency(surface: str) -> tuple[float, str, str | None]:
     if unit_match is not None and re.search(r"\d", surface[: unit_match.start()]):
         unit = re.sub(r"\s+", " ", unit_match.group(1)).strip().lower()
         head = surface[: unit_match.start()]
-    number = re.search(r"\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?", head)
+    number = re.search(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?", head)
     if number is None:
         raise ValueError(f"currency token has no amount: {surface!r}")
     amount = float(number.group(0).replace(",", ""))
